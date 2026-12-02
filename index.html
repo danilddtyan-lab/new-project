@@ -8,92 +8,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=28">
-<script defer src="./site.js?v=11"></script>
+<link rel="stylesheet" href="./style.css?v=29">
+<script defer src="./site.js?v=12"></script>
 <script defer src="./routes.js?v=14"></script>
 <script defer src="./product-media.js?v=7"></script>
 <script defer src="./prices.js"></script>
-<script defer src="./home-data.js?v=2"></script>
-<script defer src="./news-feed.js?v=9"></script>
-<link rel="stylesheet" href="./news-feed.css?v=8">
+<script defer src="./home-data.js?v=3"></script>
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
 </head>
 <body data-page="home">
 <a class="skip" href="#main-content">Перейти к содержимому</a>
-<header class="header">
+<div class="project-strip" aria-label="Сайты проектов">
+  <a href="./index.html">Велобюро</a><a href="https://freetour-sigma.vercel.app/">Магазин FreeTour ↗</a>
+</div>
+<header class="header journal-header">
   <a class="logo" href="./index.html" aria-label="Велобюро, главная">Велобюро</a>
 
-  <nav aria-label="Разделы сайта"><a href="./selection.html">Подбор</a><a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a href="./routes.html">Маршруты</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a><a href="https://freetour-sigma.vercel.app/" target="_blank" rel="noopener noreferrer">Магазин FreeTour <span aria-label="внешний сайт">↗</span></a></div></details></nav>
+  <a class="phone-route" href="./routes.html">Маршруты</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Меню</button>
+  <nav id="journal-nav" aria-label="Разделы сайта"><a href="./selection.html">Подбор</a><a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a href="./routes.html">Маршруты</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a></div></details></nav>
 </header>
 <main id="main-content" tabindex="-1">
-<section class="page-intro home-start" aria-labelledby="home-title">
-  <h1 id="home-title">Велоспорт и байкпакинг</h1>
-  <p class="standfirst">Подбор велосипедов, маршруты по Кыргызстану и новости велоспорта со всего мира.</p>
-  <section class="tideace-spotlight" aria-labelledby="tideace-feature-title">
-    <div>
-      <h2 id="tideace-feature-title">Рамы Tideace</h2>
-      <p>Гравийная FM‑GV208 под покрышки до 57 мм, сравнение с GV201 и CR060 и свежие материалы производителя.</p>
-      <div class="home-quick-links"><a class="solid" href="./tideace.html">Читать о Tideace</a><a class="outline" href="#tideace">Сравнить рамы</a></div>
-    </div>
-    <figure class="tideace-visual"><img src="./data/images/tideace/tideace-gv208-front.webp" alt="Карбоновый фреймсет Tideace FM-GV208 — источник: tideacebike.com" width="1080" height="1080"><figcaption>Фото: <a href="https://tideacebike.com/">tideacebike.com</a></figcaption></figure>
-  </section>
-  <div class="grid tideace-links" aria-label="Материалы о Tideace">
-    <article class="card"><h3><a href="./tideace.html#gv208">FM‑GV208: зачем гравийной раме зазор 57 мм</a></h3><p>Покрышки, отсек в нижней трубе и совместимость компонентов.</p></article>
-    <article class="card"><h3><a href="./tideace.html#comparison">GV201, CR060 и CX072</a></h3><p>Три рамы под разное покрытие и разные стандарты каретки.</p></article>
-    <article class="card"><h3><a href="./tideace.html#updates">Новости Tideace</a></h3><p>Ноябрьская подборка рам и материал о шоссейных аэролежаках.</p></article>
+<section class="ride-cover" aria-labelledby="cover-title">
+  <video id="cover-film" playsinline controls preload="none" width="704" height="396" poster="./data/videos/may-ride-trail.webp" aria-label="Майская поездка по горной тропе">
+    <source src="./data/videos/may-ride-trail.mp4" type="video/mp4">
+  </video>
+  <div class="cover-copy">
+    <p>Полевой дневник / Майская поездка</p>
+    <h1 id="cover-title">Тропа через ущелье</h1>
+    <a class="film-play" href="./data/videos/may-ride-trail.mp4">Смотреть видео</a>
+    <a href="./gallery.html#ride-highlights">Все три ролика</a>
   </div>
-  <div class="home-quick-links home-actions">
-    <a class="solid" href="./selection.html">Подобрать сборку</a>
-    <a class="outline" href="./routes.html">Посмотреть маршруты</a>
-  </div>
-  <p class="meta" id="home-trust"></p>
-  <section class="headline-news" id="news" aria-labelledby="news-title">
-    <h2 id="news-title">Новости байкпакинга</h2>
-    <div id="headline-news">
-      <div id="headline-slide"></div>
-      <div id="headline-controls" class="headline-controls" hidden>
-        <button class="outline headline-arrow" type="button" data-step="-1" aria-label="Предыдущая новость">←</button>
-        <span id="headline-count" class="meta"></span>
-        <div id="headline-dots" class="headline-dots" role="group" aria-label="Выбрать новость"></div>
-        <button class="outline headline-arrow" type="button" data-step="1" aria-label="Следующая новость">→</button>
-        <button class="outline" id="headline-pause" type="button" aria-pressed="false">Пауза</button>
-      </div>
-    </div>
-    <p id="feed-status" class="feed-sr-only" role="status"></p>
-    <a href="./news.html">Все новости</a>
-  </section>
-  <section class="ride-highlight" aria-labelledby="home-ride-title">
-    <div>
-      <h2 id="home-ride-title">Кадры майской поездки</h2>
-      <p>Узкая горная тропа, мост и выход из ущелья. В ролике сохранён звук с камеры.</p>
-      <a class="outline" href="./gallery.html#ride-highlights">Все видео поездки</a>
-    </div>
-    <video controls playsinline preload="none" width="704" height="396" poster="./data/videos/may-ride-trail.webp" aria-label="Майская велопоездка по горной тропе">
-  <source src="./data/videos/may-ride-trail.mp4" type="video/mp4">
-  <a href="./data/videos/may-ride-trail.mp4">Открыть видео</a>
-</video>
-  </section>
-  <div class="grid home-section-grid">
-    <article class="card"><figure class="product-photo photo-unavailable" data-photo="selection.html" data-illustration="bike"><figcaption>Схема · Подбор</figcaption></figure><h2><a href="./selection.html">Подбор</a></h2><p>Сборка под ваш рост, покрытие и бюджет.</p></article>
-    <article class="card"><figure class="product-photo photo-unavailable" data-photo="catalog.html" data-illustration="frame"><figcaption>Схема · Рамы</figcaption></figure><h2><a href="./catalog.html">Рамы</a></h2><p>Гравийные, горные и туристические модели.</p></article>
-    <article class="card"><figure class="product-photo photo-unavailable" data-photo="routes.html" data-illustration="route"><figcaption>Схема · Маршруты</figcaption></figure><h2><a href="./routes.html">Маршруты</a></h2><p>Веломаршруты по Кыргызстану.</p></article>
-    <article class="card"><figure class="product-photo photo-unavailable" data-photo="training.html" data-illustration="training"><figcaption>Схема · Тренировки</figcaption></figure><h2><a href="./training.html">Тренировки</a></h2><p>Занятия на станке и на улице.</p></article>
-  </div>
-  <div class="home-quick-links"><a class="outline" href="./gear.html">Детали</a><a class="outline" href="./tires.html">Покрышки</a><a class="outline" href="./bags.html">Сумки</a></div>
 </section>
-<div class="front-page front-page-builds">
-<aside aria-labelledby="builds-title" class="builds" id="builds">
-<h2 id="builds-title">Готовые сборки</h2>
-<div id="builds-content"><p role="status">Загружаем сборки…</p></div>
-<p class="build-links"><a href="./selection.html">Индивидуальный подбор</a><a href="./fit-guide.html">Посадка на MTB-дропбаре</a><a href="./glossary/">Словарь</a></p>
-</aside>
-</div>
-<section class="tideace-frames" id="tideace" aria-labelledby="tideace-title">
-  <div class="tideace-heading">
-    <h2 id="tideace-title">Сравнение рам Tideace</h2>
-    <a href="./catalog.html?brand=Tideace#catalog">Все Tideace в каталоге</a>
+<section class="journal-section" id="news">
+  <div class="journal-heading"><h2>Истории Велобюро</h2><a href="./news.html">Все новости →</a></div>
+  <div class="story-grid">
+    <article><a href="./spinta-osh.html"><img src="./data/images/editorial/spinta-workshop-cover.webp" alt="" loading="lazy"><small>Мастерские Кыргызстана</small><h3>Spinta в Оше</h3></a></article>
+    <article><a href="./champions-vlad-podofedov.html"><img src="./data/images/editorial/vlad-podofedov-mountain.webp" alt="" loading="lazy"><small>На чём едут чемпионы</small><h3>Влад Подофедов и его титановый MTB</h3></a></article>
+    <article><a href="./seven-rivers-ultra-2027.html"><img src="./data/images/editorial/seven-rivers-cover.webp" alt="" loading="lazy"><small>Ультрагонки</small><h3>Seven Rivers Ultra 2027</h3></a></article>
   </div>
-  <div class="tideace-grid" id="tideace-grid"><p role="status">Загружаем характеристики…</p></div>
 </section>
 <section aria-labelledby="route-day-title" class="route-day" id="route-day">
 <div class="route-day-heading">
@@ -102,6 +55,16 @@
 </div>
 <div id="route-day-content"></div>
 </section>
+<div class="front-page front-page-builds">
+<aside aria-labelledby="builds-title" class="builds" id="builds">
+<h2 id="builds-title">Варианты сборок</h2>
+<p class="meta" id="home-trust"></p>
+<div id="builds-content"><p role="status">Загружаем сборки…</p></div>
+<p class="build-links"><a href="./selection.html">Индивидуальный подбор</a><a href="./fit-guide.html">Посадка на MTB-дропбаре</a><a href="./glossary/">Словарь</a></p>
+</aside>
+</div>
+<section class="journal-section" id="tideace"><h2>Техника</h2>
+<p><a href="./tideace.html#comparison">Сравнение рам Tideace</a> · <a href="./gear.html">Детали</a> · <a href="./tires.html">Покрышки</a> · <a href="./bags.html">Сумки</a></p></section>
 <details class="routes-library home-race-archive">
   <summary>Фото Silk Road Mountain Race 2026</summary>
   <ul>

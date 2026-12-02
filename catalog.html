@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./style.css?v=28">
+<link rel="stylesheet" href="./style.css?v=29">
 <script defer src="./product-media.js?v=7"></script>
-<script defer src="./site.js?v=11"></script>
+<script defer src="./site.js?v=12"></script>
 <script defer src="./catalog.js?v=29"></script>
 <script defer src="./market.js?v=11"></script>
 <script defer src="./frame-photos.js"></script>
@@ -23,10 +23,15 @@
 </head>
 <body data-page="catalog">
 <a class="skip" href="#main-content">Перейти к содержимому</a>
-<header class="header">
+<div class="project-strip" aria-label="Сайты проектов">
+  <a href="./index.html">Велобюро</a><a href="https://freetour-sigma.vercel.app/">Магазин FreeTour ↗</a>
+</div>
+<header class="header journal-header">
   <a class="logo" href="./index.html" aria-label="Велобюро, главная">Велобюро</a>
   <button aria-pressed="false" class="outline" id="saved-toggle" type="button">♡ <span>Избранное</span> <strong id="saved-count">0</strong></button>
-  <nav aria-label="Разделы сайта"><a href="./selection.html">Подбор</a><a href="./catalog.html" aria-current="page">Рамы</a><a href="./gear.html">Детали</a><a href="./routes.html">Маршруты</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a><a href="https://freetour-sigma.vercel.app/" target="_blank" rel="noopener noreferrer">Магазин FreeTour <span aria-label="внешний сайт">↗</span></a></div></details></nav>
+  <a class="phone-route" href="./routes.html">Маршруты</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Меню</button>
+  <nav id="journal-nav" aria-label="Разделы сайта"><a href="./selection.html">Подбор</a><a href="./catalog.html" aria-current="page">Рамы</a><a href="./gear.html">Детали</a><a href="./routes.html">Маршруты</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a></div></details></nav>
 </header>
 <main id="main-content" tabindex="-1">
 <header class="page-intro"><h1>Рамы для байкпакинга</h1><p class="standfirst">Гравийные, туристические и горные платформы. Ищите по модели, материалу и региону.</p></header>
