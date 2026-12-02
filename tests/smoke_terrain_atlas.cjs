@@ -1,0 +1,67 @@
+const {chromium}=require('playwright');
+const path=require('node:path');
+const dep=process.env.MAPLIBRE_FIXTURES;
+const live=Boolean(process.env.MAP_TEST_URL);
+const regions=live?[[390,844,'map.html',true]]:[[360,820,'map.html',true],[820,1180,'en/map.html',true],[1180,820,'map.html',false],[1440,1000,'en/map.html',false]];
+if(!live&&!dep)throw Error('Set MAPLIBRE_FIXTURES to the directory holding maplibre-gl.js and maplibre-gl.css v5.24.1.');
+const A=require('node:assert/strict');
+const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
+(async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH, args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],proxy:process.env.MAP_TEST_URL&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'127.0.0.1'}:undefined});
+ try{
+ for(const [w,h,file,touch] of regions){
+  const p=await b.newPage({ignoreHTTPSErrors:true,viewport:{width:w,height:h},hasTouch:touch,reducedMotion:'reduce'});
+  const errors=[],tileReq=[];
+  p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
+  if(!process.env.MAP_TEST_URL){
+   await p.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({path:path.join(dep,'maplibre-gl.'+r.request().url().split('.').pop()),headers:{'access-control-allow-origin':'*'}}));
+   await p.route('https://vector.openstreetmap.org/**',r=>{
+    tileReq.push(r.request().url());
+    const headers={'access-control-allow-origin':'*'};
+    if(r.request().url().endsWith('.json'))return r.fulfill({headers,json:{tilejson:'3.0.0',tiles:['https://vector.openstreetmap.org/mock/{z}/{x}/{y}.mvt'],maxzoom:14}});
+    return r.fulfill({headers,contentType:'application/vnd.mapbox-vector-tile',body:Buffer.alloc(0)});
+   });
+   await p.route('https://tiles.mapterhorn.com/**',r=>{
+    tileReq.push(r.request().url());
+    const headers={'access-control-allow-origin':'*'};
+    if(r.request().url().endsWith('.json'))return r.fulfill({headers,json:{tilejson:'3.0.0',tiles:['https://tiles.mapterhorn.com/mock/{z}/{x}/{y}.webp'],encoding:'terrarium',tileSize:512,maxzoom:12}});
+    return r.fulfill({headers,path:path.join(__dirname,'fixtures','terrain-atlas-dem.webp')});
+   });
+  }
+  if(live) p.on('response', r=>{if(r.ok()&&['vector.openstreetmap.org','tiles.mapterhorn.com'].includes(new URL(r.url()).hostname)&&/\.(mvt|webp)$/.test(r.url()))tileReq.push(r.url());});
+  await p.goto(url+file);
+  const old=p.locator('.terrain-panel > canvas').first(), toggle=p.locator('[data-atlas-toggle]'), atlas=p.locator('[data-atlas-map]');
+  await old.waitFor();A.equal(tileReq.length,0);
+  await toggle.click();
+  await p.waitForFunction(()=>document.querySelector('[data-terrain-map]').classList.contains('atlas-active'),null,{timeout:40000}).catch(async e=>{console.log(errors,await p.locator('[data-atlas-status]').textContent(),tileReq.slice(0,12));throw e;});
+  A.equal(await old.isVisible(),false);
+  A.equal(await atlas.locator('canvas').count(),1);
+  A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await p.locator('[data-atlas-tilt]').click();
+  await p.waitForFunction(()=>document.querySelector('[data-atlas-tilt]').getAttribute('aria-pressed')==='false');
+  await p.locator('[data-place=kegety]').click();
+  await atlas.locator('button').first().click();
+  const gpx='<gpx><trk><trkseg><trkpt lat="42.55" lon="75.11"/><trkpt lat="42.53" lon="75.11"/><trkpt lat="42.51" lon="75.08"/></trkseg></trk></gpx>';
+  await p.locator('input[type=file]').setInputFiles({name:'fixture.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(gpx)});
+  await p.locator('.elevation-results').waitFor();
+  await p.locator('[data-atlas-fit]').click();
+  await p.locator('.elevation-chart').press('ArrowRight');
+  A(await p.locator('[data-profile-point]').textContent());
+  A(tileReq.some(x=>x.endsWith('.mvt'))&&tileReq.some(x=>x.endsWith('.webp')));
+  if(process.env.MAP_SHOTS)await atlas.screenshot({path:path.join(process.env.MAP_SHOTS,w+'.png')});
+  console.log(w,h,errors);
+  A.deepEqual(errors,[]);
+  await toggle.click();
+  A.equal(await old.isVisible(),true);A.equal(await atlas.isVisible(),false);
+  await p.close();
+ }
+ if(!process.env.MAP_TEST_URL){
+  const p=await b.newPage();
+  await p.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+  await p.goto(url+'en/map.html');
+  await p.locator('[data-atlas-toggle]').click();
+  await p.waitForFunction(()=>document.querySelector('[data-atlas-status]').textContent.includes('light map is still'));
+  A.equal(await p.locator('.terrain-panel > canvas').first().isVisible(),true);
+  console.log('Dependency error fallback OK');
+ }
+ }finally{await b.close()}
+})().catch(err=>{console.error(err);process.exitCode=1;});

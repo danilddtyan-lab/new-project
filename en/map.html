@@ -8,12 +8,14 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css?v=3">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=4">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
 <script defer src="../assets/js/elevation-profile.js?v=2"></script>
 <script defer src="../assets/js/terrain-tiles.js"></script>
-<script defer src="../assets/js/terrain-map.js?v=4"></script>
+<script defer src="../assets/js/terrain-map.js?v=5"></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script defer src="../assets/js/terrain-atlas.js?v=1"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
 <script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
@@ -34,6 +36,10 @@
 <section class="terrain-map" data-terrain-map data-root="../" aria-label="Bishkek and the mountains · 3D map">
   <button type="button" data-action="activate" class="solid" hidden>Open terrain view</button>
   <div class="terrain-panel" hidden>
+    <div class="terrain-mode">
+      <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">Open detailed map</button>
+      <p class="terrain-meta" data-atlas-status role="status"></p>
+    </div>
     <div class="terrain-places" role="group" aria-label="Map area">
       <button type="button" class="outline" data-place="overview" aria-pressed="true">300 km radius</button>
       <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">Chunkurchak</button>
@@ -42,6 +48,19 @@
     </div>
     <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">Pick an area on the map</button>
     <canvas width="900" height="500" role="img" aria-label="Interactive terrain. Left and right arrow keys rotate the view." tabindex="0"></canvas>
+    <div id="terrain-atlas" data-atlas hidden>
+      <div class="terrain-atlas-map" data-atlas-map></div>
+      <div class="terrain-controls terrain-atlas-actions">
+        <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>3D terrain</button>
+        <button type="button" class="outline" data-atlas-fit disabled>Fit to track</button>
+      </div>
+      <p class="terrain-meta terrain-atlas-legend">
+        Solid lines: roads. Dashed lines: paths and the area boundary. Access is not verified.
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
+        <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a> ·
+        <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
+      </p>
+    </div>
     <p class="terrain-meta terrain-route-source" data-road-legend hidden>
       Solid lines are roads; dashed lines are paths. Surface and access have not been checked in the field.
       <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
@@ -68,7 +87,7 @@
       <p class="terrain-meta" data-profile-point></p>
     </section>
   </div>
-  <p role="status"></p><noscript>JavaScript is needed for the terrain viewer.</noscript>
+  <p role="status" data-terrain-status></p><noscript>JavaScript is needed for the terrain viewer.</noscript>
   <details class="terrain-meta"><summary>Accuracy and data sources</summary>
   <p>The overview uses a simplified mesh. Profiles use a denser elevation grid. Detailed tiles outside Bishkek load on demand. Small changes are smoothed; results are estimates. Elevation data: <a href="https://mapterhorn.com/attribution/">Mapterhorn · sources and licences</a>.</p>
   <p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>

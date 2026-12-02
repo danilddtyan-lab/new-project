@@ -8,12 +8,14 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <link rel="stylesheet" href="./assets/css/route-guide.css">
-<link rel="stylesheet" href="./assets/css/terrain-map.css?v=3">
+<link rel="stylesheet" href="./assets/css/terrain-map.css?v=4">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
 <script defer src="./assets/js/elevation-profile.js?v=2"></script>
 <script defer src="./assets/js/terrain-tiles.js"></script>
-<script defer src="./assets/js/terrain-map.js?v=4"></script>
+<script defer src="./assets/js/terrain-map.js?v=5"></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script defer src="./assets/js/terrain-atlas.js?v=1"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=1">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -34,6 +36,10 @@
 <section class="terrain-map" data-terrain-map data-root="./" aria-label="Бишкек и горы · 3D-карта">
   <button type="button" data-action="activate" class="solid" hidden>Открыть рельеф</button>
   <div class="terrain-panel" hidden>
+    <div class="terrain-mode">
+      <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">Открыть подробную карту</button>
+      <p class="terrain-meta" data-atlas-status role="status"></p>
+    </div>
     <div class="terrain-places" role="group" aria-label="Область карты">
       <button type="button" class="outline" data-place="overview" aria-pressed="true">Радиус 300 км</button>
       <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">Чункурчак</button>
@@ -42,6 +48,19 @@
     </div>
     <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">Выбрать участок на карте</button>
     <canvas width="900" height="500" role="img" aria-label="Интерактивный рельеф. Стрелки влево и вправо поворачивают вид." tabindex="0"></canvas>
+    <div id="terrain-atlas" data-atlas hidden>
+      <div class="terrain-atlas-map" data-atlas-map></div>
+      <div class="terrain-controls terrain-atlas-actions">
+        <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>3D-рельеф</button>
+        <button type="button" class="outline" data-atlas-fit disabled>Показать трек</button>
+      </div>
+      <p class="terrain-meta terrain-atlas-legend">
+        Сплошные линии: дороги. Пунктир: тропы и граница области. Карта не подтверждает, что проезд открыт.
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
+        <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a> ·
+        <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
+      </p>
+    </div>
     <p class="terrain-meta terrain-route-source" data-road-legend hidden>
       Сплошные линии — дороги, пунктир — тропы. Покрытие и проезд не проверены на месте.
       <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
@@ -68,7 +87,7 @@
       <p class="terrain-meta" data-profile-point></p>
     </section>
   </div>
-  <p role="status"></p><noscript>Для просмотра рельефа нужен JavaScript.</noscript>
+  <p role="status" data-terrain-status></p><noscript>Для просмотра рельефа нужен JavaScript.</noscript>
   <details class="terrain-meta"><summary>О точности и источниках</summary>
   <p>В режиме обзора сетка упрощена. Профиль считается по более частой сетке высот. Детали за пределами Бишкека подгружаются по мере просмотра. Небольшой шум сглаживается; значения ориентировочные. Данные высот: <a href="https://mapterhorn.com/attribution/">Mapterhorn · источники и лицензии</a>.</p>
   <p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>

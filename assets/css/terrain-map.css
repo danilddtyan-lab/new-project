@@ -4,9 +4,9 @@
 .terrain-region label {flex:0 1 20rem;}
 .terrain-map .outline,.terrain-map .solid {min-height:44px;}
 .terrain-panel {display:grid;gap:.9rem;}
-.terrain-panel canvas {display:block;width:100%;height:clamp(285px,52vw,550px);background:#152935;
+.terrain-panel > canvas,.terrain-panel .elevation-chart {display:block;width:100%;height:clamp(285px,52vw,550px);background:#152935;
   border:1px solid var(--soft-border);border-radius:var(--panel-radius);touch-action:pan-y;}
-.terrain-panel canvas:focus-visible {outline:3px solid var(--green);outline-offset:3px;}
+.terrain-panel > canvas:focus-visible,.terrain-panel .elevation-chart:focus-visible {outline:3px solid var(--green);outline-offset:3px;}
 .terrain-controls {display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;}
 .terrain-file {max-width:33rem;}
 .terrain-meta {color:var(--muted);font-size:.88rem;}
@@ -29,3 +29,16 @@
 .terrain-map details summary {cursor:pointer;min-height:44px;align-content:center;}
 .terrain-pick { margin-bottom:8px; min-height:44px; }
 .terrain-map canvas.terrain-picking { cursor:crosshair; }
+
+.terrain-mode { display:flex; flex-wrap:wrap; gap:.3rem .85rem; align-items:center; }
+.terrain-mode p { margin:0; flex:1 1 270px; }
+.terrain-mode p:empty { display:none; }
+.terrain-atlas-map { isolation:isolate; height:clamp(335px,57vw,625px); width:100%;
+  border:1px solid var(--soft-border); border-radius:var(--panel-radius); background:#e9e9dc; }
+.terrain-atlas-actions { margin:.6rem 0; }
+.terrain-atlas-actions [aria-pressed="true"] { border-color:var(--green); background:#dbede5; }
+.terrain-atlas-legend a { text-decoration:underline; text-underline-offset:.18em; }
+.atlas-active .terrain-panel > [data-action="pick"],
+.atlas-active .terrain-panel > canvas,
+.atlas-active .terrain-panel > .terrain-controls,
+.atlas-active [data-road-legend],.atlas-active [data-route-source] { display:none; }

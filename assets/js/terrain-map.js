@@ -3,7 +3,7 @@
   const view = document.querySelector('[data-terrain-map]');
   if (!view) return;
   const canvas = view.querySelector('canvas');
-  const status = view.querySelector('[role=status]');
+  const status = view.querySelector('[data-terrain-status]');
   const activate = view.querySelector('[data-action=activate]');
   const orbit = view.querySelector('[data-action=orbit]');
   const flat = view.querySelector('[data-action=flat]');
@@ -333,6 +333,7 @@
   function chooseProfile(index){
     if(!profilePoints.length)return;
     picked=cap(index,0,profilePoints.length-1);selection=profilePoints[picked];
+    view.dispatchEvent(new CustomEvent('terrain-profile-point',{detail:selection.point}));
     range.textContent=t.current+' '+kmText(selection.km)+' · '+mText(selection.elevation);
     profileChart();draw();
   }
@@ -401,7 +402,7 @@
     try {
       const segments=readSegments(await chosen.text());
       if(!segments.length) {report(strings.badTrack);return;}
-      track=segments;draw();await updateProfile();
+      track=segments;view.dispatchEvent(new CustomEvent('terrain-track',{detail:segments}));draw();await updateProfile();
     } catch { report(strings.badTrack); }
   });
   orbit.addEventListener('click',()=>{

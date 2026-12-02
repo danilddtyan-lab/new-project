@@ -1,0 +1,4 @@
+{
+  "base": "https://vector.openstreetmap.org/shortbread_v1/tilejson.json",
+  "elevation": "https://tiles.mapterhorn.com/tilejson.json"
+}

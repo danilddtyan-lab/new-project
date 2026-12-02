@@ -24,12 +24,14 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=3">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=4">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=2"></script>
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
-<script defer src="{root}assets/js/terrain-map.js?v=4"></script>
+<script defer src="{root}assets/js/terrain-map.js?v=5"></script>
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script defer src="{root}assets/js/terrain-atlas.js?v=1"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -39,6 +41,10 @@ for lang, u in TEXT.items():
 <section class="terrain-map" data-terrain-map data-root="{root}" aria-label="{u["title"]}">
   <button type="button" data-action="activate" class="solid" hidden>{u["activate"]}</button>
   <div class="terrain-panel" hidden>
+    <div class="terrain-mode">
+      <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">{'Открыть подробную карту' if lang=='ru' else 'Open detailed map'}</button>
+      <p class="terrain-meta" data-atlas-status role="status"></p>
+    </div>
     <div class="terrain-places" role="group" aria-label="{'Область карты' if lang=='ru' else 'Map area'}">
       <button type="button" class="outline" data-place="overview" aria-pressed="true">{'Радиус 300 км' if lang=='ru' else '300 km radius'}</button>
       <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">{'Чункурчак' if lang=='ru' else 'Chunkurchak'}</button>
@@ -47,6 +53,19 @@ for lang, u in TEXT.items():
     </div>
     <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">{'Выбрать участок на карте' if lang=='ru' else 'Pick an area on the map'}</button>
     <canvas width="900" height="500" role="img" aria-label="{u["canvas"]}" tabindex="0"></canvas>
+    <div id="terrain-atlas" data-atlas hidden>
+      <div class="terrain-atlas-map" data-atlas-map></div>
+      <div class="terrain-controls terrain-atlas-actions">
+        <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>{'3D-рельеф' if lang=='ru' else '3D terrain'}</button>
+        <button type="button" class="outline" data-atlas-fit disabled>{'Показать трек' if lang=='ru' else 'Fit to track'}</button>
+      </div>
+      <p class="terrain-meta terrain-atlas-legend">
+        {'Сплошные линии: дороги. Пунктир: тропы и граница области. Карта не подтверждает, что проезд открыт.' if lang=='ru' else 'Solid lines: roads. Dashed lines: paths and the area boundary. Access is not verified.'}
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
+        <a href="https://www.openstreetmap.org/fixthemap">{'Исправить карту' if lang=='ru' else 'Report a map issue'}</a> ·
+        <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
+      </p>
+    </div>
     <p class="terrain-meta terrain-route-source" data-road-legend hidden>
       {'Сплошные линии — дороги, пунктир — тропы. Покрытие и проезд не проверены на месте.' if lang=='ru' else 'Solid lines are roads; dashed lines are paths. Surface and access have not been checked in the field.'}
       <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
@@ -73,7 +92,7 @@ for lang, u in TEXT.items():
       <p class="terrain-meta" data-profile-point></p>
     </section>
   </div>
-  <p role="status"></p><noscript>{u["js"]}</noscript>
+  <p role="status" data-terrain-status></p><noscript>{u["js"]}</noscript>
   <details class="terrain-meta"><summary>{'О точности и источниках' if lang=='ru' else 'Accuracy and data sources'}</summary>
   <p>{u["note"]} {u["credit"]}: <a href="https://mapterhorn.com/attribution/">Mapterhorn · {u["source"]}</a>.</p>
   <p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>
