@@ -1,0 +1,52 @@
+{
+  "bishkek-yntymak-loop": {
+    "title": "Loop to Yntymak-2 Park",
+    "intro": "A short city ride from Microdistrict 8. A good choice if you want to explore Bishkek without a long climb.",
+    "surface": "Mostly paved",
+    "start": "Microdistrict 8, Bishkek. Start and finish at the same point.",
+    "character": "Komoot flags some sections where cycling is restricted. Walk your bike on those stretches.",
+    "water": "Bring water from the start. We have not verified drinking-water stops along the route.",
+    "return": "This is a loop, so no separate transfer is needed.",
+    "button": "Open map on Komoot"
+  },
+  "bishkek-flagpole": {
+    "title": "Loop to the Flagpole Viewpoint",
+    "intro": "Head from Bishkek into the foothills on a ride with substantial climbing. The route starts and ends at Bishkek-2 station.",
+    "surface": "Paved and unpaved",
+    "start": "Bishkek-2 railway station, Bishkek.",
+    "character": "Komoot flags two sections with cycling restrictions, at about 5.5 km and 14 km. Walk your bike wherever those restrictions apply.",
+    "water": "Fill up in the city. We have not verified water sources on the climb.",
+    "return": "The route returns to Bishkek-2 station.",
+    "button": "Open map on Komoot"
+  },
+  "ortosai-hills": {
+    "title": "Orto-Sai Hills Loop",
+    "intro": "A short dirt loop on the OrtoSai Race course. Distance and elevation gain are for one lap.",
+    "surface": "Unpaved",
+    "start": "Orto-Sai hills, beyond the flagpole. See the organizer’s track for the exact start.",
+    "character": "The organizer describes this route as 100% unpaved. Course markers are for race day; do not count on them on a regular ride.",
+    "water": "Carry your own water. Do not expect the race aid station to be open outside the event.",
+    "return": "Finish where you started. Check the map for access to the start.",
+    "button": "Open track on Strava"
+  },
+  "chuy-ancient-cities": {
+    "title": "Ancient Cities of the Chuy Valley",
+    "intro": "Malik Alymkulov’s loop through the Chuy Valley takes in Krasnaya Rechka, Ak-Beshim and Burana. His guide suggests one or two days.",
+    "surface": "90.5 km unpaved",
+    "start": "Bishkek. See the author’s track for the exact start.",
+    "character": "Mixed surfaces and long stretches outside the city. If you plan to stay overnight, arrange a stop in advance.",
+    "water": "The author lists Don-Aryk, Ak-Beshim and Krasnaya Rechka for resupply. Check what is available in the season you ride.",
+    "return": "The loop ends back in Bishkek.",
+    "button": "Open the author’s GPX"
+  },
+  "suusamyr-kyzyl-oi": {
+    "title": "Suusamyr → Kozhomkul → Kyzyl-Oi",
+    "intro": "A one-way ride from the open Suusamyr Valley into the Kokomeren Gorge.",
+    "surface": "Paved and unpaved",
+    "start": "Suusamyr → Kozhomkul → Kyzyl-Oi.",
+    "character": "KyrgyzMap provides a planned track, not a record of a ride. Check road surfaces and the weather before setting out.",
+    "water": "We have not verified reliable water stops. Carry extra water.",
+    "return": "Arrange transport back from Kyzyl-Oi in advance, or plan a separate return route.",
+    "button": "Open route and GPX"
+  }
+}

@@ -13,3 +13,7 @@
 .route-guide-notes dl div{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.75rem;border-bottom:1px solid var(--line);padding-bottom:.8rem}
 .route-guide-notes dd{margin:0}
 @media(max-width:420px){.route-guide-notes dl div{grid-template-columns:1fr;gap:.2rem}.route-guide-nav{padding-inline:1rem}}
+
+.route-guide-nav .route-guide-actions { display:flex; align-items:center; gap:1rem; }
+.route-guide-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem; margin-top:1.65rem; }
+.route-guide-grid .card a { min-height:44px; display:inline-flex; align-items:center; }
