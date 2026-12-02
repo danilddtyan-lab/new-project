@@ -13,27 +13,32 @@ const readyBikes = fetch(fitRoot+'data/fit-bikes.json',{cache:'no-cache'}).then(
 const fmtKg = x => x.toLocaleString(fitLang,{maximumFractionDigits:1});
 let fitRequest = 0;
 
+// Explain each displayed fit and count why the remaining models were filtered out.
 function readyBikeResults(data, input) {
   if (!data) return '<p>'+fitT('dataUnavailable')+'</p>';
-  const tally = {size:0, overload:0, tire:0, 'tire-unknown':0};
+  const tally = {task:0, size:0, 'size-unknown':0, overload:0, tire:0, 'tire-unknown':0};
   const good = [], partial = [];
   for (const model of data.models) {
     const fit = assessBike(model, input);
     if (Object.hasOwn(tally, fit.status)) tally[fit.status]++;
     if (!fit.sizes) continue;
     const label = escapeHtml([model.brand,model.name,model.year].filter(Boolean).join(' '));
-    const sizes = fit.sizes.map(s => escapeHtml(s.label)).join(' / ');
+    const sizes = fit.sizes.map(s => escapeHtml(s.label)+' ('+
+      escapeHtml(fitT('sizeRange',{min:s.min,max:s.max}))+')').join(' / ');
     let detail = fitT('loadUnknown');
     const limit = fit.limit ? fmtKg(fit.limit.kg) : '';
     const general = fit.limit?.general ? fitT('generalManual') : '';
     if (fit.status === 'load-checked') {
-      detail = fitT('loadChecked', {total:fmtKg(fit.totalKg),limit,general});
+      detail = fitT(fit.limit.basis==='system'?'systemChecked':'payloadChecked', {total:fmtKg(fit.totalKg),limit,general});
     } else if (fit.status === 'load-incomplete') {
-      detail = fitT('systemIncomplete', {limit,general});
+      const next = fit.limit.basis === 'system'
+        ? {both:'systemIncomplete',bike:'systemNeedsBike',cargo:'systemNeedsCargo'}[fit.need]
+        : 'payloadIncomplete';
+      detail = fitT(next, {limit,general});
     } else if (fit.limit?.basis === 'unspecified') {
       detail = fitT('advertisedWeight', {limit});
     } else if (fit.status === 'rider-checked') {
-      detail = fitT('riderChecked');
+      detail = fitT('riderChecked',{rider:fmtKg(input.weight),limit});
     }
     if (model.clearanceMm) detail += fitT('roadClearance', {width:model.clearanceMm});
     const link = (href, text) => '<a href="'+escapeHtml(href)+'">'+text+'</a>';
@@ -41,7 +46,7 @@ function readyBikeResults(data, input) {
       '<br><span class="fit-sources">'+link(model.sizeSource,fitT('sizeSource'))+(model.limit?.source?' · '+link(model.limit.source,fitT('loadSource')):'')+'</span></li>';
     (fit.status === 'load-checked' ? good : partial).push(row);
   }
-  const exclusions = [['size','excludedSize'],['overload','excludedLoad'],['tire','excludedTire'],['tire-unknown','excludedTireUnknown']]
+  const exclusions = [['task','excludedTask'],['size','excludedSize'],['size-unknown','excludedSizeUnknown'],['overload','excludedLoad'],['tire','excludedTire'],['tire-unknown','excludedTireUnknown']]
     .filter(([status]) => tally[status])
     .map(([status,key]) => fitT(key, {count:tally[status]}));
   return (good.length?'<h4>'+fitT('verified')+'</h4><ul class="fit-matches">'+good.join('')+'</ul>':'')+
@@ -156,7 +161,8 @@ bikeFitForm.addEventListener('submit',async event => {
       <article><h3>${fitT('tires')}</h3><p>${route.tires} ${fitT('tiresChecks')}</p><p class="example">${fitT('example')}${route.tireExample}.</p></article>
     </div>
     <p>${[guidance,distanceTip,inseamTip].filter(Boolean).join(" ")}</p>
-    <p><a href="${fitRoot}fit-guide.html">${fitT('fitGuide')}</a></p>
+    <p><a href="${fitRoot}fit-guide.html">${fitT('fitGuide')}</a> ·
+    <a href="./field-notes/frames.html">${fitT('frameFieldNote')}</a> · <a href="./field-notes/bags.html">${fitT('bagFieldNote')}</a></p>
     <p><a href="${fitRoot}catalog.html">${fitT('compare')}</a> · <a href="${fitRoot}gear.html#tires">${fitT('tireCatalog')}</a> · <a href="${fitRoot}gear.html#bags">${fitT('bagCatalog')}</a></p>
     <p class="result-route"><strong>${fitT('exampleRoute')}</strong> <a href="${routeExample.url}">${routeExample.title}</a></p>
     <p><strong>${fitT('loadTitle')}</strong> ${load} ${fitT('loadChecks')}</p>`;

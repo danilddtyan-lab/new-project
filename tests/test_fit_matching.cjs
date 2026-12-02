@@ -31,3 +31,14 @@ assert.equal(assessBike(aspect,{...i,height:196,weight:100,tire:0,bikeWeight:10}
 assert.equal(assessBike(aspect,{...i,height:201,tire:0}).status,'size');
 assert.ok(actual.every(m=>[m.source,m.sizeSource,m.limit.source].every(s=>s.startsWith('https://'))));
 console.log('Additional verified-model and unknown-limit checks passed');
+assert.equal(assessBike({...m,limit:{basis:'system',kg:120}}, {...i,luggage:-1,bikeWeight:10}).status,'input');
+assert.equal(assessBike({...m,limit:{basis:'system',kg:120}}, {...i,luggage:10,bikeWeight:-1}).status,'input');
+assert.equal(assessBike({...m,limit:{basis:'system',kg:120}}, {...i,luggage:undefined,bikeWeight:10}).status,'load-incomplete');
+assert.equal(assessBike({...m,limit:{basis:'system',kg:120},maxBikeKg:0},i).status,'load-incomplete');
+assert.equal(assessBike({...m,limit:{basis:'payload',kg:NaN}},i).status,'load-unknown');
+console.log('Invalid and missing optional mass cannot create a verified match');
+
+const system = {...m,limit:{basis:'system',kg:120}};
+assert.equal(assessBike(system,{...i,luggage:null,bikeWeight:null}).need,'both');
+assert.equal(assessBike(system,{...i,luggage:null,bikeWeight:10}).need,'cargo');
+assert.equal(assessBike(system,{...i,luggage:0,bikeWeight:null}).need,'bike');
