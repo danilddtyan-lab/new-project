@@ -17,6 +17,7 @@ TEXT = {
   'Меню':'Menu','Подбор':'Bike finder','Рамы':'Frames (RU)','Детали':'Gear (RU)',
   'Новости':'News (RU)','Тренировки':'Training (RU)','Ещё':'More','Галерея':'Gallery (RU)',
   'Барахолка':'Marketplace (RU)','Для Льва':'For Lev (RU)',
+  'Установить на Android':'Install on Android',
   'Ультрациклинг / Велобюро':'Ultracycling / Veloburo','Гонка без сопровождения':'Racing unsupported',
   'Как устроена ультрагонка →':'How ultra races work →',
   'Быстрые ссылки':'Quick links','3D-карта':'3D map',
@@ -50,7 +51,7 @@ def translate(template,name):
     localized = PHRASES.sub(lambda m: escape(TEXT['en'][m[0]],quote=True),template)
     localized = localized.replace('lang="ru"', 'lang="en"',1)
     localized = ATTRS.sub(lambda match: match[1]+(
-        match[2] if match[2] in {'./index.html','./routes.html','./selection.html','./map.html','./instagram.html','./self-supported-ultra.html','./spinta-osh.html','./champions-vlad-podofedov.html','./seven-rivers-ultra-2027.html'} else '../'+match[2][2:]
+        match[2] if match[2] in {'./index.html','./install.html','./routes.html','./selection.html','./map.html','./instagram.html','./self-supported-ultra.html','./spinta-osh.html','./champions-vlad-podofedov.html','./seven-rivers-ultra-2027.html'} else '../'+match[2][2:]
     )+match[3], localized)
     path = '../' if name == 'index.html' else '../routes.html'
     localized = re.sub(r'<a class="language-link"[^>]*>EN</a>',

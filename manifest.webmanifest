@@ -1,0 +1,15 @@
+{
+  "name": "Велобюро · Veloburo",
+  "short_name": "Велобюро",
+  "lang": "ru",
+  "description": "Веломаршруты, подбор велосипедов и истории из Кыргызстана.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f3",
+  "theme_color": "#112839",
+  "icons": [
+    {"src": "./assets/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "./assets/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
