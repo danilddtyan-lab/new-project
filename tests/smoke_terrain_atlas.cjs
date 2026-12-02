@@ -28,6 +28,10 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
    });
   }
   if(live) p.on('response', r=>{if(r.ok()&&['vector.openstreetmap.org','tiles.mapterhorn.com'].includes(new URL(r.url()).hostname)&&/\.(mvt|webp)$/.test(r.url()))tileReq.push(r.url());});
+  if(!live)await p.route('**/data/terrain/cycling-routes.geojson',r=>r.fulfill({json:{
+    type:'FeatureCollection',features:[{type:'Feature',properties:{osm_id:98765431,name:'Fixture cycling route',route:'bicycle'},
+      geometry:{type:'MultiLineString',coordinates:[[[75.01,42.49154],[75.14,42.49154]]]}}]
+  }}));
   await p.goto(url+file);
   const old=p.locator('.terrain-panel > canvas').first(), toggle=p.locator('[data-atlas-toggle]'), atlas=p.locator('[data-atlas-map]');
   await old.waitFor();A.equal(tileReq.length,0);
@@ -35,7 +39,7 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   await p.waitForFunction(()=>document.querySelector('[data-terrain-map]').classList.contains('atlas-active'),null,{timeout:40000}).catch(async e=>{console.log(errors,await p.locator('[data-atlas-status]').textContent(),tileReq.slice(0,12));throw e;});
   A.equal(await old.isVisible(),false);
   A.equal(await atlas.locator('canvas').count(),1);
-  A.equal(await p.locator('.terrain-key li').count(),7);
+  A.equal(await p.locator('.terrain-key li').count(),9);
   A(await p.locator('.maplibregl-ctrl-scale').isVisible());
   A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.locator('[data-atlas-tilt]').click();
@@ -50,8 +54,24 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   }
   await p.locator('[data-atlas-pin=kegety]').waitFor({state:'visible'});
   await p.locator('[data-atlas-pin=kegetyPass]').waitFor({state:'visible'});
+  await p.locator('.terrain-layer-options summary').click();
+  const cycle=p.locator('[data-map-layer=cycle]');
+  await cycle.uncheck();
+  await cycle.check();
+  if(!live){
+    const bounds=await atlas.boundingBox();
+    await atlas.locator('canvas').click({position:{x:bounds.width/2,y:bounds.height/2}});
+    const label=p.locator('.terrain-way-info');
+    await label.waitFor({timeout:5000});
+    A.match(await label.textContent(),/Fixture cycling route/);
+    A.equal(await label.locator('a').getAttribute('href'),'https://www.openstreetmap.org/relation/98765431');
+  }
+  await p.locator('.terrain-guide-list summary').click();
+  A.equal(await p.locator('.terrain-guide-list a').count(),5);
+  const related=await p.locator('.terrain-guide-list a').first().getAttribute('href');
+  A.equal((await p.request.get(new URL(related,url+file).href)).ok(),true);
   const gpx='<gpx><trk><trkseg><trkpt lat="42.55227" lon="75.11234"/><trkpt lat="42.42694" lon="75.0329"/></trkseg></trk></gpx>';
-  await p.locator('input[type=file]').setInputFiles({name:'fixture.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(gpx)});
+  await p.locator('[data-general-gpx]').setInputFiles({name:'fixture.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(gpx)});
   await p.locator('.elevation-results').waitFor();
   await p.locator('[data-atlas-fit]').click();
   const climb=p.locator('[data-climb-list] button').first();
@@ -65,6 +85,32 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   A(await p.locator('[data-profile-point]').textContent());
   await climb.click();
   A.equal(await climb.getAttribute('aria-pressed'),'false');
+  if(w<500&&!live){
+    await p.locator('.terrain-preset-box summary').click();
+    const button=p.locator('[data-gpx-preset=kegety]'), choose=p.locator('[data-preset-file]');
+    await button.focus();
+    await button.press('Enter');
+    await choose.setInputFiles({name:'kegety-test.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(gpx)});
+    await p.waitForFunction(()=>document.querySelector('[data-gpx-preset=kegety]').getAttribute('aria-pressed')==='true');
+    await button.click();
+    A.equal(await button.getAttribute('aria-pressed'),'false');
+    A.equal(await p.locator('.elevation-results').isVisible(),false);
+    await button.click();
+    A.equal(await button.getAttribute('aria-pressed'),'true');
+    const song=p.locator('[data-gpx-preset=corridor]');
+    await song.focus();await song.press('Enter');
+    await choose.setInputFiles({name:'wrong-route-test.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(gpx)});
+    await p.waitForFunction(()=>document.querySelector('[data-gpx-preset-status]').textContent.includes('Сон-Куля'));
+    A.equal(await song.getAttribute('aria-pressed'),'false');
+    await song.press('Enter');
+    const long=gpx.replace('</trkseg>','<trkpt lat="41.85" lon="75.15"/></trkseg>');
+    await choose.setInputFiles({name:'corridor-test.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(long)});
+    await p.waitForFunction(()=>document.querySelector('[data-gpx-preset=corridor]').getAttribute('aria-pressed')==='true');
+    A.equal(await button.getAttribute('aria-pressed'),'false');
+    await p.locator('.elevation-results').waitFor();
+    await song.click();
+    A.equal(await p.locator('.elevation-results').isVisible(),false);
+  }
   A(tileReq.some(x=>x.endsWith('.mvt'))&&tileReq.some(x=>x.endsWith('.webp')));
   if(process.env.MAP_SHOTS)await atlas.screenshot({path:path.join(process.env.MAP_SHOTS,w+'.png')});
   console.log(w,h,errors);

@@ -39,7 +39,7 @@ const root = process.env.REGIONAL_MAP_URL || 'http://127.0.0.1:8753/new-project/
         await region.click();
         await pick.waitFor({state:'visible'});
         const gpx='<gpx version="1.1"><trk><trkseg><trkpt lat="42.50" lon="76.55"/><trkpt lat="42.50" lon="76.63"/></trkseg></trk></gpx>';
-        await p.locator('input[type=file]').setInputFiles({name:'external-area.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(gpx)});
+        await p.locator('[data-general-gpx]').setInputFiles({name:'external-area.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(gpx)});
         await p.locator('.elevation-results').waitFor({state:'visible',timeout:45000});
         assert(requested.some(u=>u.includes('/9/')));
         assert.match(await p.locator('[data-profile-coverage]').textContent(),/6[,.]/);

@@ -8,15 +8,15 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <link rel="stylesheet" href="./assets/css/route-guide.css">
-<link rel="stylesheet" href="./assets/css/terrain-map.css?v=6">
+<link rel="stylesheet" href="./assets/css/terrain-map.css?v=8">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
 <script defer src="./assets/js/elevation-profile.js?v=3"></script>
 <script defer src="./assets/js/terrain-places.js"></script>
 <script defer src="./assets/js/terrain-tiles.js"></script>
-<script defer src="./assets/js/terrain-map.js?v=6"></script>
+<script defer src="./assets/js/terrain-map.js?v=7"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=3"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=5"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=1">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -64,11 +64,22 @@
         <li><i class="key-water" aria-hidden="true"></i>Вода</li>
         <li><i class="key-road" aria-hidden="true"></i>Дороги</li>
         <li><i class="key-path" aria-hidden="true"></i>Тропы</li>
+        <li><i class="key-cycle" aria-hidden="true"></i>Велодорожки</li>
+        <li><i class="key-network" aria-hidden="true"></i>Веломаршруты OSM</li>
         <li><i class="key-area" aria-hidden="true"></i>Радиус 300 км</li>
         <li><i class="key-track" aria-hidden="true"></i>Трек GPX</li>
         <li><i class="key-climb" aria-hidden="true"></i>Выбранный подъём</li>
         <li><i class="key-elev" aria-hidden="true"></i>Долины → вершины</li>
       </ul>
+      <details class="terrain-layer-options">
+        <summary>Слои и детали проезда</summary>
+        <div class="terrain-layer-toggles">
+          <label><input type="checkbox" data-map-layer="trails" checked> Тропы и полевые проезды</label>
+          <label><input type="checkbox" data-map-layer="cycle" checked> Велодорожки и веломаршруты OSM</label>
+        </div>
+        <p class="terrain-meta">Нажмите на линию, чтобы узнать тип проезда. Название и покрытие показываются, если есть в источнике.</p>
+        <p class="terrain-meta">Веломаршруты OSM: 11 связей в выгрузке (часть Кыргызстана и Казахстана, в пределах круга). Это не полный каталог маршрутов.</p>
+      </details>
       <p class="terrain-meta terrain-atlas-legend">
         Карта не подтверждает, что проезд открыт.
         <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
@@ -88,7 +99,23 @@
       <button type="button" data-zoom="-0.2" class="outline" aria-label="Отдалить">−</button>
       <button type="button" data-action="detail" class="outline" aria-pressed="false">Детальный рельеф</button>
     </div>
-    <label class="terrain-file">Показать свой GPX (до 3 МБ)<input type="file" accept=".gpx,application/gpx+xml"></label>
+    <details class="terrain-preset-box">
+      <summary>Наложить маршрут GPX</summary>
+      <p class="terrain-meta">Выберите район и откройте свой GPX. После этого кнопка включает или скрывает трек. Одновременно показывается один маршрут; файлы остаются в браузере.</p>
+      <div class="terrain-preset-actions">
+        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="kegety">Кегеты · GPX</button>
+        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">Сон-Куль через Кегеты · GPX</button>
+        <button type="button" class="outline" data-gpx-replace hidden>Заменить файл</button>
+      </div>
+      <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
+        aria-label="Файл GPX для выбранного маршрута">
+      <p class="terrain-meta" data-gpx-preset-status role="status"></p>
+      <p class="terrain-meta terrain-preset-sources">
+        <a href="https://kyrgyzmap.com/ru/place/kegeti-pass-ru/">О перевале Кегеты</a> ·
+        <a href="https://kyrgyzmap.com/ru/route/discovered-love2bike-2024-ru/">Отчёт о поездке через Кегеты и Сон-Куль</a>
+      </p>
+    </details>
+    <label class="terrain-file">Показать свой GPX (до 3 МБ)<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
     <p class="terrain-meta">Файл читается в браузере и никуда не отправляется.</p>
     <section class="elevation-results" hidden aria-labelledby="profile-title">
       <h2 id="profile-title">Профиль высот маршрута</h2>
@@ -108,6 +135,11 @@
       </div>
     </section>
   </div>
+  <details class="terrain-guide-list">
+    <summary>Веломаршруты с описанием</summary>
+    <p class="terrain-meta">Откройте карточку, чтобы увидеть покрытие, набор и ссылку на исходный маршрут.</p>
+    <ul><li><a href="./route-guides/bishkek-yntymak-loop.html">Кольцо к парку Ынтымак-2</a><p>11,3 км · Преимущественно асфальт</p><small>Набор: 100 м</small></li><li><a href="./route-guides/bishkek-flagpole.html">Кольцо к смотровой у флагштока</a><p>39,1 км · Асфальт и грунт</p><small>Набор: 500 м</small></li><li><a href="./route-guides/ortosai-hills.html">Кольцо по Ортосайским холмам</a><p>14 км · Грунт</p><small>Набор: 210 м</small></li><li><a href="./route-guides/chuy-ancient-cities.html">Городища Чуйской долины</a><p>157 км · 90,5 км грунта</p><small>Набор: 410 м</small></li><li><a href="./route-guides/suusamyr-kyzyl-oi.html">Суусамыр → Кожомкул → Кызыл-Ой</a><p>40,1 км · Асфальт и грунт</p><small>Набор: Не указан</small></li></ul>
+  </details>
   <p role="status" data-terrain-status></p><noscript>Для просмотра рельефа нужен JavaScript.</noscript>
   <details class="terrain-meta"><summary>О точности и источниках</summary>
   <p>В режиме обзора сетка упрощена. Профиль считается по более частой сетке высот. Детали за пределами Бишкека подгружаются по мере просмотра. Небольшой шум сглаживается; значения ориентировочные. Данные высот: <a href="https://mapterhorn.com/attribution/">Mapterhorn · источники и лицензии</a>.</p>

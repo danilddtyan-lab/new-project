@@ -66,3 +66,24 @@
 .terrain-key .key-climb { border-width:5px; border-color:#ee492e; }
 .terrain-key .key-elev { width:28px; height:8px; border:1px solid #756e5e; border-radius:2px;
   background:linear-gradient(90deg,#b3cfa3,#dfd0a2,#f3f6f7); }
+.terrain-key .key-cycle { border-color:#056b87; }
+.terrain-key .key-network { border-color:#753782; border-top-width:4px; }
+.terrain-layer-options,.terrain-guide-list { border:1px solid var(--soft-border); border-radius:12px; padding:0 .75rem .25rem; }
+.terrain-layer-options summary,.terrain-guide-list summary { cursor:pointer; font-weight:700; min-height:44px; align-content:center; }
+.terrain-layer-toggles { display:flex; flex-wrap:wrap; gap:.1rem .85rem; }
+.terrain-layer-toggles label { display:flex; align-items:center; min-height:44px; gap:.45rem; font-size:.88rem; }
+.terrain-layer-toggles input { width:18px; height:18px; accent-color:#166853; }
+.terrain-way-info { min-width:155px; max-width:245px; color:#183843; line-height:1.35; padding:3px 4px; }
+.terrain-way-info p { margin:.4rem 0 0; }
+.terrain-way-info a { text-decoration:underline; }
+.terrain-guide-list ul { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+  list-style:none; margin:0 0 .45rem; padding:0; gap:.55rem; }
+.terrain-guide-list li { padding:.55rem; background:var(--surface); border-radius:8px; }
+.terrain-guide-list a { display:inline-block; min-height:44px; color:inherit; font-weight:700; text-decoration:underline; }
+.terrain-guide-list p { margin:0; }
+.terrain-preset-box { border:1px solid var(--soft-border); border-radius:12px; padding:0 .75rem .25rem; }
+.terrain-preset-box summary { cursor:pointer; font-weight:700; min-height:44px; align-content:center; }
+.terrain-preset-actions { display:flex; flex-wrap:wrap; gap:.45rem; }
+.terrain-preset-actions [aria-pressed="true"] { background:#dbede5; border-color:var(--green); }
+.terrain-preset-box p:empty { display:none; }
+.terrain-preset-sources a { text-decoration:underline; }

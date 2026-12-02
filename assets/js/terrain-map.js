@@ -17,7 +17,11 @@
   const routeSource = view.querySelector('[data-route-source]');
   const coverage = view.querySelector('[data-profile-coverage]');
   const range = view.querySelector('[data-profile-point]');
-  const file = view.querySelector('input[type=file]');
+  const file = view.querySelector('[data-general-gpx]');
+  const presetFile=view.querySelector('[data-preset-file]'), presetStatus=view.querySelector('[data-gpx-preset-status]');
+  const presets=[...view.querySelectorAll('[data-gpx-preset]')], presetReplace=view.querySelector('[data-gpx-replace]');
+  const localTracks=new Map();
+  let activePreset=null,wantedPreset=null,fileRequest=0;
   const panel = view.querySelector('.terrain-panel');
   const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
   const strings = {
@@ -27,11 +31,17 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const relative = view.dataset.root;
   const t = language==='en' ? {
+    presetShown:'GPX is shown on the map.',presetHidden:'GPX overlay hidden.',
+    wrongKegety:'This file does not reach Kegety Gorge or the pass.',
+    wrongCorridor:'This file must include both Kegety Pass and the Song-Kul area.',
     km:'km',m:'m',areaFail:'This area could not load. The overview and route links remain available.',
     coverage:'Within range',pick:'Tap an area inside the circle, or use arrow keys and press Enter.',pickOutside:'Pick a point inside the 300 km circle.',estimate:'Estimated from a terrain model with approximately 100–140 m grid spacing. Short bumps and tunnels may differ.',
     outside:'The GPX lies outside the 300 km coverage.',current:'At',reading:'Calculating the profile…',detail:'Detailed terrain',
     back:'Return to overview',noClimbs:'No sustained climbs meet the thresholds on the covered part of this track.',corridor:'Area overview, not a verified cycling route.',source:'Published route or map'
   } : {
+    presetShown:'Трек GPX показан на карте.',presetHidden:'Трек GPX скрыт.',
+    wrongKegety:'В этом файле нет линии у ущелья или перевала Кегеты.',
+    wrongCorridor:'В файле нужны участки у перевала Кегеты и у Сон-Куля.',
     km:'км',m:'м',areaFail:'Детали этого района не загрузились. Обзор и ссылки на маршруты остаются доступны.',
     coverage:'В зоне покрытия',pick:'Нажмите на участок внутри круга. Можно выбрать точку стрелками и нажать Enter.',pickOutside:'Выберите точку внутри круга 300 км.',estimate:'Оценка по модели рельефа с шагом около 100–140 м. Короткие перегибы и тоннели могут отличаться.',
     outside:'Трек за пределами радиуса 300 км.',current:'На отметке',reading:'Считаем профиль…',detail:'Детальный рельеф',
@@ -423,15 +433,69 @@
   flat.addEventListener('click',()=>{
     resetPick();stop();flatView=!flatView;flat.setAttribute('aria-pressed',String(flatView));draw();
   });
-  file.addEventListener('change',async()=>{
-    const chosen=file.files[0];
-    if (!chosen) return;
-    if(chosen.size>3_000_000) {report(strings.badTrack);return;}
-    try {
+  function presetState(key){
+    activePreset=key;
+    for(const button of presets)button.setAttribute('aria-pressed',String(button.dataset.gpxPreset===key));
+    presetReplace.hidden=!key;
+  }
+  function applyTrack(segments,key){
+    presetState(key);track=segments;
+    view.dispatchEvent(new CustomEvent('terrain-track',{detail:segments}));
+    if(key){
+      presetStatus.textContent=t.presetShown;
+      if(view.classList.contains('atlas-active'))view.dispatchEvent(new CustomEvent('terrain-fit-track'));
+      else if(place!==key)void openArea(key);
+    }else presetStatus.textContent='';
+    draw();void updateProfile();
+  }
+  function hideTrack(){
+    fileRequest++;profileRequest++;
+    track=[];profile=null;profilePoints=[];selection=null;picked=-1;file.value='';
+    presetState(null);reportBox.hidden=true;
+    view.dispatchEvent(new CustomEvent('terrain-track',{detail:[]}));
+    presetStatus.textContent=t.presetHidden;
+    if(data)report(description(draw()));
+  }
+  function presetValid(key,segments){
+    const points=routeSamples(segments).segments.flat().map(p=>p.point);
+    const near=(center,km)=>points.some(p=>kmBetween(p,center)<=km);
+    if(key==='kegety')return near(terrainPlaces.kegety.center,7)||near(terrainPlaces.kegetyPass.center,7);
+    return near(terrainPlaces.kegetyPass.center,10)&&near(terrainPlaces.songkul.center,22);
+  }
+  function askPreset(key){
+    fileRequest++;wantedPreset=key;presetFile.value='';presetFile.click();
+  }
+  presets.forEach(button=>button.addEventListener('click',()=>{
+    const key=button.dataset.gpxPreset;
+    if(activePreset===key){hideTrack();return;}
+    if(localTracks.has(key)){fileRequest++;applyTrack(localTracks.get(key),key);}
+    else askPreset(key);
+  }));
+  presetReplace.addEventListener('click',()=>{if(activePreset)askPreset(activePreset);});
+  presetFile.addEventListener('change',async()=>{
+    const chosen=presetFile.files[0],key=wantedPreset,token=++fileRequest;
+    if(!chosen||!key)return;
+    try{
+      if(chosen.size>3_000_000)throw Error('Large GPX');
       const segments=readSegments(await chosen.text());
-      if(!segments.length) {report(strings.badTrack);return;}
-      track=segments;view.dispatchEvent(new CustomEvent('terrain-track',{detail:segments}));draw();await updateProfile();
-    } catch { report(strings.badTrack); }
+      if(token!==fileRequest)return;
+      if(!segments.length)throw Error('Invalid GPX');
+      if(!presetValid(key,segments)){
+        presetStatus.textContent=key==='kegety'?t.wrongKegety:t.wrongCorridor;return;
+      }
+      localTracks.set(key,segments);applyTrack(segments,key);
+    }catch{if(token===fileRequest)presetStatus.textContent=strings.badTrack;}
+  });
+  file.addEventListener('change',async()=>{
+    const chosen=file.files[0],token=++fileRequest;
+    if(!chosen)return;
+    try{
+      if(chosen.size>3_000_000)throw Error('Large GPX');
+      const segments=readSegments(await chosen.text());
+      if(token!==fileRequest)return;
+      if(!segments.length)throw Error('Invalid GPX');
+      applyTrack(segments,null);
+    }catch{if(token===fileRequest)report(strings.badTrack);}
   });
   orbit.addEventListener('click',()=>{
     resetPick();if(frame){stop();return;}

@@ -8,15 +8,15 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css?v=6">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=8">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
 <script defer src="../assets/js/elevation-profile.js?v=3"></script>
 <script defer src="../assets/js/terrain-places.js"></script>
 <script defer src="../assets/js/terrain-tiles.js"></script>
-<script defer src="../assets/js/terrain-map.js?v=6"></script>
+<script defer src="../assets/js/terrain-map.js?v=7"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="../assets/js/terrain-atlas.js?v=3"></script>
+<script defer src="../assets/js/terrain-atlas.js?v=5"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
 <script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
@@ -64,11 +64,22 @@
         <li><i class="key-water" aria-hidden="true"></i>Water</li>
         <li><i class="key-road" aria-hidden="true"></i>Roads</li>
         <li><i class="key-path" aria-hidden="true"></i>Paths</li>
+        <li><i class="key-cycle" aria-hidden="true"></i>Cycleways</li>
+        <li><i class="key-network" aria-hidden="true"></i>OSM cycling routes</li>
         <li><i class="key-area" aria-hidden="true"></i>300 km boundary</li>
         <li><i class="key-track" aria-hidden="true"></i>GPX track</li>
         <li><i class="key-climb" aria-hidden="true"></i>Selected climb</li>
         <li><i class="key-elev" aria-hidden="true"></i>Valleys → peaks</li>
       </ul>
+      <details class="terrain-layer-options">
+        <summary>Layers and way details</summary>
+        <div class="terrain-layer-toggles">
+          <label><input type="checkbox" data-map-layer="trails" checked> Paths and tracks</label>
+          <label><input type="checkbox" data-map-layer="cycle" checked> Cycleways and OSM cycling routes</label>
+        </div>
+        <p class="terrain-meta">Tap a line for its type. Name and surface appear when the source provides them.</p>
+        <p class="terrain-meta">OSM cycling routes: 11 relations from the snapshot (parts of Kyrgyzstan and Kazakhstan, within the circle). This is not a complete route catalogue.</p>
+      </details>
       <p class="terrain-meta terrain-atlas-legend">
         Access is not verified.
         <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
@@ -88,7 +99,23 @@
       <button type="button" data-zoom="-0.2" class="outline" aria-label="Zoom out">−</button>
       <button type="button" data-action="detail" class="outline" aria-pressed="false">Detailed terrain</button>
     </div>
-    <label class="terrain-file">Show your GPX (up to 3 MB)<input type="file" accept=".gpx,application/gpx+xml"></label>
+    <details class="terrain-preset-box">
+      <summary>Overlay a GPX route</summary>
+      <p class="terrain-meta">Pick an area and open your GPX file. The button then shows or hides that track. One track is shown at a time; files stay in the browser.</p>
+      <div class="terrain-preset-actions">
+        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="kegety">Kegety · GPX</button>
+        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">Song-Kul via Kegety · GPX</button>
+        <button type="button" class="outline" data-gpx-replace hidden>Replace file</button>
+      </div>
+      <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
+        aria-label="GPX file for selected route">
+      <p class="terrain-meta" data-gpx-preset-status role="status"></p>
+      <p class="terrain-meta terrain-preset-sources">
+        <a href="https://kyrgyzmap.com/place/kegeti-pass/">About Kegety Pass</a> ·
+        <a href="https://kyrgyzmap.com/route/discovered-love2bike-2024/">Ride report via Kegety and Song-Kul</a>
+      </p>
+    </details>
+    <label class="terrain-file">Show your GPX (up to 3 MB)<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
     <p class="terrain-meta">Your file stays in your browser and is not uploaded.</p>
     <section class="elevation-results" hidden aria-labelledby="profile-title">
       <h2 id="profile-title">Route elevation profile</h2>
@@ -108,6 +135,11 @@
       </div>
     </section>
   </div>
+  <details class="terrain-guide-list">
+    <summary>Cycling route guides</summary>
+    <p class="terrain-meta">Open a guide for surface, climbing and a link to the original route.</p>
+    <ul><li><a href="./route-guides/bishkek-yntymak-loop.html">Loop to Yntymak-2 Park</a><p>11.3 km · Mostly paved</p><small>Climbing: 100 m</small></li><li><a href="./route-guides/bishkek-flagpole.html">Loop to the Flagpole Viewpoint</a><p>39.1 km · Paved and unpaved</p><small>Climbing: 500 m</small></li><li><a href="./route-guides/ortosai-hills.html">Orto-Sai Hills Loop</a><p>14 km · Unpaved</p><small>Climbing: 210 m</small></li><li><a href="./route-guides/chuy-ancient-cities.html">Ancient Cities of the Chuy Valley</a><p>157 km · 90.5 km unpaved</p><small>Climbing: 410 m</small></li><li><a href="./route-guides/suusamyr-kyzyl-oi.html">Suusamyr → Kozhomkul → Kyzyl-Oi</a><p>40.1 km · Paved and unpaved</p><small>Climbing: Not listed</small></li></ul>
+  </details>
   <p role="status" data-terrain-status></p><noscript>JavaScript is needed for the terrain viewer.</noscript>
   <details class="terrain-meta"><summary>Accuracy and data sources</summary>
   <p>The overview uses a simplified mesh. Profiles use a denser elevation grid. Detailed tiles outside Bishkek load on demand. Small changes are smoothed; results are estimates. Elevation data: <a href="https://mapterhorn.com/attribution/">Mapterhorn · sources and licences</a>.</p>

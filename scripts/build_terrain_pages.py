@@ -1,5 +1,8 @@
 """Generate the same terrain-map page in Russian and English."""
 from pathlib import Path
+from html import escape
+import json
+from build_route_guides import ROUTES, ENGLISH, measures
 
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://danilddtyan-lab.github.io/new-project/'
@@ -8,10 +11,24 @@ TEXT={
  'en':dict(title='Bishkek and the mountains · 3D map',intro='Explore terrain within 300 km of central Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.',brand='Veloburo',routes='Routes',skip='Skip to content',region='Area',bishkek='Bishkek and the foothills',chuy='Chuy Valley',suusamyr='Suusamyr and Kyzyl-Oi',activate='Open terrain view',canvas='Interactive terrain. Left and right arrow keys rotate the view.',orbit='Start flyover',flat='Top-down view',file='Show your GPX (up to 3 MB)',privacy='Your file stays in your browser and is not uploaded.',js='JavaScript is needed for the terrain viewer.',credit='Elevation data',source='sources and licences',note='The overview uses a simplified mesh. Profiles use a denser elevation grid. Detailed tiles outside Bishkek load on demand. Small changes are smoothed; results are estimates.'),
 }
 
+CYCLE_DATA=json.loads((ROOT/'data/terrain/cycling-routes.geojson').read_text(encoding='utf-8'))
+CYCLE_COUNT=len(CYCLE_DATA['features'])
+
 for lang, u in TEXT.items():
     root='./' if lang=='ru' else '../'
     path='map.html' if lang=='ru' else 'en/map.html'
     other='./en/map.html' if lang=='ru' else '../map.html'
+    guides=[{**g, **measures(g, lang), **(ENGLISH[g['slug']] if lang=='en' else {})} for g in ROUTES]
+    cards=''.join(
+        '<li><a href="./route-guides/'+escape(g['slug'])+'.html">'+escape(g['title'])+
+        '</a><p>'+escape(g['distance'])+' · '+escape(g['surface'])+
+        '</p><small>'+('Набор: ' if lang=='ru' else 'Climbing: ')+escape(g['climb'])+'</small></li>'
+        for g in guides)
+    if CYCLE_COUNT:
+        place_name=('часть Кыргызстана и Казахстана' if CYCLE_DATA['scope']=='kyrgyzstan-kazakhstan' else 'часть Кыргызстана') if lang=='ru' else ('parts of Kyrgyzstan and Kazakhstan' if CYCLE_DATA['scope']=='kyrgyzstan-kazakhstan' else 'part of Kyrgyzstan')
+        data_note=(f'Веломаршруты OSM: {CYCLE_COUNT} связей в выгрузке ({place_name}, в пределах круга). Это не полный каталог маршрутов.' if lang=='ru' else f'OSM cycling routes: {CYCLE_COUNT} relations from the snapshot ({place_name}, within the circle). This is not a complete route catalogue.')
+    else:
+        data_note=('В проверенной выгрузке OSM пока нет веломаршрутов. Велодорожки показаны отдельно.' if lang=='ru' else 'The checked OSM snapshot contains no mapped cycling routes yet. Cycleways are shown separately.')
     other_lang='en' if lang=='ru' else 'ru'
     other_label='English version' if lang=='ru' else 'Русская версия'
     (ROOT/path).write_text(f'''<!doctype html>
@@ -24,15 +41,15 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=6">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=8">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=3"></script>
 <script defer src="{root}assets/js/terrain-places.js"></script>
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
-<script defer src="{root}assets/js/terrain-map.js?v=6"></script>
+<script defer src="{root}assets/js/terrain-map.js?v=7"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=3"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=5"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -69,11 +86,22 @@ for lang, u in TEXT.items():
         <li><i class="key-water" aria-hidden="true"></i>{'Вода' if lang=='ru' else 'Water'}</li>
         <li><i class="key-road" aria-hidden="true"></i>{'Дороги' if lang=='ru' else 'Roads'}</li>
         <li><i class="key-path" aria-hidden="true"></i>{'Тропы' if lang=='ru' else 'Paths'}</li>
+        <li><i class="key-cycle" aria-hidden="true"></i>{'Велодорожки' if lang=='ru' else 'Cycleways'}</li>
+        <li><i class="key-network" aria-hidden="true"></i>{'Веломаршруты OSM' if lang=='ru' else 'OSM cycling routes'}</li>
         <li><i class="key-area" aria-hidden="true"></i>{'Радиус 300 км' if lang=='ru' else '300 km boundary'}</li>
         <li><i class="key-track" aria-hidden="true"></i>{'Трек GPX' if lang=='ru' else 'GPX track'}</li>
         <li><i class="key-climb" aria-hidden="true"></i>{'Выбранный подъём' if lang=='ru' else 'Selected climb'}</li>
         <li><i class="key-elev" aria-hidden="true"></i>{'Долины → вершины' if lang=='ru' else 'Valleys → peaks'}</li>
       </ul>
+      <details class="terrain-layer-options">
+        <summary>{'Слои и детали проезда' if lang=='ru' else 'Layers and way details'}</summary>
+        <div class="terrain-layer-toggles">
+          <label><input type="checkbox" data-map-layer="trails" checked> {'Тропы и полевые проезды' if lang=='ru' else 'Paths and tracks'}</label>
+          <label><input type="checkbox" data-map-layer="cycle" checked> {'Велодорожки и веломаршруты OSM' if lang=='ru' else 'Cycleways and OSM cycling routes'}</label>
+        </div>
+        <p class="terrain-meta">{'Нажмите на линию, чтобы узнать тип проезда. Название и покрытие показываются, если есть в источнике.' if lang=='ru' else 'Tap a line for its type. Name and surface appear when the source provides them.'}</p>
+        <p class="terrain-meta">{data_note}</p>
+      </details>
       <p class="terrain-meta terrain-atlas-legend">
         {'Карта не подтверждает, что проезд открыт.' if lang=='ru' else 'Access is not verified.'}
         <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
@@ -93,7 +121,23 @@ for lang, u in TEXT.items():
       <button type="button" data-zoom="-0.2" class="outline" aria-label="{'Отдалить' if lang=='ru' else 'Zoom out'}">−</button>
       <button type="button" data-action="detail" class="outline" aria-pressed="false">{'Детальный рельеф' if lang=='ru' else 'Detailed terrain'}</button>
     </div>
-    <label class="terrain-file">{u["file"]}<input type="file" accept=".gpx,application/gpx+xml"></label>
+    <details class="terrain-preset-box">
+      <summary>{'Наложить маршрут GPX' if lang=='ru' else 'Overlay a GPX route'}</summary>
+      <p class="terrain-meta">{'Выберите район и откройте свой GPX. После этого кнопка включает или скрывает трек. Одновременно показывается один маршрут; файлы остаются в браузере.' if lang=='ru' else 'Pick an area and open your GPX file. The button then shows or hides that track. One track is shown at a time; files stay in the browser.'}</p>
+      <div class="terrain-preset-actions">
+        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="kegety">{'Кегеты · GPX' if lang=='ru' else 'Kegety · GPX'}</button>
+        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">{'Сон-Куль через Кегеты · GPX' if lang=='ru' else 'Song-Kul via Kegety · GPX'}</button>
+        <button type="button" class="outline" data-gpx-replace hidden>{'Заменить файл' if lang=='ru' else 'Replace file'}</button>
+      </div>
+      <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
+        aria-label="{'Файл GPX для выбранного маршрута' if lang=='ru' else 'GPX file for selected route'}">
+      <p class="terrain-meta" data-gpx-preset-status role="status"></p>
+      <p class="terrain-meta terrain-preset-sources">
+        <a href="https://kyrgyzmap.com/{'ru/place/kegeti-pass-ru/' if lang=='ru' else 'place/kegeti-pass/'}">{'О перевале Кегеты' if lang=='ru' else 'About Kegety Pass'}</a> ·
+        <a href="https://kyrgyzmap.com/{'ru/route/discovered-love2bike-2024-ru/' if lang=='ru' else 'route/discovered-love2bike-2024/'}">{'Отчёт о поездке через Кегеты и Сон-Куль' if lang=='ru' else 'Ride report via Kegety and Song-Kul'}</a>
+      </p>
+    </details>
+    <label class="terrain-file">{u["file"]}<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
     <p class="terrain-meta">{u["privacy"]}</p>
     <section class="elevation-results" hidden aria-labelledby="profile-title">
       <h2 id="profile-title">{'Профиль высот маршрута' if lang=='ru' else 'Route elevation profile'}</h2>
@@ -113,6 +157,11 @@ for lang, u in TEXT.items():
       </div>
     </section>
   </div>
+  <details class="terrain-guide-list">
+    <summary>{'Веломаршруты с описанием' if lang=='ru' else 'Cycling route guides'}</summary>
+    <p class="terrain-meta">{'Откройте карточку, чтобы увидеть покрытие, набор и ссылку на исходный маршрут.' if lang=='ru' else 'Open a guide for surface, climbing and a link to the original route.'}</p>
+    <ul>{cards}</ul>
+  </details>
   <p role="status" data-terrain-status></p><noscript>{u["js"]}</noscript>
   <details class="terrain-meta"><summary>{'О точности и источниках' if lang=='ru' else 'Accuracy and data sources'}</summary>
   <p>{u["note"]} {u["credit"]}: <a href="https://mapterhorn.com/attribution/">Mapterhorn · {u["source"]}</a>.</p>
