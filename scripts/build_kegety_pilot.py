@@ -84,10 +84,25 @@ def preview(before,after,width_km,length_km,out):
     fig.text(.04,.045,'Данные: Mapterhorn / Copernicus WorldDEM-30. Это тест геометрии, не рабочая навигационная карта.',color='#bbd1d0',fontsize=9)
     fig.savefig(out/'kegety-detail-preview.png',facecolor=fig.get_facecolor())
 
+def web_assets(grid, output, width_km, length_km):
+    """Emit little-endian elevation rasters and a fallback hillshade."""
+    output.mkdir(parents=True, exist_ok=True)
+    for stride in (2, 4):
+        small = np.rint(grid[::stride, ::stride]).astype('<u2')
+        (output/f'dem-{small.shape[0]}.bin').write_bytes(small.tobytes())
+    dy, dx = np.gradient(grid, length_km*1000/(SIZE-1), width_km*1000/(SIZE-1))
+    sun = np.clip((.52*dx + .43*dy + .68) / np.sqrt(1+dx**2+dy**2),0,1)
+    t = np.clip((grid-2100)/2200,0,1)[...,None]
+    rgb = ((1-t)*[97,118,83]+t*[192,181,160])*(.48+.85*sun[...,None])
+    shade = Image.fromarray(np.uint8(np.clip(rgb,0,255)))
+    shade.resize((720,980),Image.Resampling.BICUBIC).save(output/'relief.webp',quality=84)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,required=True)
     parser.add_argument('--render',action='store_true')
+    parser.add_argument('--web-assets',type=Path)
     args=parser.parse_args()
     out=args.output.resolve();out.mkdir(parents=True,exist_ok=True)
     source.ZOOM=11;source.WORLD_PIXELS=source.SOURCE_SIZE*2**source.ZOOM
@@ -111,6 +126,7 @@ def main():
        'license':source.DATA_LICENSE,'attribution':source.SOURCE_ATTRIBUTION}
     (out/'metadata.json').write_text(json.dumps(m,ensure_ascii=False,indent=2)+'\n')
     Image.fromarray(np.rint(detailed).astype(np.uint16)).save(out/'kegety-dem-metres.png')
+    if args.web_assets: web_assets(detailed,args.web_assets,width_km,length_km)
     if args.render: preview(previous,detailed,width_km,length_km,out)
     print(json.dumps({k:m[k] for k in ('sizeKm','spacingMetres','minMetres','maxMetres','checks')},ensure_ascii=False),flush=True)
 

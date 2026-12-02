@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="@@lang@@"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>@@title@@</title>
+<link rel="icon" href="@@root@@favicon.png">
+<link rel="stylesheet" href="@@root@@assets/css/style.css?v=33">
+<link rel="stylesheet" href="@@root@@assets/css/kegety-pilot.css">
+<script defer src="@@root@@assets/js/kegety-pilot.js"></script>
+</head><body>
+<a class="skip" href="#main-content">@@skip@@</a>
+<main id="main-content" class="kegety" data-pilot data-dem="@@root@@data/terrain/kegety-pilot/" data-ready="@@ready@@" data-failure="@@failure@@" data-lite-ready="@@liteReady@@">
+  <a class="kegety-back" href="./map.html">← @@back@@</a>
+  <div class="kegety-intro">
+    <p class="kegety-kicker">@@label@@</p>
+    <h1>@@place@@</h1>
+    <p>@@intro@@</p>
+  </div>
+  <div class="kegety-scene">
+    <img src="@@root@@data/terrain/kegety-pilot/relief.webp" alt="@@image@@" width="720" height="980">
+    <canvas hidden aria-hidden="true"></canvas>
+  </div>
+  <div class="kegety-controls" role="group" aria-label="@@controls@@">
+    <button type="button" data-action="rotateLeft" disabled aria-label="@@left@@">↶</button>
+    <button type="button" data-action="rotateRight" disabled aria-label="@@right@@">↷</button>
+    <button type="button" data-action="zoomIn" disabled aria-label="@@zoomIn@@">+</button>
+    <button type="button" data-action="zoomOut" disabled aria-label="@@zoomOut@@">−</button>
+    <button type="button" data-action="top" disabled aria-pressed="false">@@top@@</button>
+    <button type="button" data-action="reset" disabled>@@reset@@</button>
+    <button type="button" data-action="lite" disabled aria-pressed="false">@@lite@@</button>
+  </div>
+  <p class="kegety-note" role="status">@@static@@</p>
+  <p class="kegety-note">@@notice@@</p>
+  <details class="kegety-credit"><summary>@@credits@@</summary>
+    <p>@@copernicus@@<br>@@liability@@</p>
+    <a href="https://mapterhorn.com/attribution/">Mapterhorn</a> · <a href="@@root@@docs/kegety-pilot.md">@@method@@</a>
+  </details>
+</main>
+</body></html>

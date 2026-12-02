@@ -1,0 +1,19 @@
+.kegety { width:min(100% - 32px, 1120px); margin:28px auto 58px; }
+.kegety-intro { margin:22px 0 18px; }
+.kegety-kicker { text-transform:uppercase; font-weight:700; letter-spacing:.12em; font-size:.75rem; }
+.kegety h1 { margin:.12em 0; font-size:clamp(2.6rem, 8vw, 5rem); line-height:1; }
+.kegety-intro p { margin:8px 0; }
+.kegety-back { text-decoration:underline; text-underline-offset:.2em; }
+.kegety-scene { position:relative; height:clamp(310px, 57vw, 625px); overflow:hidden; border-radius:16px; background:#253745; }
+.kegety-scene canvas,.kegety-scene img { position:absolute; inset:0; width:100%; height:100%; }
+.kegety-scene img { object-fit:contain; }
+.kegety-scene canvas { touch-action:pan-y; cursor:grab; }
+.kegety-scene canvas:active { cursor:grabbing; }
+.kegety-controls { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0; }
+.kegety-controls button { min-width:44px; min-height:44px; padding:6px 12px; border:1px solid #6f8395; border-radius:8px;
+  background:#f6fafb; color:#152733; font:inherit; font-weight:600; cursor:pointer; }
+.kegety-controls button[aria-pressed=true] { background:#173341; color:#fff; }
+.kegety-controls button:disabled { opacity:.63; cursor:default; }
+.kegety-note,.kegety-credit { font-size:.94rem; line-height:1.55; margin:10px 0; }
+.kegety-credit summary { cursor:pointer; }
+.kegety-scene [hidden] { display:none !important; }
