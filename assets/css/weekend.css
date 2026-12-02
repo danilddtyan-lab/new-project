@@ -50,3 +50,7 @@ body .route-row [data-save-ride][aria-pressed="true"],body .weekend-card [data-s
   .ride-cover-photo .cover-copy h1 { animation:hero-type-arrival .68s cubic-bezier(.15,.55,.3,1) both; }
 }
 @media(max-width:420px) { .hero-audio-toggle { margin-inline-start:0; } }
+
+/* The storage warning only appears on a failed save and stays beside its control. */
+[data-save-status] { flex-basis:100%; color:var(--muted); font-size:.84rem; }
+[data-save-status]:empty { display:none; }
