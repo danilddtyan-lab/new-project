@@ -98,10 +98,11 @@ if (routesGrid) {
     const provider = providers[new URL(ride.url).hostname.replace(/^www\./,'')];
     const start = ride.points.split(' → ')[0].replace(/^День 1: /,'');
     return `<article id="ride-${index}" class="card">
-      <h3>${ride.title}</h3><p>Старт: ${start} · ${ride.km.toLocaleString('ru')} км · набор ${ride.climb === null ? 'уточните по треку' : ride.climb+' м'}</p>
+      <h3 id="ride-${ride.id}">${ride.title}</h3><p>Старт: ${start} · ${ride.km.toLocaleString('ru')} км · набор ${ride.climb === null ? 'уточните по треку' : ride.climb+' м'}</p>
       <p class="meta">${rideCategories[ride.category]} · ${ride.days === 1 ? '1 день' : '3 дня'}</p>
       <p>${ride.points}</p><p>${ride.detail}</p><div class="route-actions"><a href="${ride.url}">Открыть на ${provider}</a>
-      <a href="./selection.html?surface=${ride.category}">Подобрать велосипед</a></div></article>`;
+      <a href="./selection.html?surface=${ride.category}">Подобрать велосипед</a>
+      <button class="outline favorite-toggle" type="button" data-favorite="${ride.id}" aria-pressed="false" disabled>Сохранить</button></div></article>`;
   }).join('');
   const filters = document.getElementById('ride-filters');
   function filterRides() {

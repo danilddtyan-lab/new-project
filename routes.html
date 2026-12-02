@@ -10,8 +10,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css?v=29">
 <script defer src="./site.js?v=12"></script>
-<script defer src="./route-library.js?v=3"></script>
-<script defer src="./routes.js?v=15"></script>
+<script defer src="./route-library.js?v=4"></script>
+<script defer src="./routes.js?v=16"></script>
+<script defer src="./account-config.js"></script>
+<script defer src="./favorites.js"></script>
+<link rel="stylesheet" href="./favorites.css">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
 </head>
 <body data-page="routes">
@@ -34,6 +37,8 @@
 </div>
 <div id="route-day-content"></div>
 </section><section class="routes-library"><h2>Выбрать маршрут</h2>
+<p class="favorite-shortcut"><a href="./account.html">Мои маршруты</a></p>
+<p id="favorite-status" role="status"></p>
 <form id="ride-filters" class="ride-filters">
 <label>Покрытие<select name="surface"><option value="">Любое</option><option value="road">Асфальт</option><option value="gravel">Гравий и асфальт</option><option value="rough">Полный гравий</option></select></label>
 <label>Длительность<select name="days"><option value="">Любая</option><option value="1">Один день</option><option value="3">Три дня</option></select></label>

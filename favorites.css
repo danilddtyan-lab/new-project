@@ -1,0 +1,13 @@
+.favorite-account{width:min(1120px,calc(100% - 32px));margin:clamp(28px,6vw,72px) auto}
+.favorite-account h1{font-size:clamp(2.5rem,6vw,5.25rem);letter-spacing:-.07em;margin-bottom:.3em}
+.favorite-panel{max-width:38rem;margin-block:1.5rem;padding:clamp(16px,4vw,30px)}
+.favorite-panel h2,.favorite-list-section h2{font-size:clamp(1.6rem,4vw,2.4rem)}
+.favorite-panel form{display:grid;gap:.45rem;margin-top:.7rem}
+.favorite-panel button{justify-self:start}
+.favorite-controls,.favorite-shortcut{margin-block:1rem}
+.favorite-controls{display:flex;flex-wrap:wrap;gap:.65rem}
+.favorite-list-section .grid{margin-top:1rem}
+.favorite-toggle,.favorite-controls button,.favorite-panel button{min-height:44px}
+.favorite-toggle[aria-pressed=true]{border-color:var(--green);color:var(--green)}
+#favorite-status:empty{margin:0}
+#favorite-status:not(:empty){margin:.75rem 0}

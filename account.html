@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Мои маршруты — Велобюро</title>
+<link rel="stylesheet" href="./style.css?v=29">
+<link rel="stylesheet" href="./favorites.css">
+<link rel="icon" href="./favicon.png?v=2">
+<script defer src="./route-library.js?v=4"></script>
+<script defer src="./account-config.js"></script>
+<script defer src="./favorites.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Перейти к содержимому</a>
+<header class="header"><a class="logo" href="./index.html">Велобюро</a><a href="./routes.html">Все маршруты</a></header>
+<main id="main-content" class="favorite-account" tabindex="-1">
+  <p class="eyebrow">Личный список</p>
+  <h1>Мои маршруты</h1>
+  <p id="account-mode">Можно сохранять маршруты без регистрации, прямо в этом браузере.</p>
+  <section id="account-auth" class="card favorite-panel" hidden aria-labelledby="account-auth-title">
+    <h2 id="account-auth-title">Вход или регистрация</h2>
+    <p>Войди по коду из письма, чтобы открыть свой список на другом устройстве.</p>
+    <form id="account-email-form">
+      <label for="account-email">Почта</label>
+      <input id="account-email" type="email" autocomplete="email" required maxlength="254">
+      <button class="solid" type="submit">Получить код</button>
+    </form>
+    <form id="account-code-form" hidden>
+      <label for="account-code">Код из письма</label>
+      <input id="account-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" required maxlength="10">
+      <button class="solid" type="submit">Войти</button>
+    </form>
+  </section>
+  <div class="favorite-controls">
+    <button class="outline" type="button" id="account-import" hidden>Добавить сохранённое из этого браузера</button>
+    <button class="outline" type="button" id="account-signout" hidden>Выйти</button>
+  </div>
+  <p id="favorite-status" role="status"></p>
+  <section class="favorite-list-section" aria-labelledby="account-list-title">
+    <h2 id="account-list-title" tabindex="-1">Сохранённое</h2>
+    <div id="account-list" class="grid"></div>
+  </section>
+</main>
+<footer><a href="./routes.html">Выбрать маршрут</a></footer>
+</body>
+</html>
