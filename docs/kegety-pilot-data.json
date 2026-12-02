@@ -1,0 +1,90 @@
+{
+  "bounds": [
+    74.995,
+    42.407,
+    75.155,
+    42.567
+  ],
+  "wgs84": true,
+  "grid": [
+    513,
+    513
+  ],
+  "sizeKm": [
+    13.12,
+    17.79
+  ],
+  "spacingMetres": [
+    25.6,
+    34.7
+  ],
+  "minMetres": 1716,
+  "maxMetres": 4360,
+  "checks": {
+    "gorge": {
+      "point": [
+        75.1123416667,
+        42.5522666667
+      ],
+      "pilotMetres": 1893,
+      "regionalMetres": 1937
+    },
+    "pass": {
+      "point": [
+        75.032897417635,
+        42.426943081617
+      ],
+      "pilotMetres": 3782,
+      "regionalMetres": 3775
+    }
+  },
+  "sourceZoom": 11,
+  "tileManifest": [
+    {
+      "x": 1450,
+      "y": 755,
+      "z": 11,
+      "href": "https://tiles.mapterhorn.com/11/1450/755.webp",
+      "sha256": "b0e2af4732d00dc9e6b7ac70f64f685606ca41f96aa7039950bca25443bb879f"
+    },
+    {
+      "x": 1451,
+      "y": 755,
+      "z": 11,
+      "href": "https://tiles.mapterhorn.com/11/1451/755.webp",
+      "sha256": "c0be68ccd95a597e2d41269a7c0527c8182caa99edcb753df4256da760e17610"
+    },
+    {
+      "x": 1450,
+      "y": 756,
+      "z": 11,
+      "href": "https://tiles.mapterhorn.com/11/1450/756.webp",
+      "sha256": "c6b7894add883fa936094de837be4355d7fd63addf91acd756a6eb6e23579157"
+    },
+    {
+      "x": 1451,
+      "y": 756,
+      "z": 11,
+      "href": "https://tiles.mapterhorn.com/11/1451/756.webp",
+      "sha256": "ce2897921cbd895f2e82c8c24fdab731dcfb494397ff5a54f7d8886ea0a223a8"
+    },
+    {
+      "x": 1450,
+      "y": 757,
+      "z": 11,
+      "href": "https://tiles.mapterhorn.com/11/1450/757.webp",
+      "sha256": "eb555e97511bedf372a0380d23eef6267de7c14920ab8907b63878d9f9905d5d"
+    },
+    {
+      "x": 1451,
+      "y": 757,
+      "z": 11,
+      "href": "https://tiles.mapterhorn.com/11/1451/757.webp",
+      "sha256": "8211936a261af20b58a62ff24c4735fbd830924af4eb6f51012bdcb8f1018cb3"
+    }
+  ],
+  "credit": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+  "liabilityNotice": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+  "license": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+  "attribution": "https://mapterhorn.com/attribution/"
+}
