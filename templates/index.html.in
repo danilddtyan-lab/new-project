@@ -85,7 +85,7 @@
 <footer>
   <a href="./index.html" class="logo">Велобюро</a>
 
-  <a href="./catalog.html">Каталог рам</a>
+  <a href="./catalog.html">Каталог рам</a><a href="./instagram.html">Архив Instagram</a>
 </footer>
 </body>
 </html>
