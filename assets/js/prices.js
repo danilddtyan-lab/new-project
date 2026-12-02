@@ -5,12 +5,13 @@ const priceRates = {
   source: 'https://www.nbkr.kg/getservice.jsp?lang=RUS&sname=CurVal',
   KGS: 1, USD: 87.45, RUB: 1.0678
 };
-const priceNumbers = new Intl.NumberFormat('ru',{maximumFractionDigits:0});
+const priceEnglish=document.documentElement.lang==='en';
+const priceNumbers = new Intl.NumberFormat(priceEnglish?'en':'ru',{maximumFractionDigits:0});
 
 function dualPrice(values,currency) {
   const inSom = values.map(value => value*priceRates[currency]);
   const range = (numbers,round) => numbers.map(value => priceNumbers.format(Math.round(value/round)*round)).join('–');
-  return range(inSom,values.length > 1 ? 100 : 1)+' сом · '+range(inSom.map(value => value/priceRates.USD),1)+' USD';
+  return range(inSom,values.length > 1 ? 100 : 1)+(priceEnglish?' KGS · ':' сом · ')+range(inSom.map(value => value/priceRates.USD),1)+' USD';
 }
 
 function archivePrice(value) {

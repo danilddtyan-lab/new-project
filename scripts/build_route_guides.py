@@ -65,6 +65,8 @@ def render(raw, language):
 <meta property="og:url" content="{canonical}">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=31">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
+<link rel="stylesheet" href="{root}assets/css/tablet.css">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 </head>
 <body>
@@ -85,6 +87,7 @@ def render(raw, language):
       <div><dt>{loc["surface"]}</dt><dd>{r["surface"]}</dd></div>
     </dl>
     <a class="solid" href="{link}">{r["button"]} ↗</a>
+    <p><a class="terrain-map-link" href="../map.html">{'Обзор рельефа Кыргызстана в 3D' if language == 'ru' else 'Explore Kyrgyzstan in 3D'} →</a></p>
   </header>
   <section class="route-guide-notes" aria-labelledby="notes-title">
     <h2 id="notes-title">{loc["notes"]}</h2>
@@ -98,50 +101,6 @@ def render(raw, language):
   </section>
 </main>
 <footer><a href="../routes.html">{loc["all"]}</a></footer>
-</body>
-</html>
-'''
-
-
-def english_index():
-    cards = []
-    for raw in ROUTES:
-        slug = raw['slug']
-        s = {k: escape(v) for k, v in {**measures(raw, 'en'), **ENGLISH[slug]}.items()}
-        cards.append(f'''    <article class="card">
-      <p class="meta">{s["surface"]}</p>
-      <h2>{s["title"]}</h2>
-      <p>{s["distance"]} · {s["climb"] if s["climb"] != "Not listed" else "Elevation gain not listed"}</p>
-      <a href="./route-guides/{slug}.html">Open route →</a>
-    </article>''')
-    listing = '\n'.join(cards)
-    return f'''<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cycling routes in Kyrgyzstan | Veloburo</title>
-<meta name="description" content="Five cycling routes in Kyrgyzstan, with maps, surfaces, and practical notes.">
-<link rel="canonical" href="{BASE}en/routes.html">
-<link rel="alternate" hreflang="ru" href="{BASE}routes.html">
-<link rel="alternate" hreflang="en" href="{BASE}en/routes.html">
-<link rel="stylesheet" href="../assets/css/style.css?v=31">
-<link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="icon" href="../favicon.png?v=2">
-</head>
-<body>
-<a class="skip" href="#main-content">Skip to content</a>
-<header class="route-guide-nav"><a class="logo" href="./">Veloburo</a>
-<a class="language-link" href="../routes.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a></header>
-<main class="route-guide" id="main-content" tabindex="-1">
-  <header class="route-guide-intro"><p class="eyebrow">Veloburo route guides</p>
-    <h1>Cycling routes in Kyrgyzstan</h1>
-    <p>From a short Bishkek loop to an overnight ride through the Chuy Valley. No account needed to read the guides or open the maps.</p>
-  </header>
-  <section class="route-guide-grid" aria-label="Route guides in English">
-{listing}
-  </section>
-</main>
-<footer><a href="./">Veloburo</a></footer>
 </body>
 </html>
 '''
@@ -164,7 +123,6 @@ def main():
             folder = ROOT / parent
             folder.mkdir(parents=True, exist_ok=True)
             (folder / (slug + '.html')).write_text(render(raw, language), encoding='utf-8')
-    (ROOT / 'en/routes.html').write_text(english_index(), encoding='utf-8')
 
 
 if __name__ == '__main__':

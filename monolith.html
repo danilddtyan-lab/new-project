@@ -12,7 +12,10 @@
 <script defer src="./assets/js/product-media.js?v=7"></script>
 <script defer src="./assets/js/catalog.js?v=29"></script>
 <script defer src="./assets/js/market.js?v=8"></script>
+<script defer src="./assets/js/gear-data.js"></script>
 <script defer src="./assets/js/gear.js?v=24"></script>
+<script defer src="./assets/js/frame-photos.js"></script>
+<script defer src="./assets/js/frame-specs.js"></script>
 <script defer src="./assets/js/features.js?v=22"></script>
 <script defer src="./assets/js/routes.js?v=8"></script>
 <script defer src="./assets/js/popular.js?v=10"></script>
@@ -20,6 +23,7 @@
 <script defer src="./assets/js/prices.js"></script>
 <script defer src="./assets/js/app.js?v=27"></script>
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
+<link rel="stylesheet" href="./assets/css/tablet.css">
 </head>
 <body>
 <header class="header">
@@ -174,10 +178,11 @@
       <select id="material" aria-label="Материал рамы"><option value="">Любой материал</option></select>
       <select id="region" aria-label="Регион бренда"><option value="">Все регионы</option><option value="CN">Китай</option><option value="EU">Европа</option><option value="RU">Россия</option><option value="OTHER">Другие регионы</option></select>
       <select id="brand" aria-label="Бренд"><option value="">Все бренды</option></select>
+      <select aria-label="Минимальная ширина покрышки 700C" id="clearance"><option value="">Любой клиренс</option><option value="45">От 45 мм</option><option value="50">От 50 мм</option><option value="55">От 55 мм</option></select>
       <select id="sort" aria-label="Сортировка"><option value="featured">Порядок каталога</option><option value="az">По названию А–Я</option><option value="za">По названию Я–А</option></select>
     </div>
     <p class="market-note">«Найти на Pinduoduo» открывает поиск по модели. Для просмотра результатов может потребоваться вход.</p>
-    <label class="photo-filter"><input id="photos-only" type="checkbox"> Только с фотографиями</label>
+    <label class="photo-filter" id="photo-filter"><input id="photos-only" type="checkbox"> Только с фотографиями</label>
     <div class="statusline"><p id="count" aria-live="polite"></p><button id="reset" type="button" hidden>Сбросить фильтры</button></div>
     <div id="grid" class="grid"></div>
     <div class="more"><button id="more" class="outline" type="button" aria-controls="grid">Показать ещё</button></div>
@@ -208,7 +213,7 @@
     <p id="board-status" aria-live="polite">Загружаем объявления…</p>
     <div id="board-grid" class="grid"></div>
   </section>
-  <div id="gear-sections"></div>
+  <div id="gear-sections" data-section="bags tires wheels drivetrains"></div>
   <section class="lev" id="lev">
     <div class="lev-copy">
       <p class="eyebrow">ДЛЯ ЛЬВА</p>

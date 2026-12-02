@@ -1,0 +1,116 @@
+/* Editorial and catalogue layouts on tablet-sized viewports. */
+@media (min-width: 721px) and (max-width: 1100px) {
+  .header.journal-header.has-toggle {
+    column-gap: .75rem;
+    row-gap: .5rem;
+  }
+
+  .header.journal-header.has-toggle .journal-toggle,
+  .header.journal-header.has-toggle .phone-route {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .header.journal-header.has-toggle .phone-route {
+    margin-inline-start: auto;
+    color: var(--header-ink);
+  }
+
+  .header.journal-header.has-toggle .journal-toggle {
+    border: 1px solid var(--header-line);
+    border-radius: var(--control-radius);
+    background: transparent;
+    color: var(--header-ink);
+    padding-inline: .8rem;
+  }
+
+  .header.journal-header.has-toggle #journal-nav {
+    display: none;
+    flex: 0 0 100%;
+    min-width: 0;
+    gap: .5rem .75rem;
+  }
+
+  .header.journal-header.has-toggle.menu-open #journal-nav {
+    display: flex;
+  }
+
+  .header.journal-header #journal-nav a,
+  .header.journal-header #saved-toggle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .story-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .story-grid article {
+    min-width: 0;
+  }
+
+  .story-grid img,
+  .story-grid article + article img {
+    aspect-ratio: 4 / 3;
+  }
+
+  .ride-filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) max-content;
+    align-items: end;
+    gap: .75rem;
+    margin-block: .65rem;
+  }
+
+  .ride-filters label,
+  .ride-filters select,
+  #fit-form label {
+    min-width: 0;
+  }
+
+  .ride-filters button {
+    background: var(--surface);
+    border: 1px solid var(--soft-border);
+    border-radius: var(--control-radius);
+    padding: .55rem .85rem;
+    font-weight: 700;
+  }
+
+  .ride-filters button:hover {
+    background: var(--panel);
+  }
+
+  .route-guide-intro h1 {
+    max-width: 22ch;
+    font-size: clamp(2.4rem, 5vw, 3.55rem);
+  }
+
+  .tideace-spotlight .tideace-visual img {
+    max-height: 17rem;
+    object-fit: contain;
+  }
+}
+
+@media (min-width: 721px) and (max-width: 900px) {
+  .ride-cover-photo {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 4fr);
+  }
+
+  .ride-cover-photo .cover-copy {
+    padding: clamp(1rem, 2.7vw, 1.6rem);
+  }
+
+  .ride-cover-photo .cover-copy h1 {
+    font-size: clamp(1.95rem, 4.1vw, 2.5rem);
+  }
+
+  #routes-grid,
+  #expedition-grid,
+  body[data-page="catalog"] #grid,
+  #fit-form,
+  #fit-result .result-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -1,0 +1,15 @@
+.terrain-map {display:grid;gap:1rem;margin-top:1.7rem;}
+.terrain-map label {display:grid;gap:.35rem;font-weight:700;min-width:0;}
+.terrain-region {display:flex;align-items:end;gap:.75rem;flex-wrap:wrap;}
+.terrain-region label {flex:0 1 20rem;}
+.terrain-map .outline,.terrain-map .solid {min-height:44px;}
+.terrain-panel {display:grid;gap:.9rem;}
+.terrain-panel canvas {display:block;width:100%;height:clamp(285px,52vw,550px);background:#152935;
+  border:1px solid var(--soft-border);border-radius:var(--panel-radius);touch-action:pan-y;}
+.terrain-panel canvas:focus-visible {outline:3px solid var(--green);outline-offset:3px;}
+.terrain-controls {display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;}
+.terrain-file {max-width:33rem;}
+.terrain-meta {color:var(--muted);font-size:.88rem;}
+.terrain-map [role=status] {min-height:1.6em;}
+.route-guide-intro .terrain-map-link,.routes-library .terrain-map-link {display:inline-flex;min-height:44px;align-items:center;font-weight:750;}
+@media(max-width:520px){.terrain-region label{flex-basis:100%;}}

@@ -1,22 +1,46 @@
 [
   {
     "title": "Городское кольцо по Бишкеку",
-    "meta": "17 км · набор 160 м · преимущественно твёрдое покрытие",
     "detail": "Кольцо из Октябрьского района с городскими улицами и велодорожкой. На отмеченных участках велосипед ведут пешком.",
     "url": "https://www.komoot.com/smarttour/37049527",
     "link": "Карта Komoot",
     "surface": "road",
     "start": "Бишкек, Октябрьский район",
-    "photo_id": "routes.html"
+    "photo_id": "routes.html",
+    "en": {
+      "title": "Bishkek city loop",
+      "detail": "From Oktyabrsky District through city streets and cycle lanes. Walk your bike where indicated.",
+      "start": "Oktyabrsky District, Bishkek",
+      "link": "Map on Komoot"
+    },
+    "id": "bishkek-city-loop",
+    "km": 16.9,
+    "climb": 160,
+    "coverage": {
+      "ru": "преимущественно твёрдое покрытие",
+      "en": "mostly paved"
+    }
   },
   {
     "surface": "gravel",
     "start": "Бишкек, вокзал Бишкек‑2",
     "title": "Кольцо к смотровой у флагштока",
-    "meta": "38,4 км · набор 490 м · асфальт и грунт",
     "detail": "Из города к предгорьям и обратно. Это более сложное кольцо с крутым участком. На отмеченном участке велосипед нужно вести пешком.",
     "url": "https://www.komoot.com/smarttour/20163204",
     "link": "Карта Komoot",
-    "photo_id": "routes.html"
+    "photo_id": "routes.html",
+    "en": {
+      "title": "Loop to the flagpole viewpoint",
+      "detail": "A loop from the city into the foothills, with a steep section. Walk your bike on the restricted sections.",
+      "start": "Bishkek-2 railway station",
+      "link": "Map on Komoot"
+    },
+    "id": "bishkek-flagpole",
+    "km": 39.1,
+    "climb": 500,
+    "coverage": {
+      "ru": "асфальт и грунт",
+      "en": "paved and unpaved"
+    }
   }
 ]

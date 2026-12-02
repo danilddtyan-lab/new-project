@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D-карта Кыргызстана | Велобюро</title>
+<meta name="description" content="Обзор реального рельефа вокруг Бишкека, в Чуйской долине и Суусамыре. Для навигации используйте карту или GPX из карточки маршрута.">
+<link rel="canonical" href="https://danilddtyan-lab.github.io/new-project/map.html">
+<link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/map.html">
+<link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
+<link rel="stylesheet" href="./assets/css/style.css?v=33">
+<link rel="stylesheet" href="./assets/css/route-guide.css">
+<link rel="stylesheet" href="./assets/css/terrain-map.css">
+<link rel="stylesheet" href="./assets/css/tablet.css">
+<link rel="icon" href="./favicon.png?v=2">
+<script defer src="./assets/js/terrain-map.js"></script>
+</head><body>
+<a class="skip" href="#main-content">Перейти к содержимому</a>
+<header class="route-guide-nav"><a class="logo" href="./">Велобюро</a>
+<div class="route-guide-actions"><a href="./routes.html">Маршруты</a><a class="language-link" href="./en/map.html" hreflang="en" lang="en" aria-label="English version">EN</a></div></header>
+<main id="main-content" class="route-guide" tabindex="-1">
+<header class="route-guide-intro"><h1>3D-карта Кыргызстана</h1><p>Обзор реального рельефа вокруг Бишкека, в Чуйской долине и Суусамыре. Для навигации используйте карту или GPX из карточки маршрута.</p></header>
+<section class="terrain-map" data-terrain-map data-root="./" aria-label="3D-карта Кыргызстана">
+  <div class="terrain-region"><label>Область
+    <select><option value="bishkek">Бишкек и предгорья</option><option value="chuy">Чуйская долина</option><option value="suusamyr">Суусамыр и Кызыл-Ой</option></select>
+  </label><button type="button" data-action="activate" class="solid">Открыть рельеф</button></div>
+  <div class="terrain-panel" hidden>
+    <canvas width="900" height="500" role="img" aria-label="Интерактивный рельеф. Стрелки влево и вправо поворачивают вид." tabindex="0"></canvas>
+    <div class="terrain-controls">
+      <button type="button" data-action="orbit" class="outline" aria-pressed="false">Запустить облёт</button>
+      <button type="button" data-action="flat" class="outline" aria-pressed="false">Вид сверху</button>
+      <button type="button" data-zoom="0.2" class="outline" aria-label="Приблизить">+</button>
+      <button type="button" data-zoom="-0.2" class="outline" aria-label="Отдалить">−</button>
+    </div>
+    <label class="terrain-file">Показать свой GPX (до 3 МБ)<input type="file" accept=".gpx,application/gpx+xml"></label>
+    <p class="terrain-meta">Файл читается в браузере и никуда не отправляется.</p>
+  </div>
+  <p role="status"></p><noscript>Для просмотра рельефа нужен JavaScript.</noscript>
+  <p class="terrain-meta">Высоты округлены. Вертикальный масштаб визуально увеличен. Данные высот: <a href="https://mapterhorn.com/attribution/">Mapterhorn · источники и лицензии</a>.
+  Copernicus DEM © DLR e.V. 2010–2014 / Airbus Defence and Space GmbH 2014–2018, provided under Copernicus by the EU and ESA.</p>
+</section></main><footer><a href="./routes.html">Маршруты</a></footer>
+</body></html>

@@ -1,5 +1,23 @@
 'use strict';
 
+const routeLang = document.documentElement.lang === 'en' ? 'en' : 'ru';
+const routeRoot = document.body.dataset.root || './';
+const routeWords = routeLang === 'en' ? {
+  start:'Start',bike:'Find a bike (RU)',day:'one day',two:'1–2 days',km:'km',m:'m',
+  unknown:'Elevation gain not listed',gain:'elevation gain',open:'Open on',guide:'Open route',
+  count:'Routes',none:'No routes match these filters. Try another surface or duration.',
+  failure:'The featured route did not load. The full list is available above.',expedition:'Map and route details',
+  road:'Paved',gravel:'Gravel and paved',rough:'Unpaved'
+} : {
+  start:'Старт',bike:'Подобрать велосипед',day:'1 день',two:'1–2 дня',km:'км',m:'м',
+  unknown:'Набор не указан',gain:'набор',open:'Открыть на',guide:'Открыть маршрут',
+  count:'Маршрутов',none:'Таких маршрутов пока нет. Измените покрытие или длительность.',
+  failure:'Маршрут дня не загрузился. Все маршруты доступны в каталоге.',expedition:'Карта и описание маршрута',
+  road:'Асфальт',gravel:'Гравий и асфальт',rough:'Полный гравий'
+};
+const routeText = ride => routeLang === 'en' && typeof englishRoutes !== 'undefined' ?
+  {...ride,...englishRoutes[ride.url]} : ride;
+
 const kyrgyzRoutes = {
   road: {
     title:'Городское кольцо по Бишкеку',
@@ -60,21 +78,24 @@ if (surface) {
 }
 
 const routeDayContent = document.getElementById('route-day-content');
+const routeMetrics = r => r.km.toLocaleString(routeLang)+' '+routeWords.km+' · '+
+  (routeLang==='en'?r.climb+' m climbing':'набор '+r.climb+' м')+' · '+r.coverage[routeLang];
 if (routeDayContent || (surface && routeQuery.has('day'))) {
-  fetch('./data/routes.json',{cache:'no-cache'})
+  fetch(routeRoot+'data/routes.json',{cache:'no-cache'})
     .then(response => {
       if (!response.ok) throw new Error('Routes unavailable');
       return response.json();
     })
     .then(routes => {
-      const featuredRoute = routes[bishkekDay % routes.length];
+      const rawRoute = routes[bishkekDay % routes.length];
+      const featuredRoute = {...rawRoute,...(routeLang === 'en'?rawRoute.en:{}),meta:routeMetrics(rawRoute)};
       if (routeDayContent) {
-        document.getElementById('route-day-date').textContent = new Intl.DateTimeFormat('ru',{timeZone,day:'numeric',month:'long'}).format(now);
+        document.getElementById('route-day-date').textContent = new Intl.DateTimeFormat(routeLang,{timeZone,day:'numeric',month:'long'}).format(now);
         routeDayContent.innerHTML = `<h3>${featuredRoute.title}</h3>
-          <p class="route-meta">Старт: ${featuredRoute.start} · ${featuredRoute.meta}</p>
+          <p class="route-meta">${routeWords.start}: ${featuredRoute.start} · ${featuredRoute.meta}</p>
           <p>${featuredRoute.detail}</p>
           <div class="route-actions"><a href="${featuredRoute.url}">${featuredRoute.link}</a>
-          <a class="outline" href="./selection.html?surface=${featuredRoute.surface}">Подобрать велосипед</a></div>`;
+          <a class="outline" href="${routeRoot}selection.html?surface=${featuredRoute.surface}">${routeWords.bike}</a></div>`;
         if (featuredRoute.photo_id && typeof photoPlaceholder === 'function') {
           routeDayContent.append(photoPlaceholder(featuredRoute.photo_id,'Маршруты'));
         }
@@ -84,7 +105,7 @@ if (routeDayContent || (surface && routeQuery.has('day'))) {
       }
     })
     .catch(() => {
-      if (routeDayContent) routeDayContent.textContent = 'Маршрут дня не загрузился. Все маршруты доступны по ссылке выше.';
+      if (routeDayContent) routeDayContent.textContent = routeWords.failure;
     });
 }
 
@@ -94,20 +115,23 @@ if (routesGrid) {
     'komoot.com':'Komoot', 'kyrgyzmap.com':'KyrgyzMap', 'trailforks.com':'Trailforks',
     'bikepackingkyrgyzstan.cc':'Bikepacking Kyrgyzstan', 'velomesto.kg':'Веломесто'
   };
-  routesGrid.innerHTML = rideLibrary.map((ride,index) => {
+  routesGrid.innerHTML = rideLibrary.map((raw,index) => {
+    const ride = routeText(raw);
     const provider = providers[new URL(ride.url).hostname.replace(/^www\./,'')];
     const start = ride.points.split(' → ')[0].replace(/^День 1: /,'');
+    const days = ride.days === 1 ? routeWords.day : routeWords.two;
+    const stats = ride.km.toLocaleString(routeLang)+' '+routeWords.km+' · '+
+      (ride.climb === null ? routeWords.unknown : '+'+ride.climb.toLocaleString(routeLang)+' '+routeWords.m);
     if (ride.guide) return `<article id="ride-${index}" class="card">
-      <p class="meta">${rideCategories[ride.category]} · ${ride.days === 1 ? '1 день' : '1–2 дня'}</p>
-      <h3>${ride.title}</h3>
-      <p>${ride.km.toLocaleString('ru')} км · ${ride.climb === null ? 'набор не указан' : '+'+ride.climb+' м'}</p>
-      <div class="route-actions"><a href="./route-guides/${ride.guide}.html">Открыть маршрут →</a></div>
+      <p class="meta">${routeWords[ride.category]} · ${days}</p>
+      <h3>${ride.title}</h3><p>${stats}</p>
+      <div class="route-actions"><a href="./route-guides/${ride.guide}.html">${routeWords.guide} →</a></div>
     </article>`;
     return `<article id="ride-${index}" class="card">
-      <h3>${ride.title}</h3><p>Старт: ${start} · ${ride.km.toLocaleString('ru')} км · набор ${ride.climb === null ? 'уточните по треку' : ride.climb+' м'}</p>
-      <p class="meta">${rideCategories[ride.category]} · ${ride.days === 1 ? '1 день' : '2 дня'}</p>
-      <p>${ride.points}</p><p>${ride.detail}</p><div class="route-actions"><a href="${ride.url}">Открыть на ${provider}</a>
-      <a href="./selection.html?surface=${ride.category}">Подобрать велосипед</a></div></article>`;
+      <h3>${ride.title}</h3><p>${routeWords.start}: ${start} · ${stats}</p>
+      <p class="meta">${routeWords[ride.category]} · ${days}</p>
+      <p>${ride.points}</p><p>${ride.detail}</p><div class="route-actions"><a href="${ride.url}">${routeWords.open} ${provider}</a>
+      <a href="${routeRoot}selection.html?surface=${ride.category}">${routeWords.bike}</a></div></article>`;
   }).join('');
   const filters = document.getElementById('ride-filters');
   function filterRides() {
@@ -119,7 +143,7 @@ if (routesGrid) {
       routesGrid.children[index].hidden = !match;
       if (match) count++;
     });
-    document.getElementById('ride-count').textContent = count ? 'Маршрутов: '+count : 'Таких маршрутов пока нет. Измените покрытие или длительность.';
+    document.getElementById('ride-count').textContent = count ? routeWords.count+': '+count : routeWords.none;
   }
   filters.addEventListener('change',filterRides);
   filters.addEventListener('reset',() => requestAnimationFrame(filterRides));
@@ -128,7 +152,7 @@ if (routesGrid) {
 
 const expeditionGrid = document.getElementById('expedition-grid');
 if (expeditionGrid) {
-  expeditionGrid.innerHTML = expeditions.map(route =>
+  expeditionGrid.innerHTML = expeditions.map(routeText).map(route =>
     '<article class="card"><h3>'+route.title+'</h3><p class="meta">'+route.meta+'</p><p>'+route.detail+
-    '</p><a href="'+route.url+'">Карта и описание маршрута</a></article>').join('');
+    '</p><a href="'+route.url+'">'+routeWords.expedition+'</a></article>').join('');
 }

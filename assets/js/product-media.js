@@ -1,6 +1,9 @@
 'use strict';
 
-const productMedia = fetch('./data/product-media.json',{cache:'no-cache'})
+const mediaRoot = document.body.dataset.root || './';
+const mediaEn = document.documentElement.lang==='en';
+const mediaUrl = raw => raw.startsWith('./') ? mediaRoot+raw.slice(2) : raw;
+const productMedia = fetch(mediaRoot+'data/product-media.json',{cache:'no-cache'})
   .then(response => response.ok ? response.json() : {})
   .catch(() => ({}));
 
@@ -18,7 +21,7 @@ function photoPlaceholder(id,category,label) {
     'Подбор':'bike', 'Тренировки':'training', 'Маршруты':'route'
   }[category] || 'bike';
   const caption = document.createElement('figcaption');
-  caption.textContent = label ? 'Схема · '+label : 'Схема · '+category;
+  caption.textContent = mediaEn ? 'Illustration' : label ? 'Схема · '+label : 'Схема · '+category;
   figure.append(caption);
   return figure;
 }
@@ -48,12 +51,12 @@ productMedia.then(records => {
       current = (index + photos.length) % photos.length;
       triedPreview = false;
       const photo = photos[current];
-      caption.replaceChildren('Фото: ');
+      caption.replaceChildren(mediaEn?'Photo: ':'Фото: ');
       const sourceUrl = photo.source_url || (photo.image_url.startsWith('https://') ? photo.image_url : '');
       for (const [name,url,prefix] of [[photo.source,sourceUrl,''],[photo.license,photo.license_url,' · ']]) {
         if (url) {
           const link = document.createElement('a');
-          link.href = url;
+          link.href = mediaUrl(url);
           link.textContent = name;
           caption.append(prefix,link);
         } else if (!prefix) caption.append(name);
@@ -62,8 +65,8 @@ productMedia.then(records => {
       const subject = photo.alt || fallback.textContent.replace(/^Схема · /,'');
       const site = sourceUrl ? new URL(sourceUrl,document.baseURI).hostname : '';
       const photoSource = [photo.source,site].filter(Boolean).join(', ');
-      image.alt = photoSource ? subject+' — источник: '+photoSource : subject;
-      image.src = photo.image_url;
+      image.alt = photoSource ? subject+(mediaEn?' — source: ':' — источник: ')+photoSource : subject;
+      image.src = mediaUrl(photo.image_url);
       for (const dot of controls.querySelectorAll('[data-photo-index]')) {
         dot.setAttribute('aria-current',String(Number(dot.dataset.photoIndex) === current));
       }
@@ -102,7 +105,7 @@ productMedia.then(records => {
       const preview = photos[current].fallback_url;
       if (!triedPreview && preview && isDisplayablePhoto({image_url:preview,source:photos[current].source})) {
         triedPreview = true;
-        image.src = preview;
+        image.src = mediaUrl(preview);
         return;
       }
       figure.classList.add('photo-unavailable');

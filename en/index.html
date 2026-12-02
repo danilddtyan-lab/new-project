@@ -3,36 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Veloburo | Cycling in Kyrgyzstan</title>
-<meta name="description" content="Independent cycling and bikepacking guides for Kyrgyzstan. Find routes from Bishkek city loops to rides across the Chuy Valley.">
-<link rel="canonical" href="https://danilddtyan-lab.github.io/new-project/en/">
+<meta name="description" content="Cycling and bikepacking. Find routes, compare equipment and discover stories from Kyrgyzstan.">
+<title>Veloburo | Cycling and bikepacking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=33">
+<script defer src="../assets/js/site.js?v=13"></script>
+<script defer src="../assets/js/locale-data.js"></script>
+<script defer src="../assets/js/routes.js?v=18"></script>
+<script defer src="../assets/js/product-media.js?v=8"></script>
+<script defer src="../assets/js/prices.js?v=2"></script>
+<script defer src="../assets/js/home-data.js?v=4"></script>
 <link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/">
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/">
-<link rel="stylesheet" href="../assets/css/style.css?v=31">
-<link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="icon" href="../favicon.png?v=2">
+<link rel="icon" type="image/png" sizes="64x64" href="../favicon.png?v=2">
+<link rel="stylesheet" href="../assets/css/tablet.css">
 </head>
-<body>
+<body data-root="../" data-page="home">
 <a class="skip" href="#main-content">Skip to content</a>
-<header class="route-guide-nav"><a class="logo" href="./">Veloburo</a><a href="./routes.html">Routes</a><a class="language-link" href="../" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a></header>
+<div class="project-strip" aria-label="Project websites">
+  <a href="./index.html">Veloburo</a><a href="https://freetour-sigma.vercel.app/">FreeTour shop ↗</a>
+  <a class="language-link" href="../" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a>
+</div>
+<header class="header journal-header">
+  <a class="logo" href="./index.html" aria-label="Veloburo home">Veloburo</a>
+
+  <a class="phone-route" href="./routes.html">Routes</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Menu</button>
+  <nav id="journal-nav" aria-label="Site sections"><a href="../selection.html">Bike finder (RU)</a><a href="../catalog.html">Frames (RU)</a><a href="../gear.html">Gear (RU)</a><a href="./routes.html">Routes</a><a href="../news.html">News (RU)</a><a href="../training.html">Training (RU)</a><details class="nav-more"><summary>More</summary><div class="nav-more-links"><a href="../gallery.html">Gallery (RU)</a><a href="../marketplace.html">Marketplace (RU)</a><a href="../lev.html">For Lev (RU)</a></div></details></nav>
+</header>
 <main id="main-content" tabindex="-1">
-  <section class="ride-cover ride-cover-photo" aria-labelledby="cover-title">
-    <svg class="cover-photo" viewBox="74 520 1291 1009" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-      <defs><clipPath id="hero-photo-window"><rect x="74" y="520" width="1291" height="1009"></rect></clipPath></defs>
-      <image href="../data/images/editorial/autonomous-ultra-cover.webp" width="1440" height="1800" clip-path="url(#hero-photo-window)"></image>
-    </svg>
-    <div class="cover-copy">
-      <p>Route guides / Veloburo</p>
-      <h1 id="cover-title">Ride Kyrgyzstan</h1>
-      <a class="cover-action" href="./routes.html">Find a route →</a>
-    </div>
-  </section>
-  <section class="journal-section en-quick-intro" aria-labelledby="start">
-    <h2 id="start">Plan your next ride</h2>
-    <p>From a short paved loop in Bishkek to an overnight ride across the Chuy Valley. Our guides show distance, climbing, surface, and what to know about water and the way back.</p>
-    <a href="./routes.html">Browse the five English guides →</a>
-  </section>
+<section class="ride-cover ride-cover-photo" aria-labelledby="cover-title">
+  <svg class="cover-photo" viewBox="74 520 1291 1009" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+    <defs><clipPath id="hero-photo-window"><rect x="74" y="520" width="1291" height="1009"></rect></clipPath></defs>
+    <image href="../data/images/editorial/autonomous-ultra-cover.webp" width="1440" height="1800" clip-path="url(#hero-photo-window)"></image>
+  </svg>
+  <div class="cover-copy">
+    <p>Ultracycling / Veloburo</p>
+    <h1 id="cover-title">Racing unsupported</h1>
+    <a class="cover-action" href="../self-supported-ultra.html">How ultra races work (RU) →</a>
+  </div>
+</section>
+<nav class="home-start-links" aria-label="Start here">
+  <a href="./routes.html"><strong>Find a route</strong><span>Maps and tracks in Kyrgyzstan</span></a>
+  <a href="../selection.html"><strong>Find a bike (RU)</strong><span>By height, load and terrain</span></a>
+</nav>
+<section class="journal-section" id="news">
+  <div class="journal-heading"><h2>Veloburo stories</h2><a href="../news.html">All news (RU) →</a></div>
+  <div class="story-grid">
+    <article><a href="../spinta-osh.html"><img src="../data/images/editorial/spinta-workshop-cover.webp" alt="" loading="lazy"><small>Bike workshops in Kyrgyzstan</small><h3>Spinta in Osh (RU)</h3></a></article>
+    <article><a href="../champions-vlad-podofedov.html"><img src="../data/images/editorial/vlad-podofedov-mountain.webp" alt="" loading="lazy"><small>What champions ride</small><h3>Vlad Podofedov’s titanium MTB (RU)</h3></a></article>
+    <article><a href="../seven-rivers-ultra-2027.html"><img src="../data/images/editorial/seven-rivers-cover.webp" alt="" loading="lazy"><small>Ultra races</small><h3>Seven Rivers Ultra 2027 (RU)</h3></a></article>
+  </div>
+</section>
+<section aria-labelledby="route-day-title" class="route-day" id="route-day">
+<div class="route-day-heading">
+<p class="eyebrow" id="route-day-date"></p>
+<h2 id="route-day-title">Route of the day</h2><a href="./routes.html">All routes</a>
+</div>
+<div id="route-day-content"></div>
+</section>
+<div class="front-page front-page-builds">
+<aside aria-labelledby="builds-title" class="builds" id="builds">
+<h2 id="builds-title">Build ideas</h2>
+<p class="meta" id="home-trust"></p>
+<div id="builds-content"><p role="status">Loading build ideas…</p></div>
+<p class="build-links"><a href="../selection.html">Bike finder (RU)</a><a href="../fit-guide.html">Drop-bar MTB fit (RU)</a><a href="../glossary/">Glossary (RU)</a></p>
+</aside>
+</div>
+<section class="journal-section" id="tideace"><h2>Equipment</h2>
+<p><a href="../tideace.html#comparison">Compare Tideace frames (RU)</a> · <a href="../gear.html">Gear (RU)</a> · <a href="../tires.html">Tyres (RU)</a> · <a href="../bags.html">Bags (RU)</a></p></section>
+<details class="routes-library home-race-archive">
+  <summary>Silk Road Mountain Race 2026 photos</summary>
+  <ul>
+    <li><a href="https://24.kg/article/386724" target="_blank" rel="noopener noreferrer">Photos: 24.kg (RU) ↗</a></li>
+    <li><a href="https://bikepacking.com/bikes/2026-silk-road-mountain-race-part-two/" target="_blank" rel="noopener noreferrer">Riders’ bikes on BIKEPACKING.com ↗</a></li>
+  </ul>
+</details>
 </main>
-<footer><a href="../" hreflang="ru" lang="ru">Русская версия сайта</a></footer>
+<footer>
+  <a href="./index.html" class="logo">Veloburo</a>
+
+  <a href="../catalog.html">Frame catalogue (RU)</a>
+</footer>
 </body>
 </html>

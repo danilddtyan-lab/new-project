@@ -6,7 +6,7 @@ const legacySections = {
   bags:'bags.html', wheels:'wheels.html', tires:'tires.html', drivetrains:'drivetrains.html',
   guide:'catalog.html#guide'
 };
-if (document.body.dataset.page === 'home') {
+if (document.body.dataset.page === 'home' && document.documentElement.lang !== 'en') {
   function redirectOldSection() {
     const section = location.hash.slice(1);
     if (Object.hasOwn(legacySections,section)) location.replace('./'+legacySections[section]);

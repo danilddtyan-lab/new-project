@@ -1,0 +1,66 @@
+"""Render the Russian and English front pages from the same layout templates."""
+from html import escape
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parents[1]
+TEXT = {
+ 'ru': {},
+ 'en': {
+  'Велоспорт и байкпакинг. Подбор велосипедов, каталог рам и снаряжения, маршруты и новости.':'Cycling and bikepacking. Find routes, compare equipment and discover stories from Kyrgyzstan.',
+  'Велобюро — велоспорт и байкпакинг':'Veloburo | Cycling and bikepacking',
+  'Байкпакинг в Кыргызстане. Маршруты, сборки, рамы и тренировки.':'Cycling routes and bikepacking in Kyrgyzstan',
+  'Маршруты Кыргызстана — Велобюро':'Cycling routes in Kyrgyzstan | Veloburo',
+  'Перейти к содержимому':'Skip to content','Сайты проектов':'Project websites',
+  'Магазин FreeTour ↗':'FreeTour shop ↗','Велобюро, главная':'Veloburo home',
+  'Разделы сайта':'Site sections','Велобюро':'Veloburo','Маршруты':'Routes',
+  'Меню':'Menu','Подбор':'Bike finder (RU)','Рамы':'Frames (RU)','Детали':'Gear (RU)',
+  'Новости':'News (RU)','Тренировки':'Training (RU)','Ещё':'More','Галерея':'Gallery (RU)',
+  'Барахолка':'Marketplace (RU)','Для Льва':'For Lev (RU)',
+  'Ультрациклинг / Велобюро':'Ultracycling / Veloburo','Гонка без сопровождения':'Racing unsupported',
+  'Как устроена ультрагонка →':'How ultra races work (RU) →',
+  'С чего начать':'Start here','Найти маршрут':'Find a route','Карты и треки Кыргызстана':'Maps and tracks in Kyrgyzstan',
+  'Подобрать велосипед':'Find a bike (RU)','Под рост, нагрузку и маршрут':'By height, load and terrain',
+  'Истории Велобюро':'Veloburo stories','Все новости →':'All news (RU) →',
+  'Мастерские Кыргызстана':'Bike workshops in Kyrgyzstan','Spinta в Оше':'Spinta in Osh (RU)',
+  'На чём едут чемпионы':'What champions ride','Влад Подофедов и его титановый MTB':'Vlad Podofedov’s titanium MTB (RU)',
+  'Ультрагонки':'Ultra races','Seven Rivers Ultra 2027':'Seven Rivers Ultra 2027 (RU)',
+  'Маршрут дня':'Route of the day','Все маршруты':'All routes','Варианты сборок':'Build ideas',
+  'Загружаем сборки…':'Loading build ideas…','Индивидуальный подбор':'Bike finder (RU)',
+  'Посадка на MTB-дропбаре':'Drop-bar MTB fit (RU)','Словарь':'Glossary (RU)',
+  'Техника':'Equipment','Сравнение рам Tideace':'Compare Tideace frames (RU)','Покрышки':'Tyres (RU)','Сумки':'Bags (RU)',
+  'Фото Silk Road Mountain Race 2026':'Silk Road Mountain Race 2026 photos','Фото: 24.kg ↗':'Photos: 24.kg (RU) ↗',
+  'Велосипеды участников на BIKEPACKING.com ↗':'Riders’ bikes on BIKEPACKING.com ↗','Каталог рам':'Frame catalogue (RU)',
+  'Веломаршруты Кыргызстана':'Cycling routes in Kyrgyzstan',
+  'Веломаршруты по Кыргызстану: от короткого кольца по Бишкеку до поездки с ночёвкой. Карты и треки открываются без входа.':
+       'Cycling routes across Kyrgyzstan, from short Bishkek loops to overnight rides. Maps and tracks are available without signing in.',
+  'Выбрать маршрут':'Choose a route','Открыть 3D-карту Кыргызстана →':'Open the Kyrgyzstan 3D map →',
+  'Покрытие':'Surface','Длительность':'Duration','Любое':'Any','Любая':'Any','Асфальт':'Paved',
+  'Гравий и асфальт':'Gravel and paved','Полный гравий':'Unpaved','Один день':'One day',
+  'До двух дней':'Up to two days','Сбросить':'Reset','Многодневные экспедиции':'Multi-day expeditions',
+  'Треки Bikepacking Kyrgyzstan':'Bikepacking Kyrgyzstan tracks','Каталог KyrgyzMap':'KyrgyzMap catalogue',
+  'Пользовательские треки Wikiloc':'Wikiloc community tracks','Отчёт о гонке Silk Road Mountain Race':'Silk Road Mountain Race report (RU)',
+ }
+}
+ATTRS=re.compile(r'(\b(?:href|src)=")(\./[^"]*)(")')
+PHRASES = re.compile('|'.join(re.escape(x) for x in sorted(TEXT['en'],key=len,reverse=True)))
+
+def translate(template,name):
+    localized = PHRASES.sub(lambda m: escape(TEXT['en'][m[0]],quote=True),template)
+    localized = localized.replace('lang="ru"', 'lang="en"',1)
+    localized = ATTRS.sub(lambda match: match[1]+(
+        match[2] if match[2] in {'./index.html','./routes.html','./map.html'} else '../'+match[2][2:]
+    )+match[3], localized)
+    path = '../' if name == 'index.html' else '../routes.html'
+    localized = re.sub(r'<a class="language-link"[^>]*>EN</a>',
+        f'<a class="language-link" href="{path}" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a>',
+        localized,count=1)
+    localized = localized.replace('data-root="./"','data-root="../"')
+    if re.search(r'[А-ЯЁа-яё]', re.sub(r'<a class="language-link"[^>]*>RU</a>','',localized)):
+        raise ValueError('Untranslated Russian strings in '+name)
+    return localized
+
+for name in ('index.html','routes.html'):
+    original=(ROOT/'templates'/(name+'.in')).read_text(encoding='utf-8')
+    (ROOT/name).write_text(original,encoding='utf-8')
+    (ROOT/'en'/name).write_text(translate(original,name),encoding='utf-8')

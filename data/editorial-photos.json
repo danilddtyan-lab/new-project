@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "photos": [
+    {
+      "id": "autonomous-ultra-cover",
+      "path": "data/images/editorial/autonomous-ultra-cover.webp",
+      "source": "https://www.instagram.com/p/DgKCQJNnMax/",
+      "credit": "Велобюро, обложка редакционного поста",
+      "alt": {
+        "ru": "Велосипедист ведёт велосипед по каменистой дороге в горах",
+        "en": "A cyclist pushes a bicycle along a rocky mountain road"
+      },
+      "usedOn": ["index.html", "en/index.html", "self-supported-ultra.html"]
+    }
+  ]
+}

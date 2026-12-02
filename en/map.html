@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kyrgyzstan in 3D | Veloburo</title>
+<meta name="description" content="Explore real terrain around Bishkek, in the Chuy Valley and in Suusamyr. Use the map or GPX linked in each route guide for navigation.">
+<link rel="canonical" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
+<link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/map.html">
+<link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
+<link rel="stylesheet" href="../assets/css/style.css?v=33">
+<link rel="stylesheet" href="../assets/css/route-guide.css">
+<link rel="stylesheet" href="../assets/css/terrain-map.css">
+<link rel="stylesheet" href="../assets/css/tablet.css">
+<link rel="icon" href="../favicon.png?v=2">
+<script defer src="../assets/js/terrain-map.js"></script>
+</head><body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="route-guide-nav"><a class="logo" href="./">Veloburo</a>
+<div class="route-guide-actions"><a href="./routes.html">Routes</a><a class="language-link" href="../map.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a></div></header>
+<main id="main-content" class="route-guide" tabindex="-1">
+<header class="route-guide-intro"><h1>Kyrgyzstan in 3D</h1><p>Explore real terrain around Bishkek, in the Chuy Valley and in Suusamyr. Use the map or GPX linked in each route guide for navigation.</p></header>
+<section class="terrain-map" data-terrain-map data-root="../" aria-label="Kyrgyzstan in 3D">
+  <div class="terrain-region"><label>Area
+    <select><option value="bishkek">Bishkek and the foothills</option><option value="chuy">Chuy Valley</option><option value="suusamyr">Suusamyr and Kyzyl-Oi</option></select>
+  </label><button type="button" data-action="activate" class="solid">Open terrain view</button></div>
+  <div class="terrain-panel" hidden>
+    <canvas width="900" height="500" role="img" aria-label="Interactive terrain. Left and right arrow keys rotate the view." tabindex="0"></canvas>
+    <div class="terrain-controls">
+      <button type="button" data-action="orbit" class="outline" aria-pressed="false">Start flyover</button>
+      <button type="button" data-action="flat" class="outline" aria-pressed="false">Top-down view</button>
+      <button type="button" data-zoom="0.2" class="outline" aria-label="Zoom in">+</button>
+      <button type="button" data-zoom="-0.2" class="outline" aria-label="Zoom out">−</button>
+    </div>
+    <label class="terrain-file">Show your GPX (up to 3 MB)<input type="file" accept=".gpx,application/gpx+xml"></label>
+    <p class="terrain-meta">Your file stays in your browser and is not uploaded.</p>
+  </div>
+  <p role="status"></p><noscript>JavaScript is needed for the terrain viewer.</noscript>
+  <p class="terrain-meta">Elevations are rounded. Vertical relief is exaggerated. Elevation data: <a href="https://mapterhorn.com/attribution/">Mapterhorn · sources and licences</a>.
+  Copernicus DEM © DLR e.V. 2010–2014 / Airbus Defence and Space GmbH 2014–2018, provided under Copernicus by the EU and ESA.</p>
+</section></main><footer><a href="./routes.html">Routes</a></footer>
+</body></html>
