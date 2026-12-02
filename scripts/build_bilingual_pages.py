@@ -18,13 +18,13 @@ TEXT = {
   'Новости':'News (RU)','Тренировки':'Training (RU)','Ещё':'More','Галерея':'Gallery (RU)',
   'Барахолка':'Marketplace (RU)','Для Льва':'For Lev (RU)',
   'Ультрациклинг / Велобюро':'Ultracycling / Veloburo','Гонка без сопровождения':'Racing unsupported',
-  'Как устроена ультрагонка →':'How ultra races work (RU) →',
+  'Как устроена ультрагонка →':'How ultra races work →',
   'С чего начать':'Start here','Найти маршрут':'Find a route','Карты и треки Кыргызстана':'Maps and tracks in Kyrgyzstan',
   'Подобрать велосипед':'Find a bike (RU)','Под рост, нагрузку и маршрут':'By height, load and terrain',
   'Истории Велобюро':'Veloburo stories','Все новости →':'All news (RU) →',
-  'Мастерские Кыргызстана':'Bike workshops in Kyrgyzstan','Spinta в Оше':'Spinta in Osh (RU)',
-  'На чём едут чемпионы':'What champions ride','Влад Подофедов и его титановый MTB':'Vlad Podofedov’s titanium MTB (RU)',
-  'Ультрагонки':'Ultra races','Seven Rivers Ultra 2027':'Seven Rivers Ultra 2027 (RU)',
+  'Мастерские Кыргызстана':'Bike workshops in Kyrgyzstan','Spinta в Оше':'Spinta in Osh',
+  'На чём едут чемпионы':'What champions ride','Влад Подофедов и его титановый MTB':'Vlad Podofedov’s titanium MTB',
+  'Ультрагонки':'Ultra races','Seven Rivers Ultra 2027':'Seven Rivers Ultra 2027',
   'Маршрут дня':'Route of the day','Все маршруты':'All routes','Варианты сборок':'Build ideas',
   'Загружаем сборки…':'Loading build ideas…','Индивидуальный подбор':'Bike finder (RU)',
   'Посадка на MTB-дропбаре':'Drop-bar MTB fit (RU)','Словарь':'Glossary (RU)',
@@ -49,7 +49,7 @@ def translate(template,name):
     localized = PHRASES.sub(lambda m: escape(TEXT['en'][m[0]],quote=True),template)
     localized = localized.replace('lang="ru"', 'lang="en"',1)
     localized = ATTRS.sub(lambda match: match[1]+(
-        match[2] if match[2] in {'./index.html','./routes.html','./map.html'} else '../'+match[2][2:]
+        match[2] if match[2] in {'./index.html','./routes.html','./map.html','./self-supported-ultra.html','./spinta-osh.html','./champions-vlad-podofedov.html','./seven-rivers-ultra-2027.html'} else '../'+match[2][2:]
     )+match[3], localized)
     path = '../' if name == 'index.html' else '../routes.html'
     localized = re.sub(r'<a class="language-link"[^>]*>EN</a>',
