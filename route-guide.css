@@ -1,0 +1,15 @@
+.route-guide-nav{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem max(1rem,calc((100% - 70rem)/2));border-bottom:1px solid var(--line)}
+.route-guide{width:min(70rem,calc(100% - 2rem));margin:0 auto;padding-block:clamp(1.6rem,5vw,4.5rem)}
+.route-guide-intro{max-width:54rem}
+.route-guide-intro h1{font-size:clamp(2.3rem,6.5vw,5rem);letter-spacing:-.065em;line-height:1.02;overflow-wrap:anywhere}
+.route-guide-intro>p:not(.eyebrow){max-width:62ch;margin-top:1rem}
+.route-guide-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:1.4rem 0;gap:.6rem;border-block:1px solid var(--line);padding-block:1rem}
+.route-guide-facts dt,.route-guide-notes dt{font-size:.88rem;font-weight:800}
+.route-guide-facts dd{margin:0;font-size:clamp(.95rem,2vw,1.3rem);overflow-wrap:break-word}
+.route-guide-intro .solid{min-height:44px}
+.route-guide-notes{margin:clamp(2.6rem,6vw,5rem) 0 0;max-width:46rem}
+.route-guide-notes h2{font-size:clamp(1.5rem,4vw,2.3rem)}
+.route-guide-notes dl{display:grid;gap:.8rem}
+.route-guide-notes dl div{display:grid;grid-template-columns:7rem minmax(0,1fr);gap:.75rem;border-bottom:1px solid var(--line);padding-bottom:.8rem}
+.route-guide-notes dd{margin:0}
+@media(max-width:420px){.route-guide-notes dl div{grid-template-columns:1fr;gap:.2rem}.route-guide-nav{padding-inline:1rem}}

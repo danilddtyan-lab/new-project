@@ -10,8 +10,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./style.css?v=29">
 <script defer src="./site.js?v=12"></script>
-<script defer src="./route-library.js?v=3"></script>
-<script defer src="./routes.js?v=15"></script>
+<script defer src="./route-library.js?v=4routes"></script>
+<script defer src="./routes.js?v=16routes"></script>
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
 </head>
 <body data-page="routes">
@@ -27,7 +27,7 @@
   <nav id="journal-nav" aria-label="Разделы сайта"><a href="./selection.html">Подбор</a><a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a href="./routes.html" aria-current="page">Маршруты</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a></div></details></nav>
 </header>
 <main id="main-content" tabindex="-1">
-<header class="page-intro"><h1>Веломаршруты Кыргызстана</h1><p class="standfirst">Самостоятельные заезды по асфальту и грунту. Выберите покрытие и откройте карту или точки маршрута.</p></header><section aria-labelledby="route-day-title" class="route-day" id="route-day">
+<header class="page-intro"><h1>Веломаршруты Кыргызстана</h1><p class="standfirst">Веломаршруты по Кыргызстану: от короткого кольца по Бишкеку до поездки с ночёвкой. Карты и треки открываются без входа.</p></header><section aria-labelledby="route-day-title" class="route-day" id="route-day">
 <div class="route-day-heading">
 <p class="eyebrow" id="route-day-date"></p>
 <h2 id="route-day-title">Маршрут дня</h2>
@@ -36,7 +36,7 @@
 </section><section class="routes-library"><h2>Выбрать маршрут</h2>
 <form id="ride-filters" class="ride-filters">
 <label>Покрытие<select name="surface"><option value="">Любое</option><option value="road">Асфальт</option><option value="gravel">Гравий и асфальт</option><option value="rough">Полный гравий</option></select></label>
-<label>Длительность<select name="days"><option value="">Любая</option><option value="1">Один день</option><option value="3">Три дня</option></select></label>
+<label>Длительность<select name="days"><option value="">Любая</option><option value="1">Один день</option><option value="2">До двух дней</option></select></label>
 <button type="reset">Сбросить</button></form>
 <p id="ride-count" role="status"></p><div id="routes-grid" class="grid enhancement-grid"></div></section>
 <section class="routes-library" id="expeditions" aria-labelledby="expeditions-title">
