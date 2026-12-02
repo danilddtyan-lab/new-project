@@ -22,6 +22,11 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#112839">
 <script defer src="../assets/js/pwa.js"></script>
+<link rel="stylesheet" href="../assets/css/weekend.css">
+<script defer src="../assets/js/elevation-profile.js?v=3"></script>
+<script defer src="../assets/js/ride-saved.js"></script>
+<script defer src="../assets/js/weekend-preview.js?v=1"></script>
+<script defer src="../assets/js/hero-audio.js"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
 </head>
 <body data-root="../" data-page="home">
@@ -44,15 +49,51 @@
     <image href="../data/images/editorial/autonomous-ultra-cover.webp" width="1440" height="1800" clip-path="url(#hero-photo-window)"></image>
   </svg>
   <div class="cover-copy">
-    <p>Ultracycling / Veloburo</p>
-    <h1 id="cover-title">Racing unsupported</h1>
-    <a class="cover-action" href="./self-supported-ultra.html">How ultra races work →</a>
+    <!-- Put the main visitor action on the cover; keep the original story below. -->
+    <p>Veloburo guide</p>
+    <h1 id="cover-title">Cycling routes in Kyrgyzstan</h1>
+    <a class="cover-action" href="./routes.html">Find a route</a>
+    <button type="button" class="hero-audio-toggle" data-hero-audio aria-pressed="false" hidden>Play sound</button>
+    <audio preload="none" src="../data/audio/veloburo-intro.ogg"></audio>
+    <p class="hero-audio-status" data-hero-audio-status role="status"></p>
   </div>
 </section>
-<nav class="home-start-links" aria-label="Start here">
-  <a href="./routes.html"><strong>Find a route</strong><span>Maps and tracks in Kyrgyzstan</span></a>
-  <a href="./selection.html"><strong>Find a bike (RU)</strong><span>By height, load and terrain</span></a>
-</nav>
+<section class="weekend-section" aria-labelledby="weekend-title" id="route-day">
+ <div class="weekend-heading"><div><h2 id="weekend-title">Where to ride this weekend</h2><p>Three rides of different lengths.</p></div><a href="./routes.html">All routes</a></div>
+ <div class="weekend-grid"><article class="weekend-card">
+  <p class="weekend-kind">A short city loop</p>
+  <h3>Loop to Yntymak-2 Park</h3>
+  <dl><div><dt>Distance</dt><dd>11.3 km</dd></div>
+      <div><dt>Climbing</dt><dd>100 m</dd></div></dl>
+  <p class="weekend-surface">Mostly paved</p>
+  <div class="weekend-actions"><a href="./route-guides/bishkek-yntymak-loop.html">Open guide</a>
+  <button type="button" class="outline" data-save-ride="bishkek-yntymak-loop" aria-pressed="false" hidden>Save</button></div>
+</article><article class="weekend-card">
+  <p class="weekend-kind">Dirt near Bishkek</p>
+  <h3>Orto-Sai Hills Loop</h3>
+  <dl><div><dt>Distance</dt><dd>14 km</dd></div>
+      <div><dt>Climbing</dt><dd>210 m</dd></div></dl>
+  <p class="weekend-surface">Unpaved</p>
+  <div class="weekend-actions"><a href="./route-guides/ortosai-hills.html">Open guide</a>
+  <button type="button" class="outline" data-save-ride="ortosai-hills" aria-pressed="false" hidden>Save</button></div>
+</article><article class="weekend-card">
+  <p class="weekend-kind">A longer ride</p>
+  <h3>Ancient Cities of the Chuy Valley</h3>
+  <dl><div><dt>Distance</dt><dd>157 km</dd></div>
+      <div><dt>Climbing</dt><dd>410 m</dd></div></dl>
+  <p class="weekend-surface">90.5 km unpaved</p>
+  <div class="weekend-actions"><a href="./route-guides/chuy-ancient-cities.html">Open guide</a>
+  <button type="button" class="outline" data-save-ride="chuy-ancient-cities" aria-pressed="false" hidden>Save</button></div>
+</article></div>
+ <details class="weekend-profile" data-weekend-profile data-bad="Choose a valid GPX with elevation and at least two points in one segment." data-title="Elevation profile from GPX" hidden>
+  <summary>Preview your GPX profile</summary>
+  <p>The file stays here. This plots elevations from the file, not road conditions.</p>
+  <label>Choose a GPX with elevation<input type="file" accept=".gpx,application/gpx+xml"></label>
+  <p data-preview-status role="status"></p>
+  <svg viewBox="0 0 640 170" aria-label="Elevation profile from GPX" role="img" hidden></svg>
+  <button type="button" class="outline" data-profile-play hidden>Play route profile</button>
+ </details>
+</section>
 <section class="journal-section" id="news">
   <div class="journal-heading"><h2>Veloburo stories</h2><a href="../news.html">All news (RU) →</a></div>
   <div class="story-grid">
@@ -60,13 +101,7 @@
     <article><a href="./champions-vlad-podofedov.html"><img src="../data/images/editorial/vlad-podofedov-mountain.webp" alt="" loading="lazy"><small>What champions ride</small><h3>Vlad Podofedov’s titanium MTB</h3></a></article>
     <article><a href="./seven-rivers-ultra-2027.html"><img src="../data/images/editorial/seven-rivers-cover.webp" alt="" loading="lazy"><small>Ultra races</small><h3>Seven Rivers Ultra 2027</h3></a></article>
   </div>
-</section>
-<section aria-labelledby="route-day-title" class="route-day" id="route-day">
-<div class="route-day-heading">
-<p class="eyebrow" id="route-day-date"></p>
-<h2 id="route-day-title">Route of the day</h2><a href="./routes.html">All routes</a>
-</div>
-<div id="route-day-content"></div>
+  <p class="home-cover-story"><a href="./self-supported-ultra.html">How ultra races work →</a></p>
 </section>
 <div class="front-page front-page-builds">
 <aside aria-labelledby="builds-title" class="builds" id="builds">

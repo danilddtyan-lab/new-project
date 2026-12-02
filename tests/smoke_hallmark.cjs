@@ -5,7 +5,7 @@ const {execFileSync}=require('node:child_process');
 const root=process.env.HALLMARK_URL||'http://127.0.0.1:8766/new-project/';
 const all=execFileSync('git',['ls-files','*.html'],{encoding:'utf8'}).trim().split('\n')
   .filter(p=>!p.startsWith('assets/')&&!p.startsWith('templates/'));
-const widths=[360,820,1440];
+const widths=[360,820,1180,1440];
 (async()=>{
  const browser=await chromium.launch({
    executablePath:process.env.CHROMIUM_PATH,
@@ -53,8 +53,10 @@ const widths=[360,820,1440];
    await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
    await p.goto(root+'index.html');
    if(process.env.HALLMARK_URL)assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--hall-wide').trim()),'1120px');
-   await p.locator('.home-start-links a').first().click();
+   // The main CTA was moved to the cover; keep the old live-baseline selector until release.
+   await p.locator('.cover-action[href="./routes.html"], .home-start-links a[href="./routes.html"]').first().click();
    await p.waitForURL('**/routes.html');
+   await p.locator('.route-row:visible').first().waitFor();
    assert.equal(await p.locator('.route-row:visible').count(),10);
    await p.locator('#ride-filters [name=surface]').selectOption('rough');
    assert.equal(await p.locator('.route-row:visible').count(),3);

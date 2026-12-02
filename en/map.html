@@ -8,15 +8,15 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css?v=8">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=9">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
 <script defer src="../assets/js/elevation-profile.js?v=3"></script>
 <script defer src="../assets/js/terrain-places.js"></script>
 <script defer src="../assets/js/terrain-tiles.js"></script>
-<script defer src="../assets/js/terrain-map.js?v=7"></script>
+<script defer src="../assets/js/terrain-map.js?v=8"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="../assets/js/terrain-atlas.js?v=5"></script>
+<script defer src="../assets/js/terrain-atlas.js?v=6"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
 <script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
@@ -32,27 +32,16 @@
     <details class="nav-more"><summary>More</summary><div class="nav-more-links"><a hreflang="ru" href="../training.html">Training (RU)</a><a hreflang="ru" href="../gallery.html">Gallery (RU)</a><a href="./instagram.html">Instagram archive</a><a hreflang="ru" href="../glossary/index.html">Glossary (RU)</a><a hreflang="ru" href="../marketplace.html">Marketplace (RU)</a><a hreflang="ru" href="../lev.html">For Lev (RU)</a><a href="https://freetour-sigma.vercel.app/">FreeTour shop ↗</a></div></details>
   </nav>
 </header>
-<main id="main-content" class="route-guide" tabindex="-1">
-<header class="route-guide-intro"><h1>Bishkek and the mountains · 3D map</h1><p>Explore terrain within 300 km of central Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.</p></header>
+<main id="main-content" class="route-guide terrain-guide" tabindex="-1">
+<header class="route-guide-intro"><h1>Bishkek and the mountains · 3D map</h1><p>Explore terrain within 300 km of Bishkek. Open the detailed map or load a GPX track to see elevation gain.</p></header>
 <section class="terrain-map" data-terrain-map data-root="../" aria-label="Bishkek and the mountains · 3D map">
   <button type="button" data-action="activate" class="solid" hidden>Open terrain view</button>
   <div class="terrain-panel" hidden>
     <div class="terrain-mode">
       <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">Open detailed map</button>
+      <a class="outline terrain-gpx-link" href="#terrain-gpx">Open a GPX file</a>
       <p class="terrain-meta" data-atlas-status role="status"></p>
     </div>
-    <div class="terrain-places" role="group" aria-label="Map area">
-      <button type="button" class="outline" data-place="overview" aria-pressed="true">300 km radius</button>
-      <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">Chunkurchak</button>
-      <button type="button" class="outline" data-place="kegety" aria-pressed="false">Kegety</button>
-      <button type="button" class="outline" data-place="ortosai" aria-pressed="false">Orto-Sai hills</button>
-    </div>
-    <div class="terrain-places terrain-extra-places" role="group" aria-label="More areas">
-      <button type="button" class="outline" data-place="alaarcha" aria-pressed="false">Ala-Archa</button>
-      <button type="button" class="outline" data-place="songkul" aria-pressed="false">Song-Kul</button>
-      <button type="button" class="outline" data-place="corridor" aria-pressed="false">Kegety → Song-Kul: area overview</button>
-    </div>
-    <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">Pick an area on the map</button>
     <canvas width="900" height="500" role="img" aria-label="Interactive terrain. Left and right arrow keys rotate the view." tabindex="0"></canvas>
     <div id="terrain-atlas" data-atlas hidden>
       <div class="terrain-atlas-map" data-atlas-map></div>
@@ -60,19 +49,19 @@
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>3D terrain</button>
         <button type="button" class="outline" data-atlas-fit disabled>Fit to track</button>
       </div>
-      <ul class="terrain-key" aria-label="Map legend">
-        <li><i class="key-water" aria-hidden="true"></i>Water</li>
-        <li><i class="key-road" aria-hidden="true"></i>Roads</li>
-        <li><i class="key-path" aria-hidden="true"></i>Paths</li>
-        <li><i class="key-cycle" aria-hidden="true"></i>Cycleways</li>
-        <li><i class="key-network" aria-hidden="true"></i>OSM cycling routes</li>
-        <li><i class="key-area" aria-hidden="true"></i>300 km boundary</li>
-        <li><i class="key-track" aria-hidden="true"></i>GPX track</li>
-        <li><i class="key-climb" aria-hidden="true"></i>Selected climb</li>
-        <li><i class="key-elev" aria-hidden="true"></i>Valleys → peaks</li>
-      </ul>
       <details class="terrain-layer-options">
-        <summary>Layers and way details</summary>
+        <summary>Layers, legend and access</summary>
+        <ul class="terrain-key" aria-label="Map legend">
+          <li><i class="key-water" aria-hidden="true"></i>Water</li>
+          <li><i class="key-road" aria-hidden="true"></i>Roads</li>
+          <li><i class="key-path" aria-hidden="true"></i>Paths</li>
+          <li><i class="key-cycle" aria-hidden="true"></i>Cycleways</li>
+          <li><i class="key-network" aria-hidden="true"></i>OSM cycling routes</li>
+          <li><i class="key-area" aria-hidden="true"></i>300 km boundary</li>
+          <li><i class="key-track" aria-hidden="true"></i>GPX track</li>
+          <li><i class="key-climb" aria-hidden="true"></i>Selected climb</li>
+          <li><i class="key-elev" aria-hidden="true"></i>Valleys → peaks</li>
+        </ul>
         <div class="terrain-layer-toggles">
           <label><input type="checkbox" data-map-layer="trails" checked> Paths and tracks</label>
           <label><input type="checkbox" data-map-layer="cycle" checked> Cycleways and OSM cycling routes</label>
@@ -99,24 +88,45 @@
       <button type="button" data-zoom="-0.2" class="outline" aria-label="Zoom out">−</button>
       <button type="button" data-action="detail" class="outline" aria-pressed="false">Detailed terrain</button>
     </div>
-    <details class="terrain-preset-box">
-      <summary>Overlay a GPX route</summary>
-      <p class="terrain-meta">Pick an area and open your GPX file. The button then shows or hides that track. One track is shown at a time; files stay in the browser.</p>
-      <div class="terrain-preset-actions">
-        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="kegety">Kegety · GPX</button>
-        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">Song-Kul via Kegety · GPX</button>
-        <button type="button" class="outline" data-gpx-replace hidden>Replace file</button>
+    <section class="terrain-regions" aria-labelledby="terrain-regions-title">
+      <h2 id="terrain-regions-title">Map areas</h2>
+      <div class="terrain-places" role="group" aria-label="Map area">
+        <button type="button" class="outline" data-place="overview" aria-pressed="true">300 km radius</button>
+        <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">Chunkurchak</button>
+        <button type="button" class="outline" data-place="kegety" aria-pressed="false">Kegety</button>
+        <button type="button" class="outline" data-place="ortosai" aria-pressed="false">Orto-Sai hills</button>
       </div>
-      <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
-        aria-label="GPX file for selected route">
-      <p class="terrain-meta" data-gpx-preset-status role="status"></p>
-      <p class="terrain-meta terrain-preset-sources">
-        <a href="https://kyrgyzmap.com/place/kegeti-pass/">About Kegety Pass</a> ·
-        <a href="https://kyrgyzmap.com/route/discovered-love2bike-2024/">Ride report via Kegety and Song-Kul</a>
-      </p>
-    </details>
-    <label class="terrain-file">Show your GPX (up to 3 MB)<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
-    <p class="terrain-meta">Your file stays in your browser and is not uploaded.</p>
+      <details class="terrain-more-places">
+        <summary>More areas: Ala-Archa and Song-Kul</summary>
+        <div class="terrain-places terrain-extra-places" role="group" aria-label="More areas">
+          <button type="button" class="outline" data-place="alaarcha" aria-pressed="false">Ala-Archa</button>
+          <button type="button" class="outline" data-place="songkul" aria-pressed="false">Song-Kul</button>
+          <button type="button" class="outline" data-place="corridor" aria-pressed="false">Kegety → Song-Kul: area overview</button>
+        </div>
+      </details>
+    </section>
+    <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">Pick an area on the map</button>
+    <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
+      <h2 id="terrain-gpx-title">Your GPX track</h2>
+      <label class="terrain-file">Show your GPX (up to 3 MB)<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
+      <p class="terrain-meta">Your file stays in your browser and is not uploaded.</p>
+      <details class="terrain-preset-box">
+        <summary>Link a GPX file to an area</summary>
+        <p class="terrain-meta">Pick an area and open your GPX file. The button then shows or hides that track. One track is shown at a time; files stay in the browser.</p>
+        <div class="terrain-preset-actions">
+          <button type="button" class="outline" aria-pressed="false" data-gpx-preset="kegety">Kegety · GPX</button>
+          <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">Song-Kul via Kegety · GPX</button>
+          <button type="button" class="outline" data-gpx-replace hidden>Replace file</button>
+        </div>
+        <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
+          aria-label="GPX file for selected route">
+        <p class="terrain-meta" data-gpx-preset-status role="status"></p>
+        <p class="terrain-meta terrain-preset-sources">
+          <a href="https://kyrgyzmap.com/place/kegeti-pass/">About Kegety Pass</a> ·
+          <a href="https://kyrgyzmap.com/route/discovered-love2bike-2024/">Ride report via Kegety and Song-Kul</a>
+        </p>
+      </details>
+    </section>
     <section class="elevation-results" hidden aria-labelledby="profile-title">
       <h2 id="profile-title">Route elevation profile</h2>
       <dl class="elevation-stats">

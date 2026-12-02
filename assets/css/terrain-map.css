@@ -42,7 +42,7 @@
 .atlas-active .terrain-panel > canvas,
 .atlas-active .terrain-panel > .terrain-controls,
 .atlas-active [data-road-legend],.atlas-active [data-route-source] { display:none; }
-.terrain-extra-places { margin-top:-.5rem; }
+.terrain-extra-places { margin:.25rem 0 .4rem; }
 .cycling-climbs h3 { margin:.4rem 0; }
 .cycling-climbs p { margin:.45rem 0; }
 .cycling-climbs p:empty,.cycling-climbs ol:empty { display:none; }
@@ -87,3 +87,20 @@
 .terrain-preset-actions [aria-pressed="true"] { background:#dbede5; border-color:var(--green); }
 .terrain-preset-box p:empty { display:none; }
 .terrain-preset-sources a { text-decoration:underline; }
+
+/* Keep the viewport early; place secondary controls in compact groups below it. */
+.terrain-guide .route-guide-intro p { margin-bottom:0; max-width:60ch; }
+.terrain-guide .terrain-map { margin-top:1rem; }
+.terrain-mode { gap:.45rem; }
+.terrain-mode .terrain-gpx-link { display:inline-flex; align-items:center; }
+.terrain-mode p { flex:1 0 100%; }
+.terrain-regions,.terrain-gpx { display:grid; gap:.45rem; min-width:0; padding:.75rem;
+  border:1px solid var(--soft-border); border-radius:var(--panel-radius); background:var(--surface); }
+.terrain-regions h2,.terrain-gpx h2 { font-size:1.04rem; margin:0; }
+.terrain-gpx { scroll-margin-top:6rem; }
+.terrain-gpx > .terrain-meta { margin:0; }
+.terrain-panel > .terrain-pick { justify-self:start; margin-bottom:0; }
+@media(max-width:520px) {
+  .terrain-guide .terrain-map { margin-top:.75rem; }
+  .terrain-map .terrain-places,.terrain-map .terrain-controls { gap:.35rem; }
+}

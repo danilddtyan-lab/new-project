@@ -119,6 +119,7 @@ if (routesGrid) {
     'komoot.com':'Komoot', 'kyrgyzmap.com':'KyrgyzMap', 'trailforks.com':'Trailforks',
     'bikepackingkyrgyzstan.cc':'Bikepacking Kyrgyzstan', 'velomesto.kg':'Веломесто'
   };
+  const rideId=ride=>ride.guide||ride.url;
   routesGrid.innerHTML = rideLibrary.map((raw,index) => {
     const ride = routeText(raw);
     const provider = providers[new URL(ride.url).hostname.replace(/^www\./,'')];
@@ -136,20 +137,28 @@ if (routesGrid) {
         <a href="${routeFitPage}?surface=${ride.category}">${routeWords.bike}</a></div></details>`;
     return `<article id="ride-${index}" class="route-row">
       <p class="ride-kind"><span>${routeWords[ride.category]}</span><span>${days}</span></p>
-      <h3>${ride.title}</h3>${facts}${details}</article>`;
+      <h3>${ride.title}</h3>${facts}${details}
+      <button type="button" class="outline" aria-pressed="false" data-save-ride="${encodeURIComponent(rideId(ride))}" hidden>${routeLang==='en'?'Save':'Сохранить'}</button></article>`;
   }).join('');
   const filters = document.getElementById('ride-filters');
   function filterRides() {
-    const {surface, days} = filters.elements;
+    const {surface, days, maxKm, maxClimb, shape, savedOnly} = filters.elements;
     let count = 0;
     rideLibrary.forEach((ride,index) => {
       const match = (!surface.value || ride.category === surface.value)
-        && (!days.value || ride.days === Number(days.value));
+        && (!days.value || ride.days === Number(days.value))
+        && (!maxKm?.value || ride.km<=Number(maxKm.value))
+        && (!maxClimb?.value || (Number.isFinite(ride.climb)&&ride.climb<=Number(maxClimb.value)))
+        && (!shape?.value || ride.shape===shape.value)
+        && (!savedOnly?.checked || (typeof WeekendSaved!=='undefined'&&WeekendSaved.has(rideId(ride))));
       routesGrid.children[index].hidden = !match;
       if (match) count++;
     });
     document.getElementById('ride-count').textContent = count ? routeWords.count+': '+count : routeWords.none;
   }
+  if(typeof WeekendSaved!=='undefined')WeekendSaved.sync();
+  document.addEventListener('veloburo-saved-change',filterRides);
+  filters.addEventListener('input',filterRides);
   filters.addEventListener('change',filterRides);
   filters.addEventListener('reset',() => requestAnimationFrame(filterRides));
   filterRides();

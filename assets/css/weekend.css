@@ -1,0 +1,52 @@
+.weekend-section { width:min(1120px,calc(100% - 2 * var(--hall-edge,16px))); margin:clamp(24px,5vw,58px) auto; }
+.weekend-heading { display:flex; flex-wrap:wrap; gap:.45rem 1rem; align-items:end; justify-content:space-between; }
+.weekend-heading h2 { font-size:clamp(1.7rem,4vw,3rem); }
+.weekend-heading p { color:var(--muted); margin-top:.4rem; }
+.weekend-heading a,.weekend-actions a { display:inline-flex; align-items:center; min-height:44px; font-weight:700; }
+.weekend-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,2vw,24px); margin-top:1rem; }
+.weekend-card { min-width:0; border-top:1px solid var(--soft-border); padding:.75rem 0 0; display:grid;
+  grid-template-rows:auto auto 1fr auto auto; gap:.45rem; }
+.weekend-kind { font-size:.86rem; color:var(--green); font-weight:700; }
+.weekend-card h3 { font-size:clamp(1.15rem,2vw,1.52rem); }
+.weekend-card dl { display:flex; flex-wrap:wrap; gap:.7rem; margin:.1rem 0; }
+.weekend-card dt,.weekend-surface { font-size:.86rem; color:var(--muted); }
+.weekend-card dd { margin:0; font-weight:800; }
+.weekend-actions { display:flex; flex-wrap:wrap; gap:.4rem .8rem; align-items:center; }
+.weekend-actions button { padding:.42rem .6rem; }
+.weekend-profile { margin-top:1rem; padding:.15rem .8rem .35rem; border:1px solid var(--soft-border); border-radius:9px; }
+.weekend-profile summary,.route-filter-extra summary { min-height:44px; align-content:center; cursor:pointer; font-weight:700; }
+.weekend-profile label { display:grid; gap:.25rem; max-width:32rem; margin:.6rem 0; }
+.weekend-profile svg { display:block; width:100%; max-width:42rem; background:var(--surface); border-radius:9px; margin:.5rem 0; }
+.weekend-profile polyline { fill:none; stroke:var(--green); stroke-width:2; vector-effect:non-scaling-stroke; }
+.weekend-profile circle { fill:var(--red); }
+.weekend-profile [data-preview-status]:empty { display:none; }
+.route-catalog .route-filter-extra { grid-column:1/-1; }
+.route-extra-inputs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-items:end; gap:.65rem; }
+.route-extra-inputs input,.route-extra-inputs select { min-width:0; }
+.route-row [data-save-ride] { width:fit-content; margin-top:.2rem; }
+body .route-row [data-save-ride][aria-pressed="true"],body .weekend-card [data-save-ride][aria-pressed="true"] { border-color:var(--green); color:var(--green); }
+@media(max-width:670px){.weekend-grid{grid-template-columns:1fr;gap:.65rem}.route-extra-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@keyframes weekend-reveal { from {opacity:.55} to {opacity:1} }
+@media(prefers-reduced-motion:no-preference){.weekend-profile[open] > :not(summary){animation:weekend-reveal .18s ease-out}}
+.route-catalog .route-saved-filter { display:flex; align-items:center; min-height:44px; margin:.4rem 0; gap:.55rem; }
+.route-catalog .route-saved-filter input { padding:0; width:19px; height:19px; min-height:0; accent-color:var(--green); }
+.route-filter-note { margin:0 0 .45rem; color:var(--muted); font-size:.84rem; }
+
+/* Separate the editorial story from the main routes CTA. */
+.home-cover-story { margin-block-start:1rem; }
+.ride-cover-photo .cover-action { display:inline-flex; align-items:center; min-height:44px; }
+.ride-cover-photo .cover-copy h1 { overflow-wrap:anywhere; }
+
+/* A one-shot opening on the existing photo; no opacity gate on text or actions. */
+.hero-audio-toggle { min-height:44px; margin-top:.5rem; margin-inline-start:.5rem; border:1px solid currentColor;
+  border-radius:8px; padding:.45rem .65rem; background:var(--header); color:var(--cream); }
+.hero-audio-toggle[aria-pressed="true"] { color:var(--header-accent); }
+.hero-audio-status:empty { display:none; }
+@keyframes hero-arrival { from { transform:scale(1.075); } to { transform:scale(1); } }
+@keyframes hero-type-arrival { from { transform:translateY(.32rem); } to { transform:translateY(0); } }
+@media(prefers-reduced-motion:no-preference) {
+  .ride-cover-photo { overflow:hidden; }
+  .ride-cover-photo .cover-photo { animation:hero-arrival 1.45s cubic-bezier(.15,.55,.3,1) both; }
+  .ride-cover-photo .cover-copy h1 { animation:hero-type-arrival .68s cubic-bezier(.15,.55,.3,1) both; }
+}
+@media(max-width:420px) { .hero-audio-toggle { margin-inline-start:0; } }

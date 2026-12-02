@@ -2,6 +2,7 @@
 from html import escape
 from pathlib import Path
 import re
+from weekend_section import render_weekend
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = {
@@ -17,12 +18,12 @@ TEXT = {
   'Меню':'Menu','Подбор':'Bike finder','Рамы':'Frames (RU)','Детали':'Gear (RU)',
   'Новости':'News (RU)','Тренировки':'Training (RU)','Ещё':'More','Галерея':'Gallery (RU)',
   'Барахолка':'Marketplace (RU)','Для Льва':'For Lev (RU)',
+  'Включить звук':'Play sound',
   'Установить на Android':'Install on Android',
-  'Ультрациклинг / Велобюро':'Ultracycling / Veloburo','Гонка без сопровождения':'Racing unsupported',
+  'Путеводитель Велобюро':'Veloburo guide',
   'Как устроена ультрагонка →':'How ultra races work →',
   'Быстрые ссылки':'Quick links','3D-карта':'3D map',
-  'С чего начать':'Start here','Найти маршрут':'Find a route','Карты и треки Кыргызстана':'Maps and tracks in Kyrgyzstan',
-  'Подобрать велосипед':'Find a bike (RU)','Под рост, нагрузку и маршрут':'By height, load and terrain',
+  'Найти маршрут':'Find a route',
   'Истории Велобюро':'Veloburo stories','Все новости →':'All news (RU) →',
   'Мастерские Кыргызстана':'Bike workshops in Kyrgyzstan','Spinta в Оше':'Spinta in Osh',
   'На чём едут чемпионы':'What champions ride','Влад Подофедов и его титановый MTB':'Vlad Podofedov’s titanium MTB',
@@ -42,6 +43,10 @@ TEXT = {
   'Проспект Чуй, Бишкек.':'Chuy Avenue, Bishkek.', 'Велосипеды на проспекте Чуй в Бишкеке':'Bicycles on Chuy Avenue in Bishkek',
   'Фильтры требуют JavaScript.':'Filters require JavaScript.',
   'Читать путеводитель по Ортосайским холмам':'Read the Orto-Sai Hills guide',
+  'Ещё фильтры':'More filters','До, км':'Up to, km','Набор до, м':'Climbing up to, m',
+  'Тип маршрута':'Route type','Любой':'Any','Кольцо':'Loop','В одну сторону':'One way',
+  'Только сохранённые':'Saved only',
+  'При фильтре по набору или типу маршруты без этих данных не показываются.':'Climbing and route-type filters exclude routes without those details.',
   'Покрытие':'Surface','Длительность':'Duration','Любое':'Any','Любая':'Any','Асфальт':'Paved',
   'Гравий и асфальт':'Gravel and paved','Полный гравий':'Unpaved','Один день':'One day',
   'До двух дней':'Up to two days','Сбросить':'Reset','Многодневные экспедиции':'Multi-day expeditions',
@@ -69,5 +74,5 @@ def translate(template,name):
 
 for name in ('index.html','routes.html'):
     original=(ROOT/'templates'/(name+'.in')).read_text(encoding='utf-8')
-    (ROOT/name).write_text(original,encoding='utf-8')
-    (ROOT/'en'/name).write_text(translate(original,name),encoding='utf-8')
+    (ROOT/name).write_text(original.replace('<!-- WEEKEND_SECTION -->',render_weekend('ru')),encoding='utf-8')
+    (ROOT/'en'/name).write_text(translate(original,name).replace('<!-- WEEKEND_SECTION -->',render_weekend('en')),encoding='utf-8')

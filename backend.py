@@ -14,7 +14,16 @@ ROOT = Path(__file__).resolve().parent
 CATEGORIES = {"гонки", "гонщики", "снаряжение", "маршруты", "события", "новинки", "запчасти"}
 REGIONS = {"Кыргызстан", "международные"}
 NEWS_FIELDS = {"id", "date", "title", "summary", "category", "region", "url", "source_name", "verified"}
-STATIC_EXTENSIONS = {".html", ".css", ".js", ".json", ".jpg", ".jpeg", ".webp", ".png", ".svg", ".ico", ".mp4"}
+# Keep the preview allowlist narrow while serving browser assets used by the site.
+EXTRA_STATIC_TYPES = {
+    ".webmanifest": "application/manifest+json",
+    ".geojson": "application/geo+json",
+    ".gpx": "application/gpx+xml",
+    ".ogg": "audio/ogg",
+}
+STATIC_EXTENSIONS = {
+    ".html", ".css", ".js", ".json", ".jpg", ".jpeg", ".webp", ".png", ".svg", ".ico", ".mp4",
+} | EXTRA_STATIC_TYPES.keys()
 
 
 def load_json(name):
@@ -22,11 +31,13 @@ def load_json(name):
 
 
 def order_news(item):
+    """Keep local news first and parts coverage last; sort each group newest first."""
     priority = 2 if item["category"] == "запчасти" else int(item["region"] != "Кыргызстан")
     return priority, -date.fromisoformat(item["date"]).toordinal()
 
 
 def query_news(items, query):
+    """Apply the same paging limits regardless of how many records match."""
     category = query.get("category", [""])[0]
     region = query.get("region", [""])[0]
     title = query.get("q", [""])[0].strip().casefold()
@@ -34,7 +45,7 @@ def query_news(items, query):
     limit = int(query.get("limit", ["12"])[0])
     if offset < 0 or not 1 <= limit <= 100:
         raise ValueError("offset must be nonnegative and limit must be between 1 and 100")
-    if category and category not in CATEGORIES or region and region not in REGIONS:
+    if (category and category not in CATEGORIES) or (region and region not in REGIONS):
         raise ValueError("unknown category or region")
     matches = [
         item for item in sorted(items, key=order_news)
@@ -46,6 +57,8 @@ def query_news(items, query):
 
 
 def validate_data():
+    """Reject malformed editorial data before preview or publication."""
+    # News IDs must be unique; a verified entry needs a source or owner credit.
     items = load_json("news.json")
     if not isinstance(items, list):
         raise ValueError("news.json must contain a list")
@@ -73,6 +86,7 @@ def validate_data():
             raise ValueError(f"{item['id']}: verified records without a URL require the owner credit")
     if items != sorted(items, key=order_news):
         raise ValueError("news.json does not follow editorial order")
+    # The homepage needs nonempty datasets; only approved photos need local files.
     if not load_json("builds.json")["builds"] or not load_json("routes.json"):
         raise ValueError("homepage configurations are empty")
     for records in load_json("product-media.json").values():
@@ -88,6 +102,10 @@ def validate_data():
 
 
 class Handler(SimpleHTTPRequestHandler):
+    """Serve the local API and the site's public file types, not project internals."""
+
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, **EXTRA_STATIC_TYPES}
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=str(ROOT), **kwargs)
 
@@ -98,6 +116,7 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(payload)))
         self.end_headers()
+        # HEAD shares the metadata and length with GET but never writes the body.
         if self.command == "GET":
             self.wfile.write(payload)
 
@@ -126,10 +145,11 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_json(HTTPStatus.OK, result)
             return
 
+        # Check the resolved target too, so symlinks cannot escape the preview root.
         segments = Path(unquote(parts.path)).parts
         path = Path(self.translate_path(parts.path)).resolve()
         if path.is_dir():
-            path = path / "index.html"
+            path = (path / "index.html").resolve()
         if (any(segment.startswith(".") for segment in segments)
                 or not path.is_relative_to(ROOT) or path.suffix not in STATIC_EXTENSIONS or not path.is_file()):
             self.send_error(HTTPStatus.NOT_FOUND)
@@ -151,6 +171,7 @@ if __name__ == "__main__":
         except (OSError, TypeError, ValueError, KeyError) as error:
             parser.exit(1, f"Data check failed: {error}\n")
     else:
+        # Preview is intentionally available only on the local machine.
         with ThreadingHTTPServer(("127.0.0.1", options.port), Handler) as server:
             print(f"http://127.0.0.1:{server.server_port}/", flush=True)
             server.serve_forever()

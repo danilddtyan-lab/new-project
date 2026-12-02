@@ -2,7 +2,7 @@
 
 [Структура файлов и проверки для разработчиков](./docs/structure.md).
 
-GitHub Pages публикует статический сайт. Новости, сборки, маршрут дня и реестр фотографий находятся в `data/`.
+GitHub Pages публикует статический сайт. Новости, сборки, маршрут дня и реестр фотографий находятся в `data/`. Публичный сайт: [Велобюро на GitHub Pages](https://danilddtyan-lab.github.io/new-project/).
 
 ## Локальный запуск на Python
 
@@ -19,7 +19,7 @@ python3 backend.py
 - `GET /api/news` принимает `category`, `region`, `q` (поиск по заголовку), `offset` и `limit` от 1 до 100. Ответ содержит записи, общее число совпадений и параметры страницы.
 - `--check` проверяет схему и порядок новостей, конфиги главной и наличие и размер подтверждённых файлов изображений.
 
-Python-сервер обслуживает локальный предпросмотр и API. На GitHub Pages страницы читают те же JSON напрямую.
+Python-сервер обслуживает локальный предпросмотр и API. На GitHub Pages страницы читают те же JSON напрямую. Если проверяете развёртывание под `/new-project/`, используйте отдельную статическую раздачу с этим префиксом (см. [проверку PWA](./docs/android-pwa.md)).
 
 ## Данные
 
@@ -36,3 +36,20 @@ curl -G 'http://127.0.0.1:8000/api/news' \
   --data-urlencode 'q=Seven Rivers' \
   --data 'limit=10'
 ```
+
+## Перед коммитом
+
+Для проверки JavaScript нужен Node.js. Если меняли шаблоны, сначала пересоберите страницы: `python3 scripts/build_site.py`.
+
+```sh
+python3 scripts/check_source.py
+python3 scripts/check_static_paths.py
+python3 scripts/apply_shared_header.py --check
+python3 backend.py --check
+python3 -m unittest discover -s tests
+node --test tests/test*.cjs
+git diff --check
+```
+
+Эти команды не заменяют проверку интерфейса в браузере. После изменений откройте
+затронутые страницы на телефоне и планшете, проверьте навигацию, фото и действия.

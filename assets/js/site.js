@@ -1,5 +1,6 @@
 'use strict';
 
+// Old bookmarks pointing to homepage anchors still open the corresponding sections.
 const legacySections = {
   selection:'selection.html', catalog:'catalog.html', dropbar:'catalog.html#dropbar',
   gallery:'gallery.html', marketplace:'marketplace.html', lev:'lev.html',
@@ -15,6 +16,7 @@ if (document.body.dataset.page === 'home' && document.documentElement.lang !== '
   redirectOldSection();
 }
 
+// Keep the compact menu and its ARIA state in sync when toggling or resizing.
 const menuToggle = document.querySelector('.journal-toggle');
 if (menuToggle) {
   const header = menuToggle.closest('header');
@@ -29,6 +31,7 @@ if (menuToggle) {
   }
   compactNav.addEventListener('change', () => setMenu(false));
   menuToggle.addEventListener('click',() => setMenu(menuToggle.getAttribute('aria-expanded') === 'false'));
+  // Escape closes the menu and gives keyboard users their place back.
   header.addEventListener('keydown',event => {
     if (event.key === 'Escape' && header.classList.contains('menu-open')) {
       setMenu(false);
@@ -37,6 +40,7 @@ if (menuToggle) {
   });
 }
 
+// Play the cover film inline when possible; the link remains a direct fallback.
 const coverFilm = document.getElementById('cover-film');
 if (coverFilm) {
   const cover = coverFilm.closest('section');

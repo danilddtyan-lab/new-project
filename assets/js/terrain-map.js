@@ -161,31 +161,48 @@
     }
   }
 
+  const palette = [[50,77,64],[94,119,82],[147,130,101],[194,182,155],[239,235,223]];
+  const meshStyles=new WeakMap();
+  function terrainFaces() {
+    // Surface colours are independent of zoom, rotation and the canvas size.
+    let faces=meshStyles.get(data);
+    if(faces)return faces;
+    const {columns,rows,elevation}=data;
+    const heights=elevation.map(z=>(z-low)/Math.max(1,high-low));
+    faces=[];
+    for(let j=0;j<rows-1;j++)for(let i=0;i<columns-1;i++){
+      const start=j*columns+i;
+      if(data.circleMask&&!data.circleMask[start])continue;
+      const p=heights[start], q=heights[start+1], r=heights[start+columns+1], s=heights[start+columns];
+      const shade=cap((p-q)*1.2+(p-s)*1.4,-.19,.15);
+      const level=cap((p+q+r+s),0,3.999), k=Math.floor(level), frac=level-k;
+      const rgb=palette[k].map((n,c)=>Math.round(cap(n*(1-frac)+palette[k+1][c]*frac+shade*175,0,255)));
+      faces.push({start,color:'rgb('+rgb.join(',')+')',depth:0});
+    }
+    meshStyles.set(data,faces);
+    return faces;
+  }
+
   function draw() {
     if (!ctx || !data || !canvas.clientWidth) return 0;
     const pixelRatio = Math.min(1.5,devicePixelRatio||1);
     const w = Math.round(canvas.clientWidth*pixelRatio), h = Math.round(canvas.clientHeight*pixelRatio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width=w; canvas.height=h; }
-    const colors = [[50,77,64],[94,119,82],[147,130,101],[194,182,155],[239,235,223]];
     const {columns,rows,elevation} = data, project = projection();
     const points = elevation.map((z,i) => project((i%columns)/(columns-1),Math.floor(i/columns)/(rows-1),z));
-    const faces = [];
-    for (let j=0;j<rows-1;j++) for (let i=0;i<columns-1;i++) {
-      const k=j*columns+i;
-      if(data.circleMask && !data.circleMask[k])continue;
-      const p=points[k], q=points[k+1], r=points[k+columns+1], s=points[k+columns];
-      const shade = cap((p[3]-q[3])*1.2+(p[3]-s[3])*1.4,-.19,.15);
-      faces.push({pts:[p,q,r,s],depth:(p[2]+q[2]+r[2]+s[2])/4,h:(p[3]+q[3]+r[3]+s[3])/4,shade});
+    const faces = terrainFaces();
+    for (const face of faces) {
+      const k=face.start;
+      face.depth=(points[k][2]+points[k+1][2]+points[k+columns+1][2]+points[k+columns][2])/4;
     }
-    faces.sort((a,b)=>a.depth-b.depth);
+    faces.sort((a,b)=>a.depth-b.depth||a.start-b.start);
     ctx.fillStyle = '#152935'; ctx.fillRect(0,0,w,h);
-    for (const {pts, h, shade} of faces) {
-      const level = cap(h*4,0,3.999), k=Math.floor(level), frac=level-k;
-      const c=colors[k].map((n,i)=>Math.round(cap(n*(1-frac)+colors[k+1][i]*frac+shade*175,0,255)));
-      ctx.fillStyle = 'rgb('+c.join(',')+')'; ctx.strokeStyle=ctx.fillStyle;
-      ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);
-      for (let i=1;i<pts.length;i++) ctx.lineTo(pts[i][0],pts[i][1]);
-      ctx.closePath();ctx.fill();ctx.lineWidth=.55;ctx.stroke();
+    ctx.lineWidth=.55;
+    for (const {start:k,color} of faces) {
+      const p=points[k], q=points[k+1], r=points[k+columns+1], s=points[k+columns];
+      ctx.fillStyle=color;ctx.strokeStyle=color;
+      ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q[0],q[1]);ctx.lineTo(r[0],r[1]);ctx.lineTo(s[0],s[1]);
+      ctx.closePath();ctx.fill();ctx.stroke();
     }
     drawRoads(project);
     const count=plotTrack(project);

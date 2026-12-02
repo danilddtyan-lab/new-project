@@ -41,40 +41,29 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=8">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=9">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=3"></script>
 <script defer src="{root}assets/js/terrain-places.js"></script>
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
-<script defer src="{root}assets/js/terrain-map.js?v=7"></script>
+<script defer src="{root}assets/js/terrain-map.js?v=8"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=5"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=6"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
 <div class="route-guide-actions"><a href="./routes.html">{u["routes"]}</a><a class="language-link" href="{other}" hreflang="{other_lang}" lang="{other_lang}" aria-label="{other_label}">{other_lang.upper()}</a></div></header>
-<main id="main-content" class="route-guide" tabindex="-1">
-<header class="route-guide-intro"><h1>{u["title"]}</h1><p>{u["intro"]}</p></header>
+<main id="main-content" class="route-guide terrain-guide" tabindex="-1">
+<header class="route-guide-intro"><h1>{u["title"]}</h1><p>{'Рельеф в радиусе 300 км от Бишкека. Откройте подробную карту или загрузите GPX, чтобы посмотреть набор высоты.' if lang=='ru' else 'Explore terrain within 300 km of Bishkek. Open the detailed map or load a GPX track to see elevation gain.'}</p></header>
 <section class="terrain-map" data-terrain-map data-root="{root}" aria-label="{u["title"]}">
   <button type="button" data-action="activate" class="solid" hidden>{u["activate"]}</button>
   <div class="terrain-panel" hidden>
     <div class="terrain-mode">
       <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">{'Открыть подробную карту' if lang=='ru' else 'Open detailed map'}</button>
+      <a class="outline terrain-gpx-link" href="#terrain-gpx">{'Открыть файл GPX' if lang=='ru' else 'Open a GPX file'}</a>
       <p class="terrain-meta" data-atlas-status role="status"></p>
     </div>
-    <div class="terrain-places" role="group" aria-label="{'Область карты' if lang=='ru' else 'Map area'}">
-      <button type="button" class="outline" data-place="overview" aria-pressed="true">{'Радиус 300 км' if lang=='ru' else '300 km radius'}</button>
-      <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">{'Чункурчак' if lang=='ru' else 'Chunkurchak'}</button>
-      <button type="button" class="outline" data-place="kegety" aria-pressed="false">{'Кегеты' if lang=='ru' else 'Kegety'}</button>
-      <button type="button" class="outline" data-place="ortosai" aria-pressed="false">{'Ортосайские холмы' if lang=='ru' else 'Orto-Sai hills'}</button>
-    </div>
-    <div class="terrain-places terrain-extra-places" role="group" aria-label="{'Другие районы' if lang=='ru' else 'More areas'}">
-      <button type="button" class="outline" data-place="alaarcha" aria-pressed="false">{'Ала-Арча' if lang=='ru' else 'Ala-Archa'}</button>
-      <button type="button" class="outline" data-place="songkul" aria-pressed="false">{'Сон-Куль' if lang=='ru' else 'Song-Kul'}</button>
-      <button type="button" class="outline" data-place="corridor" aria-pressed="false">{'Кегеты → Сон-Куль: обзор района' if lang=='ru' else 'Kegety → Song-Kul: area overview'}</button>
-    </div>
-    <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">{'Выбрать участок на карте' if lang=='ru' else 'Pick an area on the map'}</button>
     <canvas width="900" height="500" role="img" aria-label="{u["canvas"]}" tabindex="0"></canvas>
     <div id="terrain-atlas" data-atlas hidden>
       <div class="terrain-atlas-map" data-atlas-map></div>
@@ -82,19 +71,19 @@ for lang, u in TEXT.items():
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>{'3D-рельеф' if lang=='ru' else '3D terrain'}</button>
         <button type="button" class="outline" data-atlas-fit disabled>{'Показать трек' if lang=='ru' else 'Fit to track'}</button>
       </div>
-      <ul class="terrain-key" aria-label="{'Условные обозначения' if lang=='ru' else 'Map legend'}">
-        <li><i class="key-water" aria-hidden="true"></i>{'Вода' if lang=='ru' else 'Water'}</li>
-        <li><i class="key-road" aria-hidden="true"></i>{'Дороги' if lang=='ru' else 'Roads'}</li>
-        <li><i class="key-path" aria-hidden="true"></i>{'Тропы' if lang=='ru' else 'Paths'}</li>
-        <li><i class="key-cycle" aria-hidden="true"></i>{'Велодорожки' if lang=='ru' else 'Cycleways'}</li>
-        <li><i class="key-network" aria-hidden="true"></i>{'Веломаршруты OSM' if lang=='ru' else 'OSM cycling routes'}</li>
-        <li><i class="key-area" aria-hidden="true"></i>{'Радиус 300 км' if lang=='ru' else '300 km boundary'}</li>
-        <li><i class="key-track" aria-hidden="true"></i>{'Трек GPX' if lang=='ru' else 'GPX track'}</li>
-        <li><i class="key-climb" aria-hidden="true"></i>{'Выбранный подъём' if lang=='ru' else 'Selected climb'}</li>
-        <li><i class="key-elev" aria-hidden="true"></i>{'Долины → вершины' if lang=='ru' else 'Valleys → peaks'}</li>
-      </ul>
       <details class="terrain-layer-options">
-        <summary>{'Слои и детали проезда' if lang=='ru' else 'Layers and way details'}</summary>
+        <summary>{'Слои, обозначения и проезд' if lang=='ru' else 'Layers, legend and access'}</summary>
+        <ul class="terrain-key" aria-label="{'Условные обозначения' if lang=='ru' else 'Map legend'}">
+          <li><i class="key-water" aria-hidden="true"></i>{'Вода' if lang=='ru' else 'Water'}</li>
+          <li><i class="key-road" aria-hidden="true"></i>{'Дороги' if lang=='ru' else 'Roads'}</li>
+          <li><i class="key-path" aria-hidden="true"></i>{'Тропы' if lang=='ru' else 'Paths'}</li>
+          <li><i class="key-cycle" aria-hidden="true"></i>{'Велодорожки' if lang=='ru' else 'Cycleways'}</li>
+          <li><i class="key-network" aria-hidden="true"></i>{'Веломаршруты OSM' if lang=='ru' else 'OSM cycling routes'}</li>
+          <li><i class="key-area" aria-hidden="true"></i>{'Радиус 300 км' if lang=='ru' else '300 km boundary'}</li>
+          <li><i class="key-track" aria-hidden="true"></i>{'Трек GPX' if lang=='ru' else 'GPX track'}</li>
+          <li><i class="key-climb" aria-hidden="true"></i>{'Выбранный подъём' if lang=='ru' else 'Selected climb'}</li>
+          <li><i class="key-elev" aria-hidden="true"></i>{'Долины → вершины' if lang=='ru' else 'Valleys → peaks'}</li>
+        </ul>
         <div class="terrain-layer-toggles">
           <label><input type="checkbox" data-map-layer="trails" checked> {'Тропы и полевые проезды' if lang=='ru' else 'Paths and tracks'}</label>
           <label><input type="checkbox" data-map-layer="cycle" checked> {'Велодорожки и веломаршруты OSM' if lang=='ru' else 'Cycleways and OSM cycling routes'}</label>
@@ -121,24 +110,45 @@ for lang, u in TEXT.items():
       <button type="button" data-zoom="-0.2" class="outline" aria-label="{'Отдалить' if lang=='ru' else 'Zoom out'}">−</button>
       <button type="button" data-action="detail" class="outline" aria-pressed="false">{'Детальный рельеф' if lang=='ru' else 'Detailed terrain'}</button>
     </div>
-    <details class="terrain-preset-box">
-      <summary>{'Наложить маршрут GPX' if lang=='ru' else 'Overlay a GPX route'}</summary>
-      <p class="terrain-meta">{'Выберите район и откройте свой GPX. После этого кнопка включает или скрывает трек. Одновременно показывается один маршрут; файлы остаются в браузере.' if lang=='ru' else 'Pick an area and open your GPX file. The button then shows or hides that track. One track is shown at a time; files stay in the browser.'}</p>
-      <div class="terrain-preset-actions">
-        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="kegety">{'Кегеты · GPX' if lang=='ru' else 'Kegety · GPX'}</button>
-        <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">{'Сон-Куль через Кегеты · GPX' if lang=='ru' else 'Song-Kul via Kegety · GPX'}</button>
-        <button type="button" class="outline" data-gpx-replace hidden>{'Заменить файл' if lang=='ru' else 'Replace file'}</button>
+    <section class="terrain-regions" aria-labelledby="terrain-regions-title">
+      <h2 id="terrain-regions-title">{'Районы на карте' if lang=='ru' else 'Map areas'}</h2>
+      <div class="terrain-places" role="group" aria-label="{'Область карты' if lang=='ru' else 'Map area'}">
+        <button type="button" class="outline" data-place="overview" aria-pressed="true">{'Радиус 300 км' if lang=='ru' else '300 km radius'}</button>
+        <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">{'Чункурчак' if lang=='ru' else 'Chunkurchak'}</button>
+        <button type="button" class="outline" data-place="kegety" aria-pressed="false">{'Кегеты' if lang=='ru' else 'Kegety'}</button>
+        <button type="button" class="outline" data-place="ortosai" aria-pressed="false">{'Ортосайские холмы' if lang=='ru' else 'Orto-Sai hills'}</button>
       </div>
-      <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
-        aria-label="{'Файл GPX для выбранного маршрута' if lang=='ru' else 'GPX file for selected route'}">
-      <p class="terrain-meta" data-gpx-preset-status role="status"></p>
-      <p class="terrain-meta terrain-preset-sources">
-        <a href="https://kyrgyzmap.com/{'ru/place/kegeti-pass-ru/' if lang=='ru' else 'place/kegeti-pass/'}">{'О перевале Кегеты' if lang=='ru' else 'About Kegety Pass'}</a> ·
-        <a href="https://kyrgyzmap.com/{'ru/route/discovered-love2bike-2024-ru/' if lang=='ru' else 'route/discovered-love2bike-2024/'}">{'Отчёт о поездке через Кегеты и Сон-Куль' if lang=='ru' else 'Ride report via Kegety and Song-Kul'}</a>
-      </p>
-    </details>
-    <label class="terrain-file">{u["file"]}<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
-    <p class="terrain-meta">{u["privacy"]}</p>
+      <details class="terrain-more-places">
+        <summary>{'Ещё районы: Ала-Арча и Сон-Куль' if lang=='ru' else 'More areas: Ala-Archa and Song-Kul'}</summary>
+        <div class="terrain-places terrain-extra-places" role="group" aria-label="{'Другие районы' if lang=='ru' else 'More areas'}">
+          <button type="button" class="outline" data-place="alaarcha" aria-pressed="false">{'Ала-Арча' if lang=='ru' else 'Ala-Archa'}</button>
+          <button type="button" class="outline" data-place="songkul" aria-pressed="false">{'Сон-Куль' if lang=='ru' else 'Song-Kul'}</button>
+          <button type="button" class="outline" data-place="corridor" aria-pressed="false">{'Кегеты → Сон-Куль: обзор района' if lang=='ru' else 'Kegety → Song-Kul: area overview'}</button>
+        </div>
+      </details>
+    </section>
+    <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">{'Выбрать участок на карте' if lang=='ru' else 'Pick an area on the map'}</button>
+    <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
+      <h2 id="terrain-gpx-title">{'Ваш маршрут GPX' if lang=='ru' else 'Your GPX track'}</h2>
+      <label class="terrain-file">{u["file"]}<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
+      <p class="terrain-meta">{u["privacy"]}</p>
+      <details class="terrain-preset-box">
+        <summary>{'Привязать GPX к району' if lang=='ru' else 'Link a GPX file to an area'}</summary>
+        <p class="terrain-meta">{'Выберите район и откройте свой GPX. После этого кнопка включает или скрывает трек. Одновременно показывается один маршрут; файлы остаются в браузере.' if lang=='ru' else 'Pick an area and open your GPX file. The button then shows or hides that track. One track is shown at a time; files stay in the browser.'}</p>
+        <div class="terrain-preset-actions">
+          <button type="button" class="outline" aria-pressed="false" data-gpx-preset="kegety">{'Кегеты · GPX' if lang=='ru' else 'Kegety · GPX'}</button>
+          <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">{'Сон-Куль через Кегеты · GPX' if lang=='ru' else 'Song-Kul via Kegety · GPX'}</button>
+          <button type="button" class="outline" data-gpx-replace hidden>{'Заменить файл' if lang=='ru' else 'Replace file'}</button>
+        </div>
+        <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
+          aria-label="{'Файл GPX для выбранного маршрута' if lang=='ru' else 'GPX file for selected route'}">
+        <p class="terrain-meta" data-gpx-preset-status role="status"></p>
+        <p class="terrain-meta terrain-preset-sources">
+          <a href="https://kyrgyzmap.com/{'ru/place/kegeti-pass-ru/' if lang=='ru' else 'place/kegeti-pass/'}">{'О перевале Кегеты' if lang=='ru' else 'About Kegety Pass'}</a> ·
+          <a href="https://kyrgyzmap.com/{'ru/route/discovered-love2bike-2024-ru/' if lang=='ru' else 'route/discovered-love2bike-2024/'}">{'Отчёт о поездке через Кегеты и Сон-Куль' if lang=='ru' else 'Ride report via Kegety and Song-Kul'}</a>
+        </p>
+      </details>
+    </section>
     <section class="elevation-results" hidden aria-labelledby="profile-title">
       <h2 id="profile-title">{'Профиль высот маршрута' if lang=='ru' else 'Route elevation profile'}</h2>
       <dl class="elevation-stats">

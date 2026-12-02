@@ -66,3 +66,17 @@ body footer { border-top:1px solid var(--hall-divider); }
     animation:none !important; transition:none !important;
   }
 }
+
+/* A schematic route texture, never a data layer. Keep it within the wide-screen gutters. */
+@media(min-width:1310px){
+  body { background-image:url('../ui/route-motif.svg'),url('../ui/route-motif.svg');
+    background-repeat:repeat-y;
+    background-position:left max(10px,calc((100vw - 1300px)/2)) top 90px,right max(10px,calc((100vw - 1300px)/2)) top 210px; }
+}
+@media(max-width:1309px){
+  body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after {
+    content:""; display:block; pointer-events:none; width:clamp(35px,10vw,76px); height:7px; margin:.8rem 0 0;
+    background:var(--red); opacity:.52;
+    clip-path:polygon(0 70%,20% 70%,32% 14%,51% 14%,66% 56%,84% 42%,100% 42%,100% 63%,85% 63%,65% 80%,49% 35%,33% 35%,21% 91%,0 91%);
+  }
+}

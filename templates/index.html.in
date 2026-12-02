@@ -22,6 +22,11 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#112839">
 <script defer src="./assets/js/pwa.js"></script>
+<link rel="stylesheet" href="./assets/css/weekend.css">
+<script defer src="./assets/js/elevation-profile.js?v=3"></script>
+<script defer src="./assets/js/ride-saved.js"></script>
+<script defer src="./assets/js/weekend-preview.js?v=1"></script>
+<script defer src="./assets/js/hero-audio.js"></script>
 </head>
 <body data-root="./" data-page="home">
 <a class="skip" href="#main-content">Перейти к содержимому</a>
@@ -45,15 +50,16 @@
     <image href="./data/images/editorial/autonomous-ultra-cover.webp" width="1440" height="1800" clip-path="url(#hero-photo-window)"></image>
   </svg>
   <div class="cover-copy">
-    <p>Ультрациклинг / Велобюро</p>
-    <h1 id="cover-title">Гонка без сопровождения</h1>
-    <a class="cover-action" href="./self-supported-ultra.html">Как устроена ультрагонка →</a>
+    <!-- Put the main visitor action on the cover; keep the original story below. -->
+    <p>Путеводитель Велобюро</p>
+    <h1 id="cover-title">Веломаршруты Кыргызстана</h1>
+    <a class="cover-action" href="./routes.html">Найти маршрут</a>
+    <button type="button" class="hero-audio-toggle" data-hero-audio aria-pressed="false" hidden>Включить звук</button>
+    <audio preload="none" src="./data/audio/veloburo-intro.ogg"></audio>
+    <p class="hero-audio-status" data-hero-audio-status role="status"></p>
   </div>
 </section>
-<nav class="home-start-links" aria-label="С чего начать">
-  <a href="./routes.html"><strong>Найти маршрут</strong><span>Карты и треки Кыргызстана</span></a>
-  <a href="./selection.html"><strong>Подобрать велосипед</strong><span>Под рост, нагрузку и маршрут</span></a>
-</nav>
+<!-- WEEKEND_SECTION -->
 <section class="journal-section" id="news">
   <div class="journal-heading"><h2>Истории Велобюро</h2><a href="./news.html">Все новости →</a></div>
   <div class="story-grid">
@@ -61,13 +67,7 @@
     <article><a href="./champions-vlad-podofedov.html"><img src="./data/images/editorial/vlad-podofedov-mountain.webp" alt="" loading="lazy"><small>На чём едут чемпионы</small><h3>Влад Подофедов и его титановый MTB</h3></a></article>
     <article><a href="./seven-rivers-ultra-2027.html"><img src="./data/images/editorial/seven-rivers-cover.webp" alt="" loading="lazy"><small>Ультрагонки</small><h3>Seven Rivers Ultra 2027</h3></a></article>
   </div>
-</section>
-<section aria-labelledby="route-day-title" class="route-day" id="route-day">
-<div class="route-day-heading">
-<p class="eyebrow" id="route-day-date"></p>
-<h2 id="route-day-title">Маршрут дня</h2><a href="./routes.html">Все маршруты</a>
-</div>
-<div id="route-day-content"></div>
+  <p class="home-cover-story"><a href="./self-supported-ultra.html">Как устроена ультрагонка →</a></p>
 </section>
 <div class="front-page front-page-builds">
 <aside aria-labelledby="builds-title" class="builds" id="builds">

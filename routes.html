@@ -10,15 +10,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <script defer src="./assets/js/site.js?v=14"></script>
-<script defer src="./assets/js/route-library.js?v=4routes"></script>
+<script defer src="./assets/js/route-library.js?v=5routes"></script>
 <script defer src="./assets/js/locale-data.js"></script>
-<script defer src="./assets/js/routes.js?v=20"></script>
+<script defer src="./assets/js/ride-saved.js"></script>
+<script defer src="./assets/js/routes.js?v=21"></script>
 <link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/routes.html">
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/routes.html">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
 <link rel="stylesheet" href="./assets/css/terrain-map.css">
 <link rel="stylesheet" href="./assets/css/tablet.css?v=2">
 <link rel="stylesheet" href="./assets/css/routes-hallmark.css">
+<link rel="stylesheet" href="./assets/css/weekend.css">
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=1">
 </head>
 <body data-root="./" data-page="routes">
@@ -53,7 +55,17 @@
 <form id="ride-filters" class="ride-filters">
 <label>Покрытие<select name="surface"><option value="">Любое</option><option value="road">Асфальт</option><option value="gravel">Гравий и асфальт</option><option value="rough">Полный гравий</option></select></label>
 <label>Длительность<select name="days"><option value="">Любая</option><option value="1">Один день</option><option value="2">До двух дней</option></select></label>
-<button type="reset">Сбросить</button></form>
+<button type="reset">Сбросить</button>
+<details class="route-filter-extra">
+ <summary>Ещё фильтры</summary>
+ <div class="route-extra-inputs">
+  <label>До, км<input name="maxKm" inputmode="decimal" type="number" min="1" step="any"></label>
+  <label>Набор до, м<input name="maxClimb" inputmode="numeric" type="number" min="0"></label>
+  <label>Тип маршрута<select name="shape"><option value="">Любой</option><option value="loop">Кольцо</option><option value="oneway">В одну сторону</option></select></label>
+ </div>
+ <label class="route-saved-filter"><input type="checkbox" name="savedOnly">Только сохранённые</label>
+ <p class="route-filter-note">При фильтре по набору или типу маршруты без этих данных не показываются.</p>
+</details></form>
 <p id="ride-count" role="status"></p><div id="routes-grid" class="grid enhancement-grid"></div>
 <noscript><p>Фильтры требуют JavaScript. <a href="./route-guides/ortosai-hills.html">Читать путеводитель по Ортосайским холмам</a>.</p></noscript></section>
 <section aria-labelledby="route-day-title" class="route-day" id="route-day">

@@ -46,6 +46,7 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   await p.waitForFunction(()=>document.querySelector('[data-atlas-tilt]').getAttribute('aria-pressed')==='false');
   await p.locator('[data-place=kegety]').click();
   await atlas.locator('button').first().click();
+  await p.locator('.terrain-more-places summary').click();
   for(const name of ['alaarcha','songkul','corridor','ortosai','chunkurchak','kegety']){
     if(live&&name!=='kegety')continue;
     const place=p.locator('[data-place='+name+']');
