@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
-<script defer src="./assets/js/site.js?v=13"></script>
+<script defer src="./assets/js/site.js?v=14"></script>
 <script defer src="./assets/js/locale-data.js"></script>
 <script defer src="./assets/js/routes.js?v=18"></script>
 <script defer src="./assets/js/product-media.js?v=8"></script>
@@ -18,7 +18,7 @@
 <link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/">
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
-<link rel="stylesheet" href="./assets/css/tablet.css">
+<link rel="stylesheet" href="./assets/css/tablet.css?v=2">
 </head>
 <body data-root="./" data-page="home">
 <a class="skip" href="#main-content">Перейти к содержимому</a>
@@ -29,9 +29,11 @@
 <header class="header journal-header">
   <a class="logo" href="./index.html" aria-label="Велобюро, главная">Велобюро</a>
 
-  <a class="phone-route" href="./routes.html">Маршруты</a>
+  <div class="phone-quick-links" role="navigation" aria-label="Быстрые ссылки">
+    <a href="./routes.html">Маршруты</a><a href="./map.html">3D-карта</a><a href="./selection.html">Подбор</a>
+  </div>
   <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Меню</button>
-  <nav id="journal-nav" aria-label="Разделы сайта"><a href="./selection.html">Подбор</a><a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a href="./routes.html">Маршруты</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a></div></details></nav>
+  <nav id="journal-nav" aria-label="Разделы сайта"><a data-quick-entry href="./selection.html">Подбор</a><a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a data-quick-entry href="./routes.html">Маршруты</a><a class="nav-3d" data-quick-entry href="./map.html">3D-карта</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a></div></details></nav>
 </header>
 <main id="main-content" tabindex="-1">
 <section class="ride-cover ride-cover-photo" aria-labelledby="cover-title">

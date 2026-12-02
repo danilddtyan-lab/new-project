@@ -27,7 +27,7 @@ for lang, u in TEXT.items():
 <link rel="stylesheet" href="{root}assets/css/terrain-map.css">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
-<script defer src="{root}assets/js/terrain-map.js"></script>
+<script defer src="{root}assets/js/terrain-map.js?v=2"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -37,7 +37,7 @@ for lang, u in TEXT.items():
 <section class="terrain-map" data-terrain-map data-root="{root}" aria-label="{u["title"]}">
   <div class="terrain-region"><label>{u["region"]}
     <select><option value="bishkek">{u["bishkek"]}</option><option value="chuy">{u["chuy"]}</option><option value="suusamyr">{u["suusamyr"]}</option></select>
-  </label><button type="button" data-action="activate" class="solid">{u["activate"]}</button></div>
+  </label><button type="button" data-action="activate" class="solid" hidden>{u["activate"]}</button></div>
   <div class="terrain-panel" hidden>
     <canvas width="900" height="500" role="img" aria-label="{u["canvas"]}" tabindex="0"></canvas>
     <div class="terrain-controls">

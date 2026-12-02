@@ -19,13 +19,15 @@ const menuToggle = document.querySelector('.journal-toggle');
 if (menuToggle) {
   const header = menuToggle.closest('header');
   const menu = document.getElementById('journal-nav');
+  const compactNav = matchMedia('(max-width:1160px)');
   header.classList.add('has-toggle');
   menuToggle.hidden = false;
   function setMenu(open) {
     menuToggle.setAttribute('aria-expanded',String(open));
     header.classList.toggle('menu-open',open);
-    if (!open) menu.querySelectorAll('details[open]').forEach(item => item.open = false);
+    menu.querySelectorAll('.nav-more').forEach(item => { item.open = open && compactNav.matches; });
   }
+  compactNav.addEventListener('change', () => setMenu(false));
   menuToggle.addEventListener('click',() => setMenu(menuToggle.getAttribute('aria-expanded') === 'false'));
   header.addEventListener('keydown',event => {
     if (event.key === 'Escape' && header.classList.contains('menu-open')) {

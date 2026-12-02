@@ -20,7 +20,7 @@
   const regions = new Set(['bishkek','chuy','suusamyr']);
   const cache = new Map();
   let ctx, data, request = 0, angle = -.32, flatView = false, frame = 0, zoom = 1;
-  let track = [], drag;
+  let track = [], drag, shownRegion;
   let low = 0, high = 0, extentX = 1;
   const report = text => { status.textContent = text; };
   const cap = (x,min,max) => Math.min(max,Math.max(min,x));
@@ -128,13 +128,17 @@
         cache.set(name,mesh);
       }
       if (token!==request) return;
-      data=cache.get(name); low=Math.min(...data.elevation);high=Math.max(...data.elevation);
+      data=cache.get(name); shownRegion=name; low=Math.min(...data.elevation);high=Math.max(...data.elevation);
       const [west,south,east,north]=data.bounds;
       extentX=cap((east-west)*Math.cos((south+north)*Math.PI/360)/(north-south),.65,2);
       panel.hidden=false;report(description(draw()));
       activate.hidden=true;
     } catch {
-      if (token===request) report(strings.fail);
+      if (token===request) {
+        if (shownRegion) select.value=shownRegion;
+        else activate.hidden=false;
+        report(strings.fail);
+      }
     } finally {
       if(token===request) activate.disabled = select.disabled = false;
     }
@@ -198,4 +202,6 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   if(typeof ResizeObserver!=='undefined') new ResizeObserver(()=>draw()).observe(canvas);
   else addEventListener('resize',()=>draw());
+  // Opening the map page is the explicit action; the flyover never autoplays.
+  void load();
 })();

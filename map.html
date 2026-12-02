@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="./assets/css/terrain-map.css">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
-<script defer src="./assets/js/terrain-map.js"></script>
+<script defer src="./assets/js/terrain-map.js?v=2"></script>
 </head><body>
 <a class="skip" href="#main-content">Перейти к содержимому</a>
 <header class="route-guide-nav"><a class="logo" href="./">Велобюро</a>
@@ -21,7 +21,7 @@
 <section class="terrain-map" data-terrain-map data-root="./" aria-label="3D-карта Кыргызстана">
   <div class="terrain-region"><label>Область
     <select><option value="bishkek">Бишкек и предгорья</option><option value="chuy">Чуйская долина</option><option value="suusamyr">Суусамыр и Кызыл-Ой</option></select>
-  </label><button type="button" data-action="activate" class="solid">Открыть рельеф</button></div>
+  </label><button type="button" data-action="activate" class="solid" hidden>Открыть рельеф</button></div>
   <div class="terrain-panel" hidden>
     <canvas width="900" height="500" role="img" aria-label="Интерактивный рельеф. Стрелки влево и вправо поворачивают вид." tabindex="0"></canvas>
     <div class="terrain-controls">

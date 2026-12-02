@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="../assets/css/terrain-map.css">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
-<script defer src="../assets/js/terrain-map.js"></script>
+<script defer src="../assets/js/terrain-map.js?v=2"></script>
 </head><body>
 <a class="skip" href="#main-content">Skip to content</a>
 <header class="route-guide-nav"><a class="logo" href="./">Veloburo</a>
@@ -21,7 +21,7 @@
 <section class="terrain-map" data-terrain-map data-root="../" aria-label="Kyrgyzstan in 3D">
   <div class="terrain-region"><label>Area
     <select><option value="bishkek">Bishkek and the foothills</option><option value="chuy">Chuy Valley</option><option value="suusamyr">Suusamyr and Kyzyl-Oi</option></select>
-  </label><button type="button" data-action="activate" class="solid">Open terrain view</button></div>
+  </label><button type="button" data-action="activate" class="solid" hidden>Open terrain view</button></div>
   <div class="terrain-panel" hidden>
     <canvas width="900" height="500" role="img" aria-label="Interactive terrain. Left and right arrow keys rotate the view." tabindex="0"></canvas>
     <div class="terrain-controls">

@@ -19,6 +19,7 @@ TEXT = {
   'Барахолка':'Marketplace (RU)','Для Льва':'For Lev (RU)',
   'Ультрациклинг / Велобюро':'Ultracycling / Veloburo','Гонка без сопровождения':'Racing unsupported',
   'Как устроена ультрагонка →':'How ultra races work →',
+  'Быстрые ссылки':'Quick links','3D-карта':'3D map',
   'С чего начать':'Start here','Найти маршрут':'Find a route','Карты и треки Кыргызстана':'Maps and tracks in Kyrgyzstan',
   'Подобрать велосипед':'Find a bike (RU)','Под рост, нагрузку и маршрут':'By height, load and terrain',
   'Истории Велобюро':'Veloburo stories','Все новости →':'All news (RU) →',
