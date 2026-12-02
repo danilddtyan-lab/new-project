@@ -15,19 +15,19 @@ const rideLibrary = [
     points:'Сары-Могол → Дароот-Коргон',
     detail:'Перегон на запад по Алайской долине с видом на Заалайский хребет. Дистанция в одну сторону.',
     url:'https://kyrgyzmap.com/ru/route/sary-mogol-daroot-korgon-cycle-ru/'},
-  {category:'gravel', length:'short', days:1, title:'Кольцо к смотровой у флагштока', km:38.4, climb:490,
+  {category:'gravel', length:'short', days:1, title:'Кольцо к смотровой у флагштока', km:39.1, climb:500, guide:'bishkek-flagpole',
     points:'Бишкек-2 → смотровая у флагштока → Бишкек',
     detail:'Кольцо от города до предгорий. На крутом участке может потребоваться спешиться.',
     url:'https://www.komoot.com/smarttour/20163204'},
-  {category:'gravel', length:'medium', days:1, title:'Суусамыр — Кожомкул — Кызыл-Ой', km:40.1, climb:null,
+  {category:'gravel', length:'medium', days:1, title:'Суусамыр — Кожомкул — Кызыл-Ой', km:40.1, climb:null, guide:'suusamyr-kyzyl-oi',
     points:'Суусамыр → Кожомкул → Кызыл-Ой',
     detail:'Из открытой долины в ущелье Кёкёмерена. Уточните состояние участков после дождя и спланируйте транспорт с финиша.',
     url:'https://kyrgyzmap.com/route/suusamyr-kozhomkul-kyzyl-oi-cycle/'},
-  {category:'gravel', length:'long', days:3, title:'Бишкек и городища Чуйской долины', km:157, climb:410,
-    points:'День 1: Бишкек → Красная Речка. День 2: Красная Речка → Ак-Бешим → Бурана. День 3: возвращение в Бишкек.',
-    detail:'Трёхдневный вариант по маршруту Малика Алымкулова. Автор указывает 90,5 км грунта. Скачайте трек со страницы маршрута и заранее подтвердите места ночёвок.',
+  {category:'gravel', length:'long', days:2, title:'Бишкек и городища Чуйской долины', km:157, climb:410, guide:'chuy-ancient-cities',
+    points:'Бишкек → Красная Речка → Ак-Бешим → Бурана → Бишкек.',
+    detail:'Маршрут Малика Алымкулова на один или два дня. Автор указывает 90,5 км грунта. Скачайте трек со страницы маршрута и заранее подтвердите места ночёвок.',
     url:'https://bikepackingkyrgyzstan.cc/silk_road_ancient_cities_eng'},
-  {category:'rough', length:'short', days:1, title:'Кольцо по Ортосайским холмам', km:14, climb:210,
+  {category:'rough', length:'short', days:1, title:'Кольцо по Ортосайским холмам', km:14, climb:210, guide:'ortosai-hills',
     points:'Холмы за флагом → грунтовые дороги → холмы за флагом',
     detail:'Самостоятельный круг по опубликованному треку. Маркировка на местности относилась к гоночному дню.',
     url:'https://velomesto.kg/ortosairace'},
@@ -38,7 +38,11 @@ const rideLibrary = [
   {category:'rough', length:'long', days:1, title:'От озера Кара-Суу к дороге на Токтогул', km:32.5, climb:null,
     points:'Западный берег Кара-Суу → выход к дороге на Токтогул',
     detail:'Горный грунтовый выезд. Организуйте подвоз к старту и проверьте возможные броды по треку.',
-    url:'https://kyrgyzmap.com/route/research-freebike-kara-suu-lake-road-bike/'}
+    url:'https://kyrgyzmap.com/route/research-freebike-kara-suu-lake-road-bike/'},
+  {category:'road', length:'short', days:1, title:'Кольцо к парку Ынтымак-2', km:11.3, climb:100, guide:'bishkek-yntymak-loop',
+    points:'8-й микрорайон → Ынтымак-2 → 8-й микрорайон',
+    detail:'Короткое городское кольцо. На отдельных отрезках нужно вести велосипед.',
+    url:'https://www.komoot.com/smarttour/15097615'}
 ];
 
 const expeditions = [

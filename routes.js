@@ -97,9 +97,15 @@ if (routesGrid) {
   routesGrid.innerHTML = rideLibrary.map((ride,index) => {
     const provider = providers[new URL(ride.url).hostname.replace(/^www\./,'')];
     const start = ride.points.split(' → ')[0].replace(/^День 1: /,'');
+    if (ride.guide) return `<article id="ride-${index}" class="card">
+      <p class="meta">${rideCategories[ride.category]} · ${ride.days === 1 ? '1 день' : '1–2 дня'}</p>
+      <h3>${ride.title}</h3>
+      <p>${ride.km.toLocaleString('ru')} км · ${ride.climb === null ? 'набор не указан' : '+'+ride.climb+' м'}</p>
+      <div class="route-actions"><a href="./route-guides/${ride.guide}.html">Открыть маршрут →</a></div>
+    </article>`;
     return `<article id="ride-${index}" class="card">
       <h3>${ride.title}</h3><p>Старт: ${start} · ${ride.km.toLocaleString('ru')} км · набор ${ride.climb === null ? 'уточните по треку' : ride.climb+' м'}</p>
-      <p class="meta">${rideCategories[ride.category]} · ${ride.days === 1 ? '1 день' : '3 дня'}</p>
+      <p class="meta">${rideCategories[ride.category]} · ${ride.days === 1 ? '1 день' : '2 дня'}</p>
       <p>${ride.points}</p><p>${ride.detail}</p><div class="route-actions"><a href="${ride.url}">Открыть на ${provider}</a>
       <a href="./selection.html?surface=${ride.category}">Подобрать велосипед</a></div></article>`;
   }).join('');
