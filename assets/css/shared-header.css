@@ -1,3 +1,5 @@
+@import url("./hallmark.css?v=1");
+
 /* Same site controls on each static page, after page-local styles. */
 .header.shared-site-header .language-link {
   display: inline-flex;

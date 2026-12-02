@@ -12,12 +12,13 @@
 <script defer src="./assets/js/site.js?v=14"></script>
 <script defer src="./assets/js/route-library.js?v=4routes"></script>
 <script defer src="./assets/js/locale-data.js"></script>
-<script defer src="./assets/js/routes.js?v=19"></script>
+<script defer src="./assets/js/routes.js?v=20"></script>
 <link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/routes.html">
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/routes.html">
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
 <link rel="stylesheet" href="./assets/css/terrain-map.css">
 <link rel="stylesheet" href="./assets/css/tablet.css?v=2">
+<link rel="stylesheet" href="./assets/css/routes-hallmark.css">
 </head>
 <body data-root="./" data-page="routes">
 <a class="skip" href="#main-content">Перейти к содержимому</a>
@@ -35,14 +36,27 @@
   <nav id="journal-nav" aria-label="Разделы сайта"><a data-quick-entry href="./selection.html">Подбор</a><a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a data-quick-entry href="./routes.html" aria-current="page">Маршруты</a><a class="nav-3d" data-quick-entry href="./map.html">3D-карта</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a></div></details></nav>
 </header>
 <main id="main-content" tabindex="-1">
-<header class="page-intro"><h1>Веломаршруты Кыргызстана</h1><p class="standfirst">Веломаршруты по Кыргызстану: от короткого кольца по Бишкеку до поездки с ночёвкой. Карты и треки открываются без входа.</p></header>
-<section class="routes-library"><h2>Выбрать маршрут</h2>
-<p><a class="terrain-map-link" href="./map.html">Открыть 3D-карту Кыргызстана →</a></p>
+<div class="route-front">
+  <div>
+    <h1>Веломаршруты Кыргызстана</h1>
+    <p>От короткого круга по Бишкеку до поездки с ночёвкой.</p>
+    <div class="route-front-actions">
+      <a class="route-main-action" href="#ride-list">Выбрать маршрут</a>
+      <a href="./map.html">Открыть 3D-карту</a>
+    </div>
+  </div>
+  <figure>
+    <img src="./data/images/routes/bishkek-chuy-tandems.webp" width="1080" height="1080" alt="Велосипеды на проспекте Чуй в Бишкеке" fetchpriority="high">
+    <figcaption>Проспект Чуй, Бишкек. <a href="https://commons.wikimedia.org/wiki/File:Bishkek_03-2016_img10_Chuy_Prospekt.jpg">A.Savin</a>, <a href="https://artlibre.org/licence/lal/en/">FAL 1.3</a>.</figcaption>
+  </figure>
+</div>
+<section class="routes-library route-catalog" id="ride-list"><h2>Список маршрутов</h2>
 <form id="ride-filters" class="ride-filters">
 <label>Покрытие<select name="surface"><option value="">Любое</option><option value="road">Асфальт</option><option value="gravel">Гравий и асфальт</option><option value="rough">Полный гравий</option></select></label>
 <label>Длительность<select name="days"><option value="">Любая</option><option value="1">Один день</option><option value="2">До двух дней</option></select></label>
 <button type="reset">Сбросить</button></form>
-<p id="ride-count" role="status"></p><div id="routes-grid" class="grid enhancement-grid"></div></section>
+<p id="ride-count" role="status"></p><div id="routes-grid" class="grid enhancement-grid"></div>
+<noscript><p>Фильтры требуют JavaScript. <a href="./route-guides/ortosai-hills.html">Читать путеводитель по Ортосайским холмам</a>.</p></noscript></section>
 <section aria-labelledby="route-day-title" class="route-day" id="route-day">
 <div class="route-day-heading">
 <p class="eyebrow" id="route-day-date"></p>
@@ -50,7 +64,7 @@
 </div>
 <div id="route-day-content"></div>
 </section>
-<section class="routes-library" id="expeditions" aria-labelledby="expeditions-title">
+<section class="routes-library route-expeditions" id="expeditions" aria-labelledby="expeditions-title">
   <h2 id="expeditions-title">Многодневные экспедиции</h2>
   <div class="grid enhancement-grid" id="expedition-grid"></div>
   <p class="route-actions"><a href="https://bikepackingkyrgyzstan.cc/routes_library">Треки Bikepacking Kyrgyzstan</a> · <a href="https://kyrgyzmap.com/ru/na-velosipede/">Каталог KyrgyzMap</a> · <a href="https://www.wikiloc.com/trails/cycling/kyrgyzstan">Пользовательские треки Wikiloc</a> · <a href="./news.html#srmr-2026-kyrgyz-pair-win">Отчёт о гонке Silk Road Mountain Race</a></p>

@@ -1,0 +1,68 @@
+/* Hallmark | Veloburo editorial system | signature: real photographs and plainly labelled route facts */
+/* Review: keep the original mark, colours, nav and assets. Separate editorial reading from working controls. */
+:root {
+  --hall-body: 'Golos Text', system-ui, sans-serif;
+  --hall-wide: 1120px;
+  --hall-edge: clamp(16px,4vw,36px);
+  --hall-gap: clamp(16px,2.4vw,32px);
+  --hall-section: clamp(24px,5vw,62px);
+  --hall-reading: 67ch;
+  --hall-radius: 9px;
+  --hall-divider: color-mix(in srgb,var(--muted) 32%,var(--paper));
+}
+html,body { overflow-x:clip; }
+body main :is(h1,h2,h3) { min-width:0; overflow-wrap:break-word; }
+body main h1 { line-height:1.04; text-wrap:balance; }
+body main :is(.standfirst,.route-guide-intro > p,.ig-intro > p) { max-width:var(--hall-reading); }
+body main :is(.page-intro,.journal-section,.home-start-links,.route-catalog,.route-expeditions) {
+  width:min(var(--hall-wide),calc(100% - 2 * var(--hall-edge)));
+  margin-inline:auto;
+}
+body main .page-intro { padding:var(--hall-section) 0 clamp(16px,2.9vw,36px); border-bottom:1px solid var(--hall-divider); }
+body main :is(.page-intro,.route-guide-intro,.ig-intro) h1 {
+  font-size:clamp(2rem,6.1vw,4.6rem); letter-spacing:-.06em;
+}
+body main :is(.page-intro,.route-guide-intro,.ig-intro) p { margin-block:.65rem 0; color:var(--muted); }
+body main :is(.eyebrow,.meta,.issue-line) { font-family:var(--hall-body); letter-spacing:normal; text-transform:none; }
+body main :is(.journal-section,.news-page,.routes-library) h2 { font-size:clamp(1.6rem,3.8vw,3rem); }
+body main .journal-section { margin-block:var(--hall-section); }
+body main .journal-heading { gap:.7rem 1rem; }
+body main .story-grid { grid-template-columns:minmax(0,1.3fr) repeat(2,minmax(0,1fr)); gap:var(--hall-gap); }
+body main .story-grid img { object-fit:contain; border-radius:var(--hall-radius); }
+body main .story-grid a { min-height:44px; }
+body main .ride-cover-photo { border-radius:var(--hall-radius); }
+body main .ride-cover-photo .cover-copy h1 { overflow-wrap:break-word; }
+body main .cover-copy .cover-action { min-height:44px; }
+body main .home-start-links { gap:var(--hall-gap); }
+body main .home-start-links a { background:var(--cream); border-color:var(--hall-divider); padding:.7rem .85rem; }
+body main .home-start-links a:hover { border-color:var(--green); }
+body main :is(.route-guide,.article-page,.news-article,.ig-archive) { min-width:0; }
+body main :is(.route-guide-intro,.ig-intro) { border-bottom-color:var(--hall-divider); }
+body main :is(.route-guide-facts,.fit-complete-bikes,.elevation-stats,.ig-grid,.product-grid,.result-grid) > * { min-width:0; }
+body main :is(.card,.travel-card,.news-card,.ig-card) {
+  min-width:0; border-color:var(--hall-divider); box-shadow:none;
+}
+body main :is(.card,.travel-card,.news-card,.ig-card) :is(img,video,iframe) { max-width:100%; }
+body main :is(.card,.travel-card,.news-card,.ig-card) h3 { line-height:1.16; }
+body main :is(.route-guide-copy,.article-copy,.editorial-copy) { max-width:var(--hall-reading); }
+body main :is(.route-guide,.article-page) :is(p,li) { overflow-wrap:break-word; }
+body main :is(summary,button,a,input,select,textarea):focus-visible {
+  outline:3px solid var(--green); outline-offset:3px;
+}
+body main :is(.solid,.outline,.journal-heading a,.route-actions a) { min-height:44px; }
+body main .route-actions a { display:inline-flex; align-items:center; }
+body main .solid { box-shadow:none; border-radius:var(--hall-radius); }
+body main .outline { border-radius:var(--hall-radius); }
+body main :is(.compare-bar,.fit-complete-bikes) { border-color:var(--hall-divider); }
+body footer { border-top:1px solid var(--hall-divider); }
+@media (max-width:760px) {
+  body main .story-grid { grid-template-columns:minmax(0,1fr); gap:.95rem; }
+  body main .story-grid article + article a { grid-template-columns:minmax(0,100px) minmax(0,1fr); }
+  body main .home-start-links { gap:.55rem; }
+}
+@media (prefers-reduced-motion:reduce) {
+  html { scroll-behavior:auto !important; }
+  body main :is(.card,.story-grid a,.home-start-links a) {
+    animation:none !important; transition:none !important;
+  }
+}
