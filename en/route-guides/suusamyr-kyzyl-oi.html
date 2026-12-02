@@ -17,13 +17,21 @@
 <link rel="stylesheet" href="../../assets/css/tablet.css">
 <link rel="stylesheet" href="../../assets/css/terrain-map.css">
 <link rel="icon" href="../../favicon.png?v=2">
+<link rel="stylesheet" href="../../assets/css/shared-header.css?v=1">
+<script defer src="../../assets/js/site.js?v=14"></script>
 </head>
 <body>
 <a class="skip" href="#main-content">Skip to content</a>
-<header class="route-guide-nav">
-  <a class="logo" href="../">Veloburo</a>
-  <div class="route-guide-actions"><a href="../routes.html">All routes</a>
-  <a class="language-link" href="../../route-guides/suusamyr-kyzyl-oi.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a></div>
+<header class="header journal-header shared-site-header" data-shared-header>
+  <a class="logo" href="../index.html" aria-label="Veloburo, home">Veloburo</a>
+  <a class="language-link" href="../../route-guides/suusamyr-kyzyl-oi.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Menu</button>
+  <div class="phone-quick-links" role="navigation" aria-label="Quick links"><a aria-current="location" href="../routes.html">Routes</a><a class="nav-3d" href="../map.html">3D map</a><a href="../selection.html">Bike finder</a></div>
+  <nav id="journal-nav" aria-label="Site sections">
+    <a aria-current="location" data-quick-entry href="../routes.html">Routes</a><a class="nav-3d" data-quick-entry href="../map.html">3D map</a><a data-quick-entry href="../selection.html">Bike finder</a>
+    <a hreflang="ru" href="../../catalog.html">Frames (RU)</a><a hreflang="ru" href="../../gear.html">Gear (RU)</a><a hreflang="ru" href="../../news.html">News (RU)</a>
+    <details class="nav-more"><summary>More</summary><div class="nav-more-links"><a hreflang="ru" href="../../training.html">Training (RU)</a><a hreflang="ru" href="../../gallery.html">Gallery (RU)</a><a href="../instagram.html">Instagram archive</a><a hreflang="ru" href="../../glossary/index.html">Glossary (RU)</a><a hreflang="ru" href="../../marketplace.html">Marketplace (RU)</a><a hreflang="ru" href="../../lev.html">For Lev (RU)</a><a href="https://freetour-sigma.vercel.app/">FreeTour shop ↗</a></div></details>
+  </nav>
 </header>
 <main class="route-guide" id="main-content" tabindex="-1">
   <header class="route-guide-intro">

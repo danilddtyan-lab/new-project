@@ -1,0 +1,249 @@
+{
+  "bounds": [
+    73.2,
+    41.91,
+    75.94,
+    43.84
+  ],
+  "center": {
+    "lat": 42.8746,
+    "lon": 74.5698
+  },
+  "width": 1536,
+  "height": 1536,
+  "tileSize": 192,
+  "columns": 8,
+  "rows": 8,
+  "tilePath": "tiles/{row}-{col}.png",
+  "encoding": "rgb-u16be-metres",
+  "coordinates": "EPSG:4326",
+  "sampleLayout": "Grid nodes include bbox endpoints; northwest pixel is (west,north). No overlap or repeated boundary columns/rows.",
+  "minMetres": 430,
+  "maxMetres": 4817,
+  "radiusKm": 100,
+  "minimumBoundRadiusKmApprox": 107.26,
+  "nominalGridSpacingMetresAtCenter": {
+    "eastWest": 145.5,
+    "northSouth": 139.8
+  },
+  "source": {
+    "name": "Mapterhorn / Copernicus WorldDEM-30",
+    "attribution": "Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.",
+    "liabilityNotice": "The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.",
+    "attributionUrl": "https://mapterhorn.com/attribution/",
+    "licenseUrl": "https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf",
+    "tileJsonUrl": "https://tiles.mapterhorn.com/tilejson.json",
+    "licenseScope": "Resampled DSM; terrain preview only, not field-surveyed route elevation or a navigation/safety reference.",
+    "inputEncoding": "Terrarium WebP",
+    "sourceZoom": 9,
+    "retrievedDateUTC": "2026-12-02",
+    "tileManifest": [
+      {
+        "x": 360,
+        "y": 186,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/360/186.webp",
+        "sha256": "3ae4144567810d50d90b847f546551d63a1c1219424216600de77ad90979aa87"
+      },
+      {
+        "x": 361,
+        "y": 186,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/361/186.webp",
+        "sha256": "8c9521774b23450d013a234441e7277955906d70ec0565ccdb6786273524d452"
+      },
+      {
+        "x": 362,
+        "y": 186,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/362/186.webp",
+        "sha256": "f046d890d5c04cb810e9447b3ec8791c000d55be5b994ac74b30297912de6856"
+      },
+      {
+        "x": 363,
+        "y": 186,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/363/186.webp",
+        "sha256": "0a253a3020d786d00487de1698f886554d8a22621357bbb5d0bfb90c5da21e9e"
+      },
+      {
+        "x": 364,
+        "y": 186,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/364/186.webp",
+        "sha256": "6a9103179939a38232981134e8ae579a00f30a9859ca93580279e24374f19817"
+      },
+      {
+        "x": 360,
+        "y": 187,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/360/187.webp",
+        "sha256": "0a2ba0cb683fb61d14682c1cf5f1a0b4519e8b9fc587ef291b017aacd8b722a6"
+      },
+      {
+        "x": 361,
+        "y": 187,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/361/187.webp",
+        "sha256": "579dbf578d29c096d462856dcb9b1200e5a1a9842a21792a355d37df5c5db5b6"
+      },
+      {
+        "x": 362,
+        "y": 187,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/362/187.webp",
+        "sha256": "8ce90c8283c752d594cf260e234bd4dd85eb428e3dfc09f2057036ee64c1e12a"
+      },
+      {
+        "x": 363,
+        "y": 187,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/363/187.webp",
+        "sha256": "3493ea2a26368fcf0253944cf114ddaaa97c6c3c8202f7411b7d72a64bd7bad1"
+      },
+      {
+        "x": 364,
+        "y": 187,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/364/187.webp",
+        "sha256": "eb2de4b2617ce3090e0c31fc929b7c63ab4b7e11cddd8ae88f9f284f345bf2f8"
+      },
+      {
+        "x": 360,
+        "y": 188,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/360/188.webp",
+        "sha256": "18acfc1a822a5adcc5da27d41b602255e62be30e55618c9e5a46e02cce12f093"
+      },
+      {
+        "x": 361,
+        "y": 188,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/361/188.webp",
+        "sha256": "99fff98e78eb86375a2bf7b1154f26ac46eefd203c208622934020e2b4690b44"
+      },
+      {
+        "x": 362,
+        "y": 188,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/362/188.webp",
+        "sha256": "283ff6981ce3380f529748a31b1eb8313b8322c9ce7a91e23eb24eeb5b9ac3c9"
+      },
+      {
+        "x": 363,
+        "y": 188,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/363/188.webp",
+        "sha256": "7c30632b5b46bf389194c669eeaad8641c48af3fd70780ee402b2d279dd5ad08"
+      },
+      {
+        "x": 364,
+        "y": 188,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/364/188.webp",
+        "sha256": "8d0b5283a589ca61905ae647590fc46e76ea0ad042406423fd1fb2fe090a260b"
+      },
+      {
+        "x": 360,
+        "y": 189,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/360/189.webp",
+        "sha256": "3bf62a1fceb7716cb17c57eea0ced65ca01038a70da6749df6f2a971bbbefa01"
+      },
+      {
+        "x": 361,
+        "y": 189,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/361/189.webp",
+        "sha256": "ea89a3cc6992aae81ec2e5740e03713f7bc67a0a913494a6e53220e1e9af0b6a"
+      },
+      {
+        "x": 362,
+        "y": 189,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/362/189.webp",
+        "sha256": "ba797b893d19cb7729bfc810663eb1d68a507b9b99f8dcebb9d5d209f9565cb9"
+      },
+      {
+        "x": 363,
+        "y": 189,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/363/189.webp",
+        "sha256": "08e7a19508bd3df9355ea0b577c068342d0fceb1aca96c9370d23952f04aa9d4"
+      },
+      {
+        "x": 364,
+        "y": 189,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/364/189.webp",
+        "sha256": "febe8b83b65dadc78569142ebad89f0d33a7ac744d121e4605ac52e944e9b876"
+      },
+      {
+        "x": 360,
+        "y": 190,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/360/190.webp",
+        "sha256": "57cfc0d19e5411e9ab79d1ea5bf8fa9275e22e9667ef8c12f1306f2f22243d1a"
+      },
+      {
+        "x": 361,
+        "y": 190,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/361/190.webp",
+        "sha256": "6b48dec89fe8e7725e0349a533a42be37913ebf1d74863e16ae86eaf7f6f374c"
+      },
+      {
+        "x": 362,
+        "y": 190,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/362/190.webp",
+        "sha256": "199003f148b1b22681bf9b1d69b299d49d6e6eb6cca711c6a9d63994a772ac8e"
+      },
+      {
+        "x": 363,
+        "y": 190,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/363/190.webp",
+        "sha256": "7d7493feee56d1fc27ba41e300752f7f54ecf44d324ed5706ecf49a085100d7c"
+      },
+      {
+        "x": 364,
+        "y": 190,
+        "z": 9,
+        "href": "https://tiles.mapterhorn.com/9/364/190.webp",
+        "sha256": "68d6dbacb55f4a83875547c8e1e8df89b8a627e36e817367034d9c4bb571781e"
+      }
+    ]
+  },
+  "verification": {
+    "sampleMetres": {
+      "Bishkek": {
+        "lat": 42.87,
+        "lon": 74.59,
+        "gridX": 779,
+        "gridY": 771,
+        "metres": 766
+      },
+      "Orto-Sai": {
+        "lat": 42.81,
+        "lon": 74.65,
+        "gridX": 812,
+        "gridY": 819,
+        "metres": 955
+      },
+      "Kyzyl-Oi": {
+        "lat": 41.95,
+        "lon": 74.16,
+        "gridX": 538,
+        "gridY": 1503,
+        "metres": 1750
+      }
+    },
+    "maxTileBytes": 50799,
+    "totalTileBytes": 2070608,
+    "meanInternalWestEastStepM": 16.77,
+    "meanSeamWestEastStepM": 16.28,
+    "meanInternalNorthSouthStepM": 15.71,
+    "meanSeamNorthSouthStepM": 16.23
+  }
+}

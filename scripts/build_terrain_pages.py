@@ -4,8 +4,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://danilddtyan-lab.github.io/new-project/'
 TEXT={
- 'ru':dict(title='3D-карта Кыргызстана',intro='Обзор реального рельефа вокруг Бишкека, в Чуйской долине и Суусамыре. Для навигации используйте карту или GPX из карточки маршрута.',brand='Велобюро',routes='Маршруты',skip='Перейти к содержимому',region='Область',bishkek='Бишкек и предгорья',chuy='Чуйская долина',suusamyr='Суусамыр и Кызыл-Ой',activate='Открыть рельеф',canvas='Интерактивный рельеф. Стрелки влево и вправо поворачивают вид.',orbit='Запустить облёт',flat='Вид сверху',file='Показать свой GPX (до 3 МБ)',privacy='Файл читается в браузере и никуда не отправляется.',js='Для просмотра рельефа нужен JavaScript.',credit='Данные высот',source='источники и лицензии',note='Высоты округлены. Вертикальный масштаб визуально увеличен.'),
- 'en':dict(title='Kyrgyzstan in 3D',intro='Explore real terrain around Bishkek, in the Chuy Valley and in Suusamyr. Use the map or GPX linked in each route guide for navigation.',brand='Veloburo',routes='Routes',skip='Skip to content',region='Area',bishkek='Bishkek and the foothills',chuy='Chuy Valley',suusamyr='Suusamyr and Kyzyl-Oi',activate='Open terrain view',canvas='Interactive terrain. Left and right arrow keys rotate the view.',orbit='Start flyover',flat='Top-down view',file='Show your GPX (up to 3 MB)',privacy='Your file stays in your browser and is not uploaded.',js='JavaScript is needed for the terrain viewer.',credit='Elevation data',source='sources and licences',note='Elevations are rounded. Vertical relief is exaggerated.'),
+ 'ru':dict(title='3D-карта Кыргызстана',intro='Детальный рельеф в радиусе 100 км от Бишкека. Откройте свой GPX, чтобы увидеть высоты и примерный набор на маршруте. Карта не заменяет навигацию.',brand='Велобюро',routes='Маршруты',skip='Перейти к содержимому',region='Область',bishkek='Бишкек и предгорья',chuy='Чуйская долина',suusamyr='Суусамыр и Кызыл-Ой',activate='Открыть рельеф',canvas='Интерактивный рельеф. Стрелки влево и вправо поворачивают вид.',orbit='Запустить облёт',flat='Вид сверху',file='Показать свой GPX (до 3 МБ)',privacy='Файл читается в браузере и никуда не отправляется.',js='Для просмотра рельефа нужен JavaScript.',credit='Данные высот',source='источники и лицензии',note='В режиме обзора сетка упрощена. Профиль считается по более частой сетке высот. Небольшой шум сглаживается; значения ориентировочные.'),
+ 'en':dict(title='Kyrgyzstan in 3D',intro='Explore terrain within 100 km of Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.',brand='Veloburo',routes='Routes',skip='Skip to content',region='Area',bishkek='Bishkek and the foothills',chuy='Chuy Valley',suusamyr='Suusamyr and Kyzyl-Oi',activate='Open terrain view',canvas='Interactive terrain. Left and right arrow keys rotate the view.',orbit='Start flyover',flat='Top-down view',file='Show your GPX (up to 3 MB)',privacy='Your file stays in your browser and is not uploaded.',js='JavaScript is needed for the terrain viewer.',credit='Elevation data',source='sources and licences',note='The overview uses a simplified mesh. Profiles use a denser elevation grid. Small changes are smoothed; results are estimates.'),
 }
 
 for lang, u in TEXT.items():
@@ -24,10 +24,11 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=2">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
-<script defer src="{root}assets/js/terrain-map.js?v=2"></script>
+<script defer src="{root}assets/js/elevation-profile.js"></script>
+<script defer src="{root}assets/js/terrain-map.js?v=3"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -35,23 +36,46 @@ for lang, u in TEXT.items():
 <main id="main-content" class="route-guide" tabindex="-1">
 <header class="route-guide-intro"><h1>{u["title"]}</h1><p>{u["intro"]}</p></header>
 <section class="terrain-map" data-terrain-map data-root="{root}" aria-label="{u["title"]}">
-  <div class="terrain-region"><label>{u["region"]}
-    <select><option value="bishkek">{u["bishkek"]}</option><option value="chuy">{u["chuy"]}</option><option value="suusamyr">{u["suusamyr"]}</option></select>
-  </label><button type="button" data-action="activate" class="solid" hidden>{u["activate"]}</button></div>
+  <button type="button" data-action="activate" class="solid" hidden>{u["activate"]}</button>
   <div class="terrain-panel" hidden>
+    <div class="terrain-places" role="group" aria-label="{'Область карты' if lang=='ru' else 'Map area'}">
+      <button type="button" class="outline" data-place="overview" aria-pressed="true">{'Радиус 100 км' if lang=='ru' else '100 km radius'}</button>
+      <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">{'Чункурчак' if lang=='ru' else 'Chunkurchak'}</button>
+      <button type="button" class="outline" data-place="kegety" aria-pressed="false">{'Кегеты' if lang=='ru' else 'Kegety'}</button>
+      <button type="button" class="outline" data-place="ortosai" aria-pressed="false">{'Ортосайские холмы' if lang=='ru' else 'Orto-Sai hills'}</button>
+    </div>
     <canvas width="900" height="500" role="img" aria-label="{u["canvas"]}" tabindex="0"></canvas>
+    <p class="terrain-meta terrain-route-source" data-road-legend hidden>
+      {'Сплошные линии — дороги, пунктир — тропы. Покрытие и проезд не проверены на месте.' if lang=='ru' else 'Solid lines are roads; dashed lines are paths. Surface and access have not been checked in the field.'}
+      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
+    </p>
+    <p data-route-source hidden></p>
     <div class="terrain-controls">
       <button type="button" data-action="orbit" class="outline" aria-pressed="false">{u["orbit"]}</button>
       <button type="button" data-action="flat" class="outline" aria-pressed="false">{u["flat"]}</button>
       <button type="button" data-zoom="0.2" class="outline" aria-label="{'Приблизить' if lang=='ru' else 'Zoom in'}">+</button>
       <button type="button" data-zoom="-0.2" class="outline" aria-label="{'Отдалить' if lang=='ru' else 'Zoom out'}">−</button>
+      <button type="button" data-action="detail" class="outline" aria-pressed="false">{'Детальный рельеф' if lang=='ru' else 'Detailed terrain'}</button>
     </div>
     <label class="terrain-file">{u["file"]}<input type="file" accept=".gpx,application/gpx+xml"></label>
     <p class="terrain-meta">{u["privacy"]}</p>
+    <section class="elevation-results" hidden aria-labelledby="profile-title">
+      <h2 id="profile-title">{'Профиль высот маршрута' if lang=='ru' else 'Route elevation profile'}</h2>
+      <dl class="elevation-stats">
+        <div><dt>{'Дистанция GPX' if lang=='ru' else 'GPX distance'}</dt><dd data-profile-stat="distance"></dd></div>
+        <div><dt>{'Примерный набор' if lang=='ru' else 'Estimated ascent'}</dt><dd data-profile-stat="ascent"></dd></div>
+        <div><dt>{'Примерный спуск' if lang=='ru' else 'Estimated descent'}</dt><dd data-profile-stat="descent"></dd></div>
+      </dl>
+      <p class="terrain-meta" data-profile-coverage></p>
+      <canvas class="elevation-chart" role="img" aria-label="{'График расстояния и высоты' if lang=='ru' else 'Distance and elevation chart'}" tabindex="0"></canvas>
+      <p class="terrain-meta" data-profile-point></p>
+    </section>
   </div>
   <p role="status"></p><noscript>{u["js"]}</noscript>
-  <p class="terrain-meta">{u["note"]} {u["credit"]}: <a href="https://mapterhorn.com/attribution/">Mapterhorn · {u["source"]}</a>.
-  Copernicus DEM © DLR e.V. 2010–2014 / Airbus Defence and Space GmbH 2014–2018, provided under Copernicus by the EU and ESA.</p>
+  <details class="terrain-meta"><summary>{'О точности и источниках' if lang=='ru' else 'Accuracy and data sources'}</summary>
+  <p>{u["note"]} {u["credit"]}: <a href="https://mapterhorn.com/attribution/">Mapterhorn · {u["source"]}</a>.</p>
+  <p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>
+  <p><a href="{root}data/terrain/bishkek-detail/ATTRIBUTION.md">{'Подробнее об источниках высот' if lang=='ru' else 'Elevation data attribution'}</a></p></details>
 </section></main><footer><a href="./routes.html">{u["routes"]}</a></footer>
 </body></html>
 ''',encoding='utf-8')

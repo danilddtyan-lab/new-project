@@ -13,3 +13,17 @@
 .terrain-map [role=status] {min-height:1.6em;}
 .route-guide-intro .terrain-map-link,.routes-library .terrain-map-link {display:inline-flex;min-height:44px;align-items:center;font-weight:750;}
 @media(max-width:520px){.terrain-region label{flex-basis:100%;}}
+
+.elevation-results {display:grid;gap:.7rem;min-width:0;padding-top:1.25rem;border-top:1px solid var(--soft-border);}
+.elevation-results h2 {font-size:clamp(1.35rem,3vw,2rem);}
+.elevation-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:0;}
+.elevation-stats div {padding:.6rem;background:var(--surface);border-radius:var(--control-radius);min-width:0;}
+.elevation-stats dt {font-size:.8rem;overflow-wrap:anywhere;}
+.elevation-stats dd {margin:0;font-weight:800;}
+.terrain-panel .elevation-chart {height:clamp(195px,30vw,300px);background:#fff;cursor:crosshair;}
+[data-action="activate"] {justify-self:start;}
+
+.terrain-places {display:flex;flex-wrap:wrap;gap:.45rem;}
+.terrain-places [aria-pressed="true"] {border-color:var(--green);font-weight:800;background:#dbede5;}
+.terrain-route-source {min-height:1.6em;}
+.terrain-map details summary {cursor:pointer;min-height:44px;align-content:center;}

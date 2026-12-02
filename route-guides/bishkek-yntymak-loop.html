@@ -17,13 +17,21 @@
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="stylesheet" href="../assets/css/terrain-map.css">
 <link rel="icon" href="../favicon.png?v=2">
+<link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
+<script defer src="../assets/js/site.js?v=14"></script>
 </head>
 <body>
 <a class="skip" href="#main-content">Перейти к содержимому</a>
-<header class="route-guide-nav">
-  <a class="logo" href="../">Велобюро</a>
-  <div class="route-guide-actions"><a href="../routes.html">Все маршруты</a>
-  <a class="language-link" href="../en/route-guides/bishkek-yntymak-loop.html" hreflang="en" lang="en" aria-label="English version">EN</a></div>
+<header class="header journal-header shared-site-header" data-shared-header>
+  <a class="logo" href="../index.html" aria-label="Велобюро, главная">Велобюро</a>
+  <a class="language-link" href="../en/route-guides/bishkek-yntymak-loop.html" hreflang="en" lang="en" aria-label="English version">EN</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Меню</button>
+  <div class="phone-quick-links" role="navigation" aria-label="Быстрые ссылки"><a aria-current="location" href="../routes.html">Маршруты</a><a class="nav-3d" href="../map.html">3D-карта</a><a href="../selection.html">Подбор</a></div>
+  <nav id="journal-nav" aria-label="Разделы сайта">
+    <a aria-current="location" data-quick-entry href="../routes.html">Маршруты</a><a class="nav-3d" data-quick-entry href="../map.html">3D-карта</a><a data-quick-entry href="../selection.html">Подбор</a>
+    <a href="../catalog.html">Рамы</a><a href="../gear.html">Детали</a><a href="../news.html">Новости</a>
+    <details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="../training.html">Тренировки</a><a href="../gallery.html">Галерея</a><a href="../instagram.html">Архив Instagram</a><a href="../glossary/index.html">Словарь</a><a href="../marketplace.html">Барахолка</a><a href="../lev.html">Для Льва</a><a href="https://freetour-sigma.vercel.app/">Магазин FreeTour ↗</a></div></details>
+  </nav>
 </header>
 <main class="route-guide" id="main-content" tabindex="-1">
   <header class="route-guide-intro">

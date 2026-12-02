@@ -2,39 +2,74 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kyrgyzstan in 3D | Veloburo</title>
-<meta name="description" content="Explore real terrain around Bishkek, in the Chuy Valley and in Suusamyr. Use the map or GPX linked in each route guide for navigation.">
+<meta name="description" content="Explore terrain within 100 km of Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.">
 <link rel="canonical" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/map.html">
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=2">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
-<script defer src="../assets/js/terrain-map.js?v=2"></script>
+<script defer src="../assets/js/elevation-profile.js"></script>
+<script defer src="../assets/js/terrain-map.js?v=3"></script>
+<link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
+<script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
 <a class="skip" href="#main-content">Skip to content</a>
-<header class="route-guide-nav"><a class="logo" href="./">Veloburo</a>
-<div class="route-guide-actions"><a href="./routes.html">Routes</a><a class="language-link" href="../map.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a></div></header>
+<header class="header journal-header shared-site-header" data-shared-header>
+  <a class="logo" href="./index.html" aria-label="Veloburo, home">Veloburo</a>
+  <a class="language-link" href="../map.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Menu</button>
+  <div class="phone-quick-links" role="navigation" aria-label="Quick links"><a href="./routes.html">Routes</a><a class="nav-3d" aria-current="page" href="./map.html">3D map</a><a href="./selection.html">Bike finder</a></div>
+  <nav id="journal-nav" aria-label="Site sections">
+    <a data-quick-entry href="./routes.html">Routes</a><a class="nav-3d" aria-current="page" data-quick-entry href="./map.html">3D map</a><a data-quick-entry href="./selection.html">Bike finder</a>
+    <a hreflang="ru" href="../catalog.html">Frames (RU)</a><a hreflang="ru" href="../gear.html">Gear (RU)</a><a hreflang="ru" href="../news.html">News (RU)</a>
+    <details class="nav-more"><summary>More</summary><div class="nav-more-links"><a hreflang="ru" href="../training.html">Training (RU)</a><a hreflang="ru" href="../gallery.html">Gallery (RU)</a><a href="./instagram.html">Instagram archive</a><a hreflang="ru" href="../glossary/index.html">Glossary (RU)</a><a hreflang="ru" href="../marketplace.html">Marketplace (RU)</a><a hreflang="ru" href="../lev.html">For Lev (RU)</a><a href="https://freetour-sigma.vercel.app/">FreeTour shop ↗</a></div></details>
+  </nav>
+</header>
 <main id="main-content" class="route-guide" tabindex="-1">
-<header class="route-guide-intro"><h1>Kyrgyzstan in 3D</h1><p>Explore real terrain around Bishkek, in the Chuy Valley and in Suusamyr. Use the map or GPX linked in each route guide for navigation.</p></header>
+<header class="route-guide-intro"><h1>Kyrgyzstan in 3D</h1><p>Explore terrain within 100 km of Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.</p></header>
 <section class="terrain-map" data-terrain-map data-root="../" aria-label="Kyrgyzstan in 3D">
-  <div class="terrain-region"><label>Area
-    <select><option value="bishkek">Bishkek and the foothills</option><option value="chuy">Chuy Valley</option><option value="suusamyr">Suusamyr and Kyzyl-Oi</option></select>
-  </label><button type="button" data-action="activate" class="solid" hidden>Open terrain view</button></div>
+  <button type="button" data-action="activate" class="solid" hidden>Open terrain view</button>
   <div class="terrain-panel" hidden>
+    <div class="terrain-places" role="group" aria-label="Map area">
+      <button type="button" class="outline" data-place="overview" aria-pressed="true">100 km radius</button>
+      <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">Chunkurchak</button>
+      <button type="button" class="outline" data-place="kegety" aria-pressed="false">Kegety</button>
+      <button type="button" class="outline" data-place="ortosai" aria-pressed="false">Orto-Sai hills</button>
+    </div>
     <canvas width="900" height="500" role="img" aria-label="Interactive terrain. Left and right arrow keys rotate the view." tabindex="0"></canvas>
+    <p class="terrain-meta terrain-route-source" data-road-legend hidden>
+      Solid lines are roads; dashed lines are paths. Surface and access have not been checked in the field.
+      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
+    </p>
+    <p data-route-source hidden></p>
     <div class="terrain-controls">
       <button type="button" data-action="orbit" class="outline" aria-pressed="false">Start flyover</button>
       <button type="button" data-action="flat" class="outline" aria-pressed="false">Top-down view</button>
       <button type="button" data-zoom="0.2" class="outline" aria-label="Zoom in">+</button>
       <button type="button" data-zoom="-0.2" class="outline" aria-label="Zoom out">−</button>
+      <button type="button" data-action="detail" class="outline" aria-pressed="false">Detailed terrain</button>
     </div>
     <label class="terrain-file">Show your GPX (up to 3 MB)<input type="file" accept=".gpx,application/gpx+xml"></label>
     <p class="terrain-meta">Your file stays in your browser and is not uploaded.</p>
+    <section class="elevation-results" hidden aria-labelledby="profile-title">
+      <h2 id="profile-title">Route elevation profile</h2>
+      <dl class="elevation-stats">
+        <div><dt>GPX distance</dt><dd data-profile-stat="distance"></dd></div>
+        <div><dt>Estimated ascent</dt><dd data-profile-stat="ascent"></dd></div>
+        <div><dt>Estimated descent</dt><dd data-profile-stat="descent"></dd></div>
+      </dl>
+      <p class="terrain-meta" data-profile-coverage></p>
+      <canvas class="elevation-chart" role="img" aria-label="Distance and elevation chart" tabindex="0"></canvas>
+      <p class="terrain-meta" data-profile-point></p>
+    </section>
   </div>
   <p role="status"></p><noscript>JavaScript is needed for the terrain viewer.</noscript>
-  <p class="terrain-meta">Elevations are rounded. Vertical relief is exaggerated. Elevation data: <a href="https://mapterhorn.com/attribution/">Mapterhorn · sources and licences</a>.
-  Copernicus DEM © DLR e.V. 2010–2014 / Airbus Defence and Space GmbH 2014–2018, provided under Copernicus by the EU and ESA.</p>
+  <details class="terrain-meta"><summary>Accuracy and data sources</summary>
+  <p>The overview uses a simplified mesh. Profiles use a denser elevation grid. Small changes are smoothed; results are estimates. Elevation data: <a href="https://mapterhorn.com/attribution/">Mapterhorn · sources and licences</a>.</p>
+  <p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>
+  <p><a href="../data/terrain/bishkek-detail/ATTRIBUTION.md">Elevation data attribution</a></p></details>
 </section></main><footer><a href="./routes.html">Routes</a></footer>
 </body></html>

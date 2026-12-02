@@ -2,8 +2,9 @@
 
 const routeLang = document.documentElement.lang === 'en' ? 'en' : 'ru';
 const routeRoot = document.body.dataset.root || './';
+const routeFitPage = routeLang==='en' ? './selection.html' : routeRoot+'selection.html';
 const routeWords = routeLang === 'en' ? {
-  start:'Start',bike:'Find a bike (RU)',day:'one day',two:'1–2 days',km:'km',m:'m',
+  start:'Start',bike:'Find a bike',day:'one day',two:'1–2 days',km:'km',m:'m',
   unknown:'Elevation gain not listed',gain:'elevation gain',open:'Open on',guide:'Open route',
   count:'Routes',none:'No routes match these filters. Try another surface or duration.',
   failure:'The featured route did not load. The full list is available above.',expedition:'Map and route details',
@@ -57,8 +58,11 @@ const surfacePlaceholder = surfaceExample?.innerHTML;
 let selectedRouteExample;
 
 function showSurfaceExample(route = kyrgyzRoutes[surface.value]) {
+  if (routeLang === 'en' && route && !route.en && typeof fitRouteSamplesEn !== 'undefined') {
+    route = {...route,...fitRouteSamplesEn[route.url]};
+  }
   selectedRouteExample = route;
-  surfaceExample.innerHTML = route ? `<p class="meta">ПРИМЕР В КЫРГЫЗСТАНЕ</p>
+  surfaceExample.innerHTML = route ? `<p class="meta">${routeLang === 'en' ? 'EXAMPLE IN KYRGYZSTAN' : 'ПРИМЕР В КЫРГЫЗСТАНЕ'}</p>
     <h3>${route.title}</h3><p class="route-meta">${route.meta}</p>
     <p>${route.detail}</p><a href="${route.url}">${route.link}</a>` : surfacePlaceholder;
   document.getElementById('fit-result').hidden = true;
@@ -95,7 +99,7 @@ if (routeDayContent || (surface && routeQuery.has('day'))) {
           <p class="route-meta">${routeWords.start}: ${featuredRoute.start} · ${featuredRoute.meta}</p>
           <p>${featuredRoute.detail}</p>
           <div class="route-actions"><a href="${featuredRoute.url}">${featuredRoute.link}</a>
-          <a class="outline" href="${routeRoot}selection.html?surface=${featuredRoute.surface}">${routeWords.bike}</a></div>`;
+          <a class="outline" href="${routeFitPage}?surface=${featuredRoute.surface}">${routeWords.bike}</a></div>`;
         if (featuredRoute.photo_id && typeof photoPlaceholder === 'function') {
           routeDayContent.append(photoPlaceholder(featuredRoute.photo_id,'Маршруты'));
         }
@@ -131,7 +135,7 @@ if (routesGrid) {
       <h3>${ride.title}</h3><p>${routeWords.start}: ${start} · ${stats}</p>
       <p class="meta">${routeWords[ride.category]} · ${days}</p>
       <p>${ride.points}</p><p>${ride.detail}</p><div class="route-actions"><a href="${ride.url}">${routeWords.open} ${provider}</a>
-      <a href="${routeRoot}selection.html?surface=${ride.category}">${routeWords.bike}</a></div></article>`;
+      <a href="${routeFitPage}?surface=${ride.category}">${routeWords.bike}</a></div></article>`;
   }).join('');
   const filters = document.getElementById('ride-filters');
   function filterRides() {

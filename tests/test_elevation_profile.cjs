@@ -1,0 +1,18 @@
+'use strict';
+const assert = require('node:assert/strict');
+const {kmBetween,routeSamples,elevationGain,elevationSummary}=require('../assets/js/elevation-profile.js');
+assert.equal(kmBetween([74.5698,42.8746],[74.5698,42.8746]),0);
+assert.ok(kmBetween([74.5698,42.8746],[74.5698,43.8746])>110);
+assert.equal(elevationGain([100,102,99,101,100]),0);
+assert.equal(elevationGain([100,110,120,130]),30);
+assert.equal(elevationGain([130,120,110,100]),0);
+const path=routeSamples([[[74.5698,42.8746],[74.5698,44.0]]]);
+assert.ok(path.total>120);
+assert.ok(path.segments[0].some(p=>p.inside)&&path.segments[0].some(p=>!p.inside));
+const gap=elevationSummary([[{km:0,elevation:800},{km:1,elevation:820},{km:2},{km:3,elevation:1400},{km:4,elevation:1410}]]);
+assert.equal(gap.gain,30);assert.equal(gap.loss,0);assert.equal(gap.covered,2);
+assert.equal(gap.sections.length,2);
+const discontinuous=routeSamples([[[74.56,42.87],[74.57,42.88]],[[74.6,42.76],[74.61,42.77]]]);
+assert.ok(discontinuous.total<4);
+assert.equal(discontinuous.segments[0].at(-1).km,discontinuous.segments[1][0].km);
+console.log('Elevation profile: distance, radius, smoothing, coverage and disconnected tracks pass');

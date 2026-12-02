@@ -34,3 +34,21 @@ python3 -m unittest discover -s tests
 Подбор: `data/fit-bikes.json` содержит отдельные размеры и типы лимита,
 в тестах — пограничные случаи: `node tests/test_fit_matching.cjs`.
 Фото: [Фототека и правила публикации](./photo-library.md).
+
+### Рельеф вокруг Бишкека
+`data/terrain/bishkek-detail/` содержит локальную сетку WorldDEM-30 с шагом
+около 140 м. Небольшой обзор подгружается при входе на карту, плитки высокой
+детализации — только для фрагмента карты и профиля GPX. Радиус 100 км
+считается по расстоянию от центра Бишкека. Для набора применяются медианная
+фильтрация и порог 5 м; разделённые и непокрытые участки не суммируются.
+Код: `assets/js/elevation-profile.js` и `assets/js/terrain-map.js`.
+Тесты: `node tests/test_elevation_profile.cjs`. Генераторы: `scripts/build_bishkek_dem.py`
+и `scripts/build_bishkek_roads.py`. Слой дорог OpenStreetMap под ODbL хранится в
+`data/terrain/roads/`: это справочные линии, не подтверждение права проезда.
+
+### Единая шапка
+Публичные страницы получают навигацию из одного рендерера:
+`scripts/apply_shared_header.py`. Ссылки в общей шапке меняйте в нём,
+а не в каждой странице. После правок шаблонов запускайте
+`python3 scripts/build_site.py`; затем `python3 scripts/apply_shared_header.py --check`
+подтвердит, что на всех страницах одна и та же навигация.

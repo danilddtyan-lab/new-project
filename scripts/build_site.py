@@ -1,0 +1,8 @@
+"""Regenerate versioned public HTML and apply a single shared header."""
+from pathlib import Path
+import subprocess
+import sys
+
+scripts = Path(__file__).resolve().parent
+for name in ('build_route_guides.py', 'build_bilingual_pages.py', 'build_terrain_pages.py', 'apply_shared_header.py'):
+    subprocess.run([sys.executable, str(scripts/name)], check=True)

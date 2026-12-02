@@ -15,20 +15,19 @@
 <script defer src="./assets/js/training.js?v=3"></script>
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
 <link rel="stylesheet" href="./assets/css/tablet.css?v=2">
+<link rel="stylesheet" href="./assets/css/shared-header.css?v=1">
 </head>
 <body data-page="training">
 <a class="skip" href="#main-content">Перейти к содержимому</a>
-<div class="project-strip" aria-label="Сайты проектов">
-  <a href="./index.html">Велобюро</a><a href="https://freetour-sigma.vercel.app/">Магазин FreeTour ↗</a>
-</div>
-<header class="header journal-header">
+<header class="header journal-header shared-site-header" data-shared-header>
   <a class="logo" href="./index.html" aria-label="Велобюро, главная">Велобюро</a>
-
-  <div class="phone-quick-links" role="navigation" aria-label="Быстрые ссылки">
-    <a href="./routes.html">Маршруты</a><a href="./map.html">3D-карта</a><a href="./selection.html">Подбор</a>
-  </div>
   <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Меню</button>
-  <nav id="journal-nav" aria-label="Разделы сайта"><a data-quick-entry href="./selection.html">Подбор</a><a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a data-quick-entry href="./routes.html">Маршруты</a><a class="nav-3d" data-quick-entry href="./map.html">3D-карта</a><a href="./news.html">Новости</a><a href="./training.html" aria-current="page">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a></div></details></nav>
+  <div class="phone-quick-links" role="navigation" aria-label="Быстрые ссылки"><a href="./routes.html">Маршруты</a><a class="nav-3d" href="./map.html">3D-карта</a><a href="./selection.html">Подбор</a></div>
+  <nav id="journal-nav" aria-label="Разделы сайта">
+    <a data-quick-entry href="./routes.html">Маршруты</a><a class="nav-3d" data-quick-entry href="./map.html">3D-карта</a><a data-quick-entry href="./selection.html">Подбор</a>
+    <a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a href="./news.html">Новости</a>
+    <details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a aria-current="page" href="./training.html">Тренировки</a><a href="./gallery.html">Галерея</a><a href="./instagram.html">Архив Instagram</a><a href="./glossary/index.html">Словарь</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a><a href="https://freetour-sigma.vercel.app/">Магазин FreeTour ↗</a></div></details>
+  </nav>
 </header>
 <main id="main-content" tabindex="-1">
 <header class="page-intro">
