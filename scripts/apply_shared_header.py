@@ -60,6 +60,10 @@ def header(page, pages, saved):
         }.items() if local.name in members
     ), 'routes.html' if local.parts[0] == 'route-guides' else None)
 
+    # Field notes belong to their editorial section, including the translated pair.
+    if local.parts[0] == 'field-notes':
+        section = 'catalog.html' if local.name == 'frames.html' else 'gear.html'
+
     def link(entry, duplicate=False):
         name, ru, translated = entry
         target = Path('en') / name if en and Path('en', name) in pages else Path(name)

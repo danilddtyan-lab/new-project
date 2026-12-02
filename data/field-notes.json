@@ -1,0 +1,132 @@
+{
+  "frames": {
+    "parent": "catalog.html",
+    "sources": [
+      [
+        "Canyon · Road bike geometry",
+        "https://www.canyon.com/en-us/blog-content/road-cycling-news/road-bike-geometry-explained/b19102022.html"
+      ],
+      [
+        "SRAM · Frame fit specifications",
+        "https://www.sram.com/en/service/manuals--documents?filters=group%7CFrame+Fit+Specifications&showRecent=false"
+      ],
+      [
+        "SRAM · How to find your bottom bracket",
+        "https://www.sram.com/en/quarq/campaigns/how-to-find-your-bottom-bracket"
+      ]
+    ],
+    "ru": {
+      "title": "Как выбрать раму для байкпакинга",
+      "desc": "Начни с посадки на знакомом велосипеде, потом проверь колёса, совместимость и место для багажа.",
+      "label": "Рамы / Практика",
+      "back": "Вернуться в каталог рам",
+      "quick": "До заказа запиши модель, год и размер. Открой таблицу геометрии и список стандартов именно этой версии. Если по важному параметру нет ответа, не считай его совместимым.",
+      "sections": [
+        [
+          "Сравни посадку, а не букву размера",
+          "Stack показывает высоту верхней точки рулевого стакана относительно каретки, reach — горизонтальное расстояние до неё. Для сравнения возьми раму велосипеда, на котором тебе удобно, и поставь рядом два размера новой модели. Одинаковая маркировка L не означает одинаковую геометрию.",
+          "Это размеры рамы, а не положение рук: вынос, проставки и форма руля меняют хват. Если выбор между ростовками пограничный, не заказывай раму только по одному числу."
+        ],
+        [
+          "Выбери под покрытие и багаж",
+          "На грейдере и асфальте начни с того, какие шины нужны и можно ли поставить сумки. Для грубых троп отдельно проверь, рассчитана ли рама под выбранную вилку, и какие колёса и ход указал производитель.",
+          "Сравнивай не только материал: важнее, подходит ли конкретная модель по геометрии, нагрузке, креплениям и доступности запчастей."
+        ],
+        [
+          "Сверь совместимость по пунктам",
+          "Проверь стандарт и шаг резьбы осей; тип и ширину кареточного стакана; крепление тормозов; рулевую, вилку, диаметр и глубину установки подседельного штыря. Смотри таблицы рамы и компонента: название стандарта на одной детали не подтверждает совместимость всей сборки.",
+          "Для колёс проверь разрешённый диаметр и заявленный клиренс. Реальная ширина шины зависит и от обода. Проверь зазор спереди и сзади с учётом грязи и требований производителя. По багажу сверяй и общий лимит, и отдельные ограничения креплений."
+        ]
+      ]
+    },
+    "en": {
+      "title": "How to choose a bikepacking frame",
+      "desc": "Start with a bike that fits, then check wheels, component compatibility and room for luggage.",
+      "label": "Frames / Practical guide",
+      "back": "Frame catalogue (RU)",
+      "quick": "Before ordering, write down the model, year and size. Open the geometry chart and technical specifications for that exact version. Treat any unanswered compatibility question as unknown.",
+      "sections": [
+        [
+          "Compare fit, not size labels",
+          "Stack is the vertical distance from the bottom bracket to the top of the head tube. Reach is the horizontal distance to that point. Take the geometry of a bike you already find comfortable and compare it with two sizes of the new frame. The same L label does not mean the same geometry.",
+          "These are frame measurements, not hand positions. Stem, spacers and handlebar shape all change where you hold the bar. If you are between sizes, do not order from one measurement alone."
+        ],
+        [
+          "Choose for the terrain and load",
+          "For gravel roads and pavement, start with the tyres you need and space for luggage. For rough trails, check whether the frame is built for your fork and what wheel sizes and travel the manufacturer specifies.",
+          "Look beyond frame material: the geometry, load ratings, mounts and spare parts of the specific model matter more."
+        ],
+        [
+          "Work through component compatibility",
+          "Check axle standards and thread pitch, bottom bracket shell type and width, brake mounts, headset, fork, and seatpost diameter and insertion depth. Read the specifications for both the frame and the component: a label on one part does not establish fit for the whole build.",
+          "Check the permitted wheel diameters and stated tyre clearance. Actual tyre width also depends on the rim. Verify front and rear clearance for expected mud and the manufacturer's requirements. Check both the overall load limit and any limit for individual mounts."
+        ]
+      ]
+    }
+  },
+  "bags": {
+    "parent": "bags.html",
+    "sources": [
+      [
+        "Apidura · Frame pack sizing",
+        "https://www.apidura.com/frame-pack-sizing/"
+      ],
+      [
+        "Apidura · Expedition Frame Pack",
+        "https://www.apidura.com/shop/expedition-frame-pack/"
+      ],
+      [
+        "Ortlieb · Seat-Pack fitting and protection",
+        "https://downloads.ortlieb.com/datasheet/en/seat_pack.pdf"
+      ]
+    ],
+    "ru": {
+      "title": "Как выбрать и уложить сумки для байкпакинга",
+      "desc": "Сначала измерь место на велосипеде, затем подбери объём и разложи вещи так, чтобы нужное было под рукой.",
+      "label": "Сумки / Практика",
+      "back": "Вернуться в раздел сумок",
+      "quick": "Примеряй сумку с вещами, а не пустую. Колесо и подвижные детали не должны касаться груза; руль должен свободно поворачиваться, а ремни — не давить на проводку.",
+      "sections": [
+        [
+          "Как измерить место под сумку",
+          "Измерь пространство внутри треугольника, учитывая фляги, амортизатор и выходы проводки. Если производитель даёт шаблон 1:1, распечатай без масштабирования, проверь мерную метку и приложи к своей раме. Не выбирай внутрирамную сумку только по литрам.",
+          "Под седлом сверяй требования к подседельному штырю и расстояние до шины, в том числе при ходе подвески или дроппера. На руле проверяй доступ к тормозам, ход руля, шланги и зазор до шины. Не используй сумку, если она мешает управлению."
+        ],
+        [
+          "Что куда класть",
+          "Тяжёлые компактные вещи, например инструменты и еду, удобно держать ближе к центру велосипеда во внутрирамной сумке. На руль или под седло лучше класть лёгкие объёмные вещи. В верхнюю сумку — то, что нужно на остановке: перекус, телефон или фонарь.",
+          "Для короткого выезда начни с инструмента, воды и слоя от погоды. Для ночёвки добавь спальник, укрытие и сухой комплект. Размещай их после примерки, а не по фиксированной схеме: объём и зазоры у каждой рамы свои."
+        ],
+        [
+          "Как сравнивать две модели",
+          "Запиши размеры, реальную массу по спецификации, объём, способ крепления и ограничения. Отдельно смотри, что именно обещано по защите от воды и как нужно закрывать сумку. Слово «непромокаемая» без условий эксплуатации мало что объясняет.",
+          "После монтажа проверь затяжку ремней, контакт с рамой и шлангами и свободный ход колёс. Прокатись короткий круг с полной загрузкой и снова проверь крепления до дальней поездки."
+        ]
+      ]
+    },
+    "en": {
+      "title": "How to choose and pack bikepacking bags",
+      "desc": "Measure your bike first, then choose the capacity and put the items you need within easy reach.",
+      "label": "Bags / Practical guide",
+      "back": "Bags catalogue (RU)",
+      "quick": "Check the fit with the bag packed, not empty. Keep the bags clear of tyres and moving parts, and make sure the bars can turn freely without straps pressing on the hoses.",
+      "sections": [
+        [
+          "Measure the available space",
+          "Measure inside the frame triangle, allowing for bottles, suspension and cable exits. If the maker offers a full-scale template, print it without scaling, check the measurement marker and try it against your own frame. Do not select a frame bag by litres alone.",
+          "At the saddle, check seatpost requirements and tyre clearance, including suspension travel or dropper movement. At the bars, check brake access, steering movement, hoses and tyre clearance. Do not ride with a pack that interferes with control."
+        ],
+        [
+          "Put things where they work best",
+          "Carry dense, compact items such as tools and food in a frame pack near the centre of the bike. Use bar or saddle packs for light, bulky items. Put things you want at stops, such as a snack, phone or light, in a top tube bag.",
+          "For a short ride, start with tools, water and a weather layer. For an overnight ride, add sleep kit, shelter and dry clothing. Decide where to put them after checking fit; usable space varies from bike to bike."
+        ],
+        [
+          "Compare two bags",
+          "Write down dimensions, listed weight, capacity, mounting method and limits. Check what protection from water the manufacturer actually specifies and how the bag must be closed. The word ‘waterproof’ alone does not tell you how to use it.",
+          "After fitting, check strap tension, contact with the frame or hoses, and free wheel movement. Do a short loaded ride and recheck all mounts before leaving on a longer trip."
+        ]
+      ]
+    }
+  }
+}

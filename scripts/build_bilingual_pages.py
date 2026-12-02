@@ -31,6 +31,7 @@ TEXT = {
   'Маршрут дня':'Route of the day','Все маршруты':'All routes','Варианты сборок':'Build ideas',
   'Загружаем сборки…':'Loading build ideas…','Индивидуальный подбор':'Bike finder',
   'Посадка на MTB-дропбаре':'Drop-bar MTB fit (RU)','Словарь':'Glossary (RU)',
+  'Как выбрать раму':'How to choose a frame','Как выбрать и уложить сумки':'How to choose and pack bags',
   'Техника':'Equipment','Сравнение рам Tideace':'Compare Tideace frames (RU)','Покрышки':'Tyres (RU)','Сумки':'Bags (RU)',
   'Фото Silk Road Mountain Race 2026':'Silk Road Mountain Race 2026 photos','Фото: 24.kg ↗':'Photos: 24.kg (RU) ↗',
   'Велосипеды участников на BIKEPACKING.com ↗':'Riders’ bikes on BIKEPACKING.com ↗','Каталог рам':'Frame catalogue (RU)', 'Архив Instagram':'Instagram archive',
@@ -61,7 +62,7 @@ def translate(template,name):
     localized = PHRASES.sub(lambda m: escape(TEXT['en'][m[0]],quote=True),template)
     localized = localized.replace('lang="ru"', 'lang="en"',1)
     localized = ATTRS.sub(lambda match: match[1]+(
-        match[2] if match[2].startswith('./route-guides/') or match[2] in {'./index.html','./install.html','./routes.html','./selection.html','./map.html','./instagram.html','./self-supported-ultra.html','./spinta-osh.html','./champions-vlad-podofedov.html','./seven-rivers-ultra-2027.html'} else '../'+match[2][2:]
+        match[2] if match[2].startswith(('./route-guides/', './field-notes/')) or match[2] in {'./index.html','./install.html','./routes.html','./selection.html','./map.html','./instagram.html','./self-supported-ultra.html','./spinta-osh.html','./champions-vlad-podofedov.html','./seven-rivers-ultra-2027.html'} else '../'+match[2][2:]
     )+match[3], localized)
     path = '../' if name == 'index.html' else '../routes.html'
     localized = re.sub(r'<a class="language-link"[^>]*>EN</a>',

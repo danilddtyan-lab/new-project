@@ -1,0 +1,13 @@
+/* One reading column; the global stylesheet supplies tokens, type and controls. */
+.field-note { width:min(45rem,calc(100% - 2 * var(--page-gutter,16px))); margin:clamp(2rem,6vw,5rem) auto; }
+.field-note h1 { margin:.3em 0; font-size:clamp(2rem,6vw,3.8rem); line-height:1.04; overflow-wrap:anywhere; }
+.field-note .standfirst { max-width:42ch; }
+.field-note section { margin-block:clamp(1.7rem,5vw,3rem); }
+.field-note section p { margin-block:.55em; line-height:1.6; }
+.field-note h2 { font-size:clamp(1.3rem,3vw,1.9rem); }
+.field-note-sources ul { margin-block:1rem; padding-inline-start:1.2em; }
+.field-note-sources a { overflow-wrap:anywhere; }
+
+/* Highlight the actionable summary without making the whole article a grid of cards. */
+.field-note-quick { margin-block:1.65rem; border-inline-start:3px solid var(--red); padding:.4rem 1rem; }
+.field-note .outline,.field-note-sources a { display:inline-flex; min-height:44px; align-items:center; }

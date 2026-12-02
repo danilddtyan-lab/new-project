@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="$description">
+<title>$title · $site</title>
+<link rel="icon" href="$root/favicon.png">
+<link rel="stylesheet" href="$root/assets/css/style.css?v=29">
+<link rel="stylesheet" href="$root/assets/css/field-notes.css?v=1">
+</head>
+<body data-root="$root/">
+<a class="skip" href="#main-content">$skip</a>
+<main id="main-content" tabindex="-1">
+<article class="field-note">
+  <header class="field-note-intro">
+    <p class="eyebrow">$label</p>
+    <h1>$title</h1>
+    <p class="standfirst">$description</p>
+  </header>
+  <p class="field-note-quick">$quick</p>
+  $sections
+  <section class="field-note-sources" aria-labelledby="sources">
+    <h2 id="sources">$source_heading</h2>
+    <ul>$sources</ul>
+  </section>
+  <p><a class="outline" href="$back_url">$back</a></p>
+</article>
+</main>
+<footer><a href="$home">$site</a></footer>
+</body>
+</html>
