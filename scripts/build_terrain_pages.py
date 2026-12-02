@@ -4,8 +4,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://danilddtyan-lab.github.io/new-project/'
 TEXT={
- 'ru':dict(title='3D-карта Кыргызстана',intro='Детальный рельеф в радиусе 100 км от Бишкека. Откройте свой GPX, чтобы увидеть высоты и примерный набор на маршруте. Карта не заменяет навигацию.',brand='Велобюро',routes='Маршруты',skip='Перейти к содержимому',region='Область',bishkek='Бишкек и предгорья',chuy='Чуйская долина',suusamyr='Суусамыр и Кызыл-Ой',activate='Открыть рельеф',canvas='Интерактивный рельеф. Стрелки влево и вправо поворачивают вид.',orbit='Запустить облёт',flat='Вид сверху',file='Показать свой GPX (до 3 МБ)',privacy='Файл читается в браузере и никуда не отправляется.',js='Для просмотра рельефа нужен JavaScript.',credit='Данные высот',source='источники и лицензии',note='В режиме обзора сетка упрощена. Профиль считается по более частой сетке высот. Небольшой шум сглаживается; значения ориентировочные.'),
- 'en':dict(title='Kyrgyzstan in 3D',intro='Explore terrain within 100 km of Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.',brand='Veloburo',routes='Routes',skip='Skip to content',region='Area',bishkek='Bishkek and the foothills',chuy='Chuy Valley',suusamyr='Suusamyr and Kyzyl-Oi',activate='Open terrain view',canvas='Interactive terrain. Left and right arrow keys rotate the view.',orbit='Start flyover',flat='Top-down view',file='Show your GPX (up to 3 MB)',privacy='Your file stays in your browser and is not uploaded.',js='JavaScript is needed for the terrain viewer.',credit='Elevation data',source='sources and licences',note='The overview uses a simplified mesh. Profiles use a denser elevation grid. Small changes are smoothed; results are estimates.'),
+ 'ru':dict(title='Бишкек и горы · 3D-карта',intro='Реальный рельеф в радиусе 300 км от центра Бишкека. Откройте свой GPX, чтобы увидеть высоты и примерный набор на маршруте. Карта не заменяет навигацию.',brand='Велобюро',routes='Маршруты',skip='Перейти к содержимому',region='Область',bishkek='Бишкек и предгорья',chuy='Чуйская долина',suusamyr='Суусамыр и Кызыл-Ой',activate='Открыть рельеф',canvas='Интерактивный рельеф. Стрелки влево и вправо поворачивают вид.',orbit='Запустить облёт',flat='Вид сверху',file='Показать свой GPX (до 3 МБ)',privacy='Файл читается в браузере и никуда не отправляется.',js='Для просмотра рельефа нужен JavaScript.',credit='Данные высот',source='источники и лицензии',note='В режиме обзора сетка упрощена. Профиль считается по более частой сетке высот. Детали за пределами Бишкека подгружаются по мере просмотра. Небольшой шум сглаживается; значения ориентировочные.'),
+ 'en':dict(title='Bishkek and the mountains · 3D map',intro='Explore terrain within 300 km of central Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.',brand='Veloburo',routes='Routes',skip='Skip to content',region='Area',bishkek='Bishkek and the foothills',chuy='Chuy Valley',suusamyr='Suusamyr and Kyzyl-Oi',activate='Open terrain view',canvas='Interactive terrain. Left and right arrow keys rotate the view.',orbit='Start flyover',flat='Top-down view',file='Show your GPX (up to 3 MB)',privacy='Your file stays in your browser and is not uploaded.',js='JavaScript is needed for the terrain viewer.',credit='Elevation data',source='sources and licences',note='The overview uses a simplified mesh. Profiles use a denser elevation grid. Detailed tiles outside Bishkek load on demand. Small changes are smoothed; results are estimates.'),
 }
 
 for lang, u in TEXT.items():
@@ -24,11 +24,12 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=2">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=3">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
-<script defer src="{root}assets/js/elevation-profile.js"></script>
-<script defer src="{root}assets/js/terrain-map.js?v=3"></script>
+<script defer src="{root}assets/js/elevation-profile.js?v=2"></script>
+<script defer src="{root}assets/js/terrain-tiles.js"></script>
+<script defer src="{root}assets/js/terrain-map.js?v=4"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -39,11 +40,12 @@ for lang, u in TEXT.items():
   <button type="button" data-action="activate" class="solid" hidden>{u["activate"]}</button>
   <div class="terrain-panel" hidden>
     <div class="terrain-places" role="group" aria-label="{'Область карты' if lang=='ru' else 'Map area'}">
-      <button type="button" class="outline" data-place="overview" aria-pressed="true">{'Радиус 100 км' if lang=='ru' else '100 km radius'}</button>
+      <button type="button" class="outline" data-place="overview" aria-pressed="true">{'Радиус 300 км' if lang=='ru' else '300 km radius'}</button>
       <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">{'Чункурчак' if lang=='ru' else 'Chunkurchak'}</button>
       <button type="button" class="outline" data-place="kegety" aria-pressed="false">{'Кегеты' if lang=='ru' else 'Kegety'}</button>
       <button type="button" class="outline" data-place="ortosai" aria-pressed="false">{'Ортосайские холмы' if lang=='ru' else 'Orto-Sai hills'}</button>
     </div>
+    <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">{'Выбрать участок на карте' if lang=='ru' else 'Pick an area on the map'}</button>
     <canvas width="900" height="500" role="img" aria-label="{u["canvas"]}" tabindex="0"></canvas>
     <p class="terrain-meta terrain-route-source" data-road-legend hidden>
       {'Сплошные линии — дороги, пунктир — тропы. Покрытие и проезд не проверены на месте.' if lang=='ru' else 'Solid lines are roads; dashed lines are paths. Surface and access have not been checked in the field.'}

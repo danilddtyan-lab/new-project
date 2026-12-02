@@ -7,6 +7,7 @@
   const activate = view.querySelector('[data-action=activate]');
   const orbit = view.querySelector('[data-action=orbit]');
   const flat = view.querySelector('[data-action=flat]');
+  const picker = view.querySelector('[data-action=pick]');
   const detail = view.querySelector('[data-action=detail]');
   const reportBox = view.querySelector('.elevation-results');
   const chart = view.querySelector('.elevation-chart');
@@ -25,13 +26,13 @@
   const relative = view.dataset.root;
   const t = language==='en' ? {
     km:'km',m:'m',areaFail:'This area could not load. The overview and route links remain available.',
-    coverage:'Within range',estimate:'Estimated from an approximately 140 m elevation grid. Short bumps and tunnels may differ.',
-    outside:'The GPX lies outside the 100 km coverage.',current:'At',reading:'Calculating the profile…',detail:'Detailed terrain',
+    coverage:'Within range',pick:'Tap an area inside the circle, or use arrow keys and press Enter.',pickOutside:'Pick a point inside the 300 km circle.',estimate:'Estimated from a terrain model with approximately 100–140 m grid spacing. Short bumps and tunnels may differ.',
+    outside:'The GPX lies outside the 300 km coverage.',current:'At',reading:'Calculating the profile…',detail:'Detailed terrain',
     back:'Return to overview',source:'Published route or map'
   } : {
-    km:'км',m:'м',areaFail:'Проезды этого района не загрузились. Обзор и ссылки на маршруты остаются доступны.',
-    coverage:'В зоне покрытия',estimate:'Оценка по сетке высот с шагом около 140 м. Короткие перегибы и тоннели могут отличаться.',
-    outside:'Трек за пределами радиуса 100 км.',current:'На отметке',reading:'Считаем профиль…',detail:'Детальный рельеф',
+    km:'км',m:'м',areaFail:'Детали этого района не загрузились. Обзор и ссылки на маршруты остаются доступны.',
+    coverage:'В зоне покрытия',pick:'Нажмите на участок внутри круга. Можно выбрать точку стрелками и нажать Enter.',pickOutside:'Выберите точку внутри круга 300 км.',estimate:'Оценка по модели рельефа с шагом около 100–140 м. Короткие перегибы и тоннели могут отличаться.',
+    outside:'Трек за пределами радиуса 300 км.',current:'На отметке',reading:'Считаем профиль…',detail:'Детальный рельеф',
     back:'Вернуться к обзору',source:'Опубликованный маршрут или карта'
   };
   const areas=new Set(['chunkurchak','kegety','ortosai']);
@@ -39,6 +40,26 @@
   let ctx,data,overview,roads,sampler,request=0,profileRequest=0,angle=-.32,flatView=false,frame=0,zoom=1;
   let track=[],drag,selection,profile,profilePoints=[],picked=-1,place='overview';
   const heightData=()=>sampler||(sampler=makeLocalElevation(relative));
+  const remoteTerrain=TerrainTiles.remote();
+  let picking=false, press, aim;
+  function resetPick(){
+    picking=false;
+    picker.setAttribute('aria-pressed','false');
+    canvas.classList.remove('terrain-picking');
+  }
+  const inRange=point=>kmBetween(bishkekCenter,point)<=terrainRadiusKm+.001;
+  async function profileHeights(points){
+    const inner=[],outer=[], heights=[];
+    points.forEach((point,i)=>(kmBetween(bishkekCenter,point)<=100?inner:outer).push(i));
+    await Promise.all([[inner,heightData],[outer,()=>remoteTerrain]].filter(([list])=>list.length)
+      .map(async ([list,helper])=>{
+        let values;
+        try{values=await helper().profile(list.map(i=>points[i]));}
+        catch{values=list.map(()=>null);}
+        list.forEach((i,j)=>{heights[i]=values[j];});
+      }));
+    return heights;
+  }
   let low = 0, high = 0, extentX = 1;
   const report = text => { status.textContent = text; };
   const cap = (x,min,max) => Math.min(max,Math.max(min,x));
@@ -51,14 +72,14 @@
 
   function projection() {
     const {width,height} = canvas;
-    const scale = Math.min(width / (2.55*Math.max(1,extentX)), height / 2.18) * zoom;
+    const scale = Math.min(width / (2.55*Math.max(1,extentX)), height / (flatView?2.18:1.9)) * zoom;
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const tilt = flatView ? Math.PI/2 : .61;
     return (u,v,z) => {
       const x = (2*u-1)*extentX, y = 2*v-1;
       const vx = cos*x - sin*y, vy = sin*x + cos*y;
       const h = (z-low)/Math.max(1,high-low);
-      return [width/2 + vx*scale, height*.55 + (vy*Math.sin(tilt)-(flatView?0:h*.64)*Math.cos(tilt))*scale, vy, h];
+      return [width/2 + vx*scale, height*.55 + (vy*Math.sin(tilt)-(flatView?0:h*(data===overview?.23:.46))*Math.cos(tilt))*scale, vy, h];
     };
   }
 
@@ -79,7 +100,7 @@
       let previous = false;
       for (const [lon,lat] of segment) {
         const u = (lon-west)/(east-west), v = (north-lat)/(north-south);
-        if (u<0||u>1||v<0||v>1||kmBetween(bishkekCenter,[lon,lat])>100.001) { previous = false; continue; }
+        if (u<0||u>1||v<0||v>1||!inRange([lon,lat])) { previous = false; continue; }
         const [x,y] = project(u,v,readHeight(u,v));
         if (previous) ctx.lineTo(x,y-2); else ctx.moveTo(x,y-2);
         plotted++; previous = true;
@@ -133,7 +154,7 @@
     const pixelRatio = Math.min(1.5,devicePixelRatio||1);
     const w = Math.round(canvas.clientWidth*pixelRatio), h = Math.round(canvas.clientHeight*pixelRatio);
     if (canvas.width !== w || canvas.height !== h) { canvas.width=w; canvas.height=h; }
-    const colors = [[36,87,82],[96,115,91],[140,132,102],[213,204,174],[244,240,229]];
+    const colors = [[50,77,64],[94,119,82],[147,130,101],[194,182,155],[239,235,223]];
     const {columns,rows,elevation} = data, project = projection();
     const points = elevation.map((z,i) => project((i%columns)/(columns-1),Math.floor(i/columns)/(rows-1),z));
     const faces = [];
@@ -156,6 +177,22 @@
     }
     drawRoads(project);
     const count=plotTrack(project);
+    if(data===overview){
+      const [west,south,east,north]=data.bounds;
+      const label=([lon,lat],text,pin=false)=>{
+        const u=(lon-west)/(east-west),v=(north-lat)/(north-south);
+        const [x,y]=project(u,v,readHeight(u,v));
+        ctx.beginPath();ctx.arc(x,y,pin?6:3.5,0,Math.PI*2);
+        ctx.fillStyle=pin?'#ffa46c':'#192e33';ctx.fill();
+        ctx.strokeStyle='#fff';ctx.lineWidth=1.6;ctx.stroke();
+        if(text){
+          ctx.font='bold 14px system-ui';ctx.lineWidth=3.5;ctx.strokeText(text,x+8,y-7);
+          ctx.fillStyle='#192e33';ctx.fillText(text,x+8,y-7);
+        }
+      };
+      label(bishkekCenter,language==='ru'?'Бишкек':'Bishkek');
+      if(picking&&aim)label(aim,'',true);
+    }
     if(selection){
       const [west,south,east,north]=data.bounds,[lon,lat]=selection.point;
       const u=(lon-west)/(east-west),v=(north-lat)/(north-south);
@@ -175,13 +212,14 @@
   }
 
   function install(mesh,nextRoads,nextPlace) {
-    data=mesh; roads=nextRoads; place=nextPlace; zoom=1;
+    resetPick(); data=mesh; roads=nextRoads; place=nextPlace; zoom=1;
+    picker.hidden=mesh!==overview;
     if(!mesh.circleMask){
       const [w,s,e,n]=mesh.bounds;
       mesh.circleMask=mesh.elevation.map((_,i)=>{
         const lon=w+(e-w)*(i%mesh.columns+.5)/(mesh.columns-1);
         const lat=n-(n-s)*(Math.floor(i/mesh.columns)+.5)/(mesh.rows-1);
-        return kmBetween(bishkekCenter,[lon,lat])<=100;
+        return inRange([lon,lat]);
       });
     }
     const heights=mesh.circleMask?mesh.elevation.filter((_,i)=>mesh.circleMask[i]):mesh.elevation;
@@ -203,25 +241,25 @@
   }
   async function load() {
     const token=++request;
-    stop();report(strings.loading);
+    resetPick();stop();report(strings.loading);
     if(!ctx){ctx=canvas.getContext('2d',{alpha:false});if(!ctx){report(strings.unsupported);return;}}
     activate.disabled=true;
     try {
       if(!overview){
-        const response=await fetch(relative+'data/terrain/bishkek-detail/overview.json');
+        const response=await fetch(relative+'data/terrain/overview-300.json');
         if(!response.ok)throw Error('Terrain overview unavailable');
         const mesh=await response.json();
-        if(mesh.elevation.length!==mesh.columns*mesh.rows)throw Error('Invalid overview');
+        if(mesh.radiusKm!==terrainRadiusKm||mesh.elevation.length!==mesh.columns*mesh.rows)throw Error('Invalid overview');
         overview=mesh;
       }
       if(token===request){angle=-.32;flatView=false;flat.setAttribute('aria-pressed','false');install(overview,null,'overview');}
     }catch{if(token===request){activate.hidden=false;report(strings.fail);}}
     finally{if(token===request)activate.disabled=false;}
   }
-  async function meshAt(bounds){
-    const [w,s,e,n]=bounds, columns=69,rows=53;
+  async function meshAt(bounds, zoomTiles){
+    const [w,s,e,n]=bounds, columns=zoomTiles?97:69,rows=zoomTiles?77:53;
     const coords=Array.from({length:columns*rows},(_,i)=>[w+(e-w)*(i%columns)/(columns-1),n-(n-s)*Math.floor(i/columns)/(rows-1)]);
-    const heights=await heightData().profile(coords);
+    const heights=await (zoomTiles ? remoteTerrain.profile(coords,zoomTiles) : heightData().profile(coords));
     if(heights.some(x=>!Number.isFinite(x)))throw Error('Terrain bounds not covered');
     return {bounds,columns,rows,elevation:heights};
   }
@@ -241,10 +279,10 @@
     }
     return result;
   }
-  async function openArea(key) {
+  async function openArea(key, chosen) {
     if(key==='overview'){await load();return;}
     const token=++request;
-    stop();report(strings.loading);
+    resetPick();stop();report(strings.loading);
     try {
       let region,mesh;
       if(areas.has(key)){
@@ -257,10 +295,10 @@
         }
         ({region,mesh}=cache.get(key));
       }else{
-        const [lon,lat]=selection?.point||bishkekCenter;
+        const [lon,lat]=chosen||selection?.point||bishkekCenter;
         const [w,s,e,n]=overview.bounds;
-        const bounds=[Math.max(w,lon-.13),Math.max(s,lat-.085),Math.min(e,lon+.13),Math.min(n,lat+.085)];
-        mesh=await meshAt(bounds);
+        const bounds=[Math.max(w,lon-.098),Math.max(s,lat-.074),Math.min(e,lon+.098),Math.min(n,lat+.074)];
+        mesh=await meshAt(bounds,kmBetween(bishkekCenter,[lon,lat])>85 ? 10 : undefined);
       }
       if(token===request){
         flatView=Boolean(region);angle=flatView?0:-.32;flat.setAttribute('aria-pressed',String(flatView));
@@ -280,11 +318,11 @@
     const inRange=samples.segments.flat().filter(x=>x.inside);
     if(!inRange.length){report(t.outside);draw();return;}
     try{
-      const measures=await heightData().profile(inRange.map(p=>p.point));
+      const measures=await profileHeights(inRange.map(p=>p.point));
       if(token!==profileRequest)return;
       inRange.forEach((p,i)=>{p.elevation=measures[i];});
       profile={...elevationSummary(samples.segments),total:samples.total};
-      if(profile.covered<=0){report(t.outside);return;}
+      if(profile.covered<=0){report(strings.fail);return;}
       for(const [name,value] of Object.entries({distance:kmText(profile.total),ascent:'+'+mText(profile.gain),descent:'−'+mText(profile.loss)}))
         reportBox.querySelector('[data-profile-stat="'+name+'"]').textContent=value;
       coverage.textContent=t.coverage+': '+kmText(profile.covered)+' / '+kmText(profile.total)+'. '+t.estimate;
@@ -327,6 +365,25 @@
 
   activate.addEventListener('click',load);
   for(const button of view.querySelectorAll('[data-place]'))button.addEventListener('click',()=>void openArea(button.dataset.place));
+  picker.addEventListener('click',()=>{
+    if(picking){resetPick();report(description(draw()));return;}
+    stop();
+    picking=true;aim=bishkekCenter;flatView=true;angle=0;zoom=1;
+    flat.setAttribute('aria-pressed','true');
+    picker.setAttribute('aria-pressed','true');
+    canvas.classList.add('terrain-picking');
+    canvas.focus();draw();report(t.pick);
+  });
+  canvas.addEventListener('click', event=>{
+    if(!picking||data!==overview||!press||Math.hypot(event.clientX-press.x,event.clientY-press.y)>8)return;
+    const rect=canvas.getBoundingClientRect();
+    const [x0,y0]=projection()(0,0,0),[x1,y1]=projection()(1,1,0);
+    const u=((event.clientX-rect.left)*canvas.width/rect.width-x0)/(x1-x0);
+    const v=((event.clientY-rect.top)*canvas.height/rect.height-y0)/(y1-y0);
+    const [w,s,e,n]=data.bounds, point=[w+u*(e-w),n-v*(n-s)];
+    if(u<0||u>1||v<0||v>1||!inRange(point)){report(t.pickOutside);return;}
+    void openArea('detail',point);
+  });
   detail.addEventListener('click',()=>void openArea(data===overview?'detail':'overview'));
   chart.addEventListener('pointerdown',chartPointer);
   chart.addEventListener('pointermove',event=>{if(event.pointerType==='mouse') chartPointer(event);});
@@ -335,7 +392,7 @@
     event.preventDefault();chooseProfile(picked+(event.key==='ArrowRight'?1:-1));
   });
   flat.addEventListener('click',()=>{
-    stop();flatView=!flatView;flat.setAttribute('aria-pressed',String(flatView));draw();
+    resetPick();stop();flatView=!flatView;flat.setAttribute('aria-pressed',String(flatView));draw();
   });
   file.addEventListener('change',async()=>{
     const chosen=file.files[0];
@@ -348,7 +405,7 @@
     } catch { report(strings.badTrack); }
   });
   orbit.addEventListener('click',()=>{
-    if(frame){stop();return;}
+    resetPick();if(frame){stop();return;}
     if(flatView){flatView=false;flat.setAttribute('aria-pressed','false');}
     if(reduced.matches){angle+=Math.PI/3;draw();report(strings.reduced);return;}
     orbit.textContent=strings.stop;orbit.setAttribute('aria-pressed','true');
@@ -362,12 +419,22 @@
     frame=requestAnimationFrame(move);
   });
   for(const button of view.querySelectorAll('[data-zoom]')) button.addEventListener('click',()=>{
-    stop();zoom=cap(zoom+Number(button.dataset.zoom),.65,2.1);draw();
+    resetPick();stop();zoom=cap(zoom+Number(button.dataset.zoom),.65,2.1);draw();
   });
-  canvas.addEventListener('pointerdown',event=>{stop();drag={x:event.clientX,angle};canvas.setPointerCapture(event.pointerId);});
+  canvas.addEventListener('pointerdown',event=>{press={x:event.clientX,y:event.clientY};if(picking)return;stop();drag={x:event.clientX,angle};canvas.setPointerCapture(event.pointerId);});
   canvas.addEventListener('pointermove',event=>{if(drag){angle=drag.angle+(event.clientX-drag.x)/100;draw();}});
   for(const event of ['pointerup','pointercancel','lostpointercapture']) canvas.addEventListener(event,()=>{drag=undefined;});
   canvas.addEventListener('keydown',event=>{
+    if(picking){
+      const offset={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.16],ArrowDown:[0,-.16]}[event.key];
+      if(offset){
+        event.preventDefault();
+        const point=aim.map((value,i)=>value+offset[i]);
+        if(inRange(point)){aim=point;draw();report(aim[1].toFixed(2)+'° N · '+aim[0].toFixed(2)+'° E');}
+      }
+      if(event.key==='Enter'){event.preventDefault();void openArea('detail',aim);}
+      if(event.key==='Escape'){resetPick();report(description(draw()));}return;
+    }
     if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
     event.preventDefault();stop();angle+=event.key==='ArrowRight'?.13:-.13;draw();
   });

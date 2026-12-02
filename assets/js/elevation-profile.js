@@ -1,4 +1,5 @@
 'use strict';
+const terrainRadiusKm = 300;
 const bishkekCenter = [74.5698, 42.8746];
 function kmBetween(a,b) {
   const rad = Math.PI/180;
@@ -25,7 +26,7 @@ function routeSamples(track) {
       const a=segment[i-1],b=segment[i];
       const point=a.slice(0,2).map((v,k)=>v+(b[k]-v)*ratio);
       const hasGpx=Number.isFinite(a[2])&&Number.isFinite(b[2]);
-      samples.push({point,km:offset+pos,inside:kmBetween(bishkekCenter,point)<=100.001,
+      samples.push({point,km:offset+pos,inside:kmBetween(bishkekCenter,point)<=terrainRadiusKm+.001,
         gpx:hasGpx?a[2]+(b[2]-a[2])*ratio:null});
     }
     offset+=length;
