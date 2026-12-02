@@ -1,0 +1,57 @@
+/* Hallmark-inspired pilot | editorial route index | signature: field-sheet route metrics beside a verified Bishkek photograph */
+/* Review: preserve the site's header and data; use one image, then let the route details lead. */
+html:has(body[data-page="routes"]), body[data-page="routes"] { overflow-x:clip; }
+.route-front,.route-catalog,.route-expeditions {
+  width:min(1120px,calc(100% - 36px)); margin-inline:auto;
+}
+.route-front { display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:center;
+  gap:clamp(20px,5vw,54px); padding:clamp(25px,6vw,78px) 0 clamp(25px,5vw,53px); }
+.route-front h1 { font-size:clamp(2.55rem,6.25vw,5.25rem); max-width:13ch; line-height:.97;
+  letter-spacing:-.065em; min-width:0; overflow-wrap:break-word; }
+.route-front p { max-width:35ch; margin-top:.85rem; color:var(--muted); }
+.route-front figure { margin:0; min-width:0; }
+.route-front img { display:block; width:100%; aspect-ratio:1.75; height:auto; object-fit:cover; object-position:50% 49%; border-radius:12px; }
+.route-front figcaption { margin-top:.38rem; font-size:.8rem; color:var(--muted); }
+.route-front-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; margin-top:1.15rem; }
+.route-front-actions a { display:inline-flex; align-items:center; min-height:44px; font-weight:750; }
+.route-front-actions .route-main-action { padding:.55rem .85rem; border-radius:7px; color:var(--cream);
+  text-decoration:none; background:var(--header); }
+.route-front-actions .route-main-action:hover { background:var(--header-hover); }
+.route-catalog { border-top:1px solid var(--soft-border); padding-top:clamp(18px,4vw,37px); }
+.route-catalog h2 { font-size:clamp(1.7rem,4vw,2.7rem); margin-bottom:.75rem; }
+.route-catalog .ride-filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;
+  align-items:end; gap:.55rem; max-width:620px; }
+.route-catalog .ride-filters label { font-size:.86rem; font-weight:700; min-width:0; }
+.route-catalog .ride-filters select { min-width:0; border:1px solid var(--soft-border); border-radius:7px; padding:.45rem; }
+.route-catalog .ride-filters button { padding:.45rem .65rem; border:1px solid var(--soft-border); border-radius:7px; background:var(--paper); }
+.route-catalog #ride-count { margin-top:1rem; color:var(--muted); font-size:.85rem; }
+.route-catalog #routes-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 1.4rem; border-bottom:1px solid var(--soft-border); }
+.route-row { min-width:0; padding:1rem 0 .55rem; border-top:1px solid var(--soft-border); }
+.route-row h3 { font-size:clamp(1.14rem,2.45vw,1.6rem); min-width:0; overflow-wrap:break-word; }
+.route-row .ride-kind { margin:0 0 .38rem; color:var(--green); font-size:.83rem; font-weight:700; }
+.route-row .ride-kind span + span { margin-left:.55rem; padding-left:.55rem; border-left:1px solid var(--soft-border); }
+.route-metrics { display:flex; flex-wrap:wrap; gap:.5rem 1.35rem; margin:.75rem 0 .1rem; }
+.route-metrics div { min-width:0; }
+.route-metrics dt { color:var(--muted); font-size:.79rem; }
+.route-metrics dd { margin:0; font-weight:800; font-variant-numeric:tabular-nums; }
+.route-row > a,.route-row summary,.route-row .route-actions a { min-height:44px; }
+.route-row > a,.route-row .route-actions a { display:inline-flex; align-items:center; font-weight:700; }
+.route-row summary { display:flex; align-items:center; gap:.4rem; cursor:pointer; font-weight:700; width:fit-content; }
+.route-row summary::before { content:"+"; display:inline-block; width:1ch; }
+.route-row details[open] summary::before { content:"−"; }
+.route-row details p { margin:0 0 .4rem; color:var(--muted); }
+.route-row .route-actions { display:flex; flex-wrap:wrap; gap:0 .9rem; }
+.route-expeditions { padding-bottom:2.5rem; }
+body[data-page="routes"] summary:focus-visible { outline:3px solid var(--green); outline-offset:3px; }
+@media(max-width:670px) {
+  .route-front { grid-template-columns:minmax(0,1fr); gap:.8rem; }
+  .route-front img { aspect-ratio:2.25; object-position:50% 48%; }
+  .route-catalog #routes-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:390px) {
+  .route-catalog .ride-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .route-catalog .ride-filters button { justify-self:start; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html:has(body[data-page="routes"]) { scroll-behavior:auto; }
+}

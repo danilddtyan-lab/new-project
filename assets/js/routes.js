@@ -124,18 +124,19 @@ if (routesGrid) {
     const provider = providers[new URL(ride.url).hostname.replace(/^www\./,'')];
     const start = ride.points.split(' → ')[0].replace(/^День 1: /,'');
     const days = ride.days === 1 ? routeWords.day : routeWords.two;
-    const stats = ride.km.toLocaleString(routeLang)+' '+routeWords.km+' · '+
-      (ride.climb === null ? routeWords.unknown : '+'+ride.climb.toLocaleString(routeLang)+' '+routeWords.m);
-    if (ride.guide) return `<article id="ride-${index}" class="card">
-      <p class="meta">${routeWords[ride.category]} · ${days}</p>
-      <h3>${ride.title}</h3><p>${stats}</p>
-      <div class="route-actions"><a href="./route-guides/${ride.guide}.html">${routeWords.guide} →</a></div>
-    </article>`;
-    return `<article id="ride-${index}" class="card">
-      <h3>${ride.title}</h3><p>${routeWords.start}: ${start} · ${stats}</p>
-      <p class="meta">${routeWords[ride.category]} · ${days}</p>
-      <p>${ride.points}</p><p>${ride.detail}</p><div class="route-actions"><a href="${ride.url}">${routeWords.open} ${provider}</a>
-      <a href="${routeFitPage}?surface=${ride.category}">${routeWords.bike}</a></div></article>`;
+    const distance = ride.km.toLocaleString(routeLang)+' '+routeWords.km;
+    const elevation = ride.climb === null ? (routeLang==='en'?'Not listed':'Не указан') : '+'+ride.climb.toLocaleString(routeLang)+' '+routeWords.m;
+    const facts = `<dl class="route-metrics"><div><dt>${routeLang==='en'?'Distance':'Дистанция'}</dt><dd>${distance}</dd></div>
+      <div><dt>${routeLang==='en'?'Climbing':'Набор'}</dt><dd>${elevation}</dd></div></dl>`;
+    const details = ride.guide
+      ? `<a href="./route-guides/${ride.guide}.html">${routeWords.guide}</a>`
+      : `<details><summary>${routeLang==='en'?'Route details':'Детали маршрута'}</summary>
+        <p><strong>${routeWords.start}:</strong> ${start}</p><p>${ride.points}</p><p>${ride.detail}</p>
+        <div class="route-actions"><a href="${ride.url}">${routeWords.open} ${provider}</a>
+        <a href="${routeFitPage}?surface=${ride.category}">${routeWords.bike}</a></div></details>`;
+    return `<article id="ride-${index}" class="route-row">
+      <p class="ride-kind"><span>${routeWords[ride.category]}</span><span>${days}</span></p>
+      <h3>${ride.title}</h3>${facts}${details}</article>`;
   }).join('');
   const filters = document.getElementById('ride-filters');
   function filterRides() {

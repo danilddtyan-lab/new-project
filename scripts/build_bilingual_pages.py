@@ -37,6 +37,11 @@ TEXT = {
   'Веломаршруты по Кыргызстану: от короткого кольца по Бишкеку до поездки с ночёвкой. Карты и треки открываются без входа.':
        'Cycling routes across Kyrgyzstan, from short Bishkek loops to overnight rides. Maps and tracks are available without signing in.',
   'Выбрать маршрут':'Choose a route','Открыть 3D-карту Кыргызстана →':'Open the Kyrgyzstan 3D map →',
+  'От короткого круга по Бишкеку до поездки с ночёвкой.':'From a quick Bishkek loop to an overnight ride.',
+  'Открыть 3D-карту':'Open the 3D map','Список маршрутов':'Route list',
+  'Проспект Чуй, Бишкек.':'Chuy Avenue, Bishkek.', 'Велосипеды на проспекте Чуй в Бишкеке':'Bicycles on Chuy Avenue in Bishkek',
+  'Фильтры требуют JavaScript.':'Filters require JavaScript.',
+  'Читать путеводитель по Ортосайским холмам':'Read the Orto-Sai Hills guide',
   'Покрытие':'Surface','Длительность':'Duration','Любое':'Any','Любая':'Any','Асфальт':'Paved',
   'Гравий и асфальт':'Gravel and paved','Полный гравий':'Unpaved','Один день':'One day',
   'До двух дней':'Up to two days','Сбросить':'Reset','Многодневные экспедиции':'Multi-day expeditions',
@@ -51,7 +56,7 @@ def translate(template,name):
     localized = PHRASES.sub(lambda m: escape(TEXT['en'][m[0]],quote=True),template)
     localized = localized.replace('lang="ru"', 'lang="en"',1)
     localized = ATTRS.sub(lambda match: match[1]+(
-        match[2] if match[2] in {'./index.html','./install.html','./routes.html','./selection.html','./map.html','./instagram.html','./self-supported-ultra.html','./spinta-osh.html','./champions-vlad-podofedov.html','./seven-rivers-ultra-2027.html'} else '../'+match[2][2:]
+        match[2] if match[2].startswith('./route-guides/') or match[2] in {'./index.html','./install.html','./routes.html','./selection.html','./map.html','./instagram.html','./self-supported-ultra.html','./spinta-osh.html','./champions-vlad-podofedov.html','./seven-rivers-ultra-2027.html'} else '../'+match[2][2:]
     )+match[3], localized)
     path = '../' if name == 'index.html' else '../routes.html'
     localized = re.sub(r'<a class="language-link"[^>]*>EN</a>',
