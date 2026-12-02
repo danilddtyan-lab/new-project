@@ -1,0 +1,13 @@
+.ig-nav{display:flex;justify-content:space-between;padding:1rem max(1rem,calc((100% - 70rem)/2));gap:1rem;border-bottom:1px solid var(--line)}
+.ig-archive{width:min(70rem,calc(100% - 2rem));margin:clamp(1.75rem,5vw,4rem) auto}
+.ig-intro h1{font-size:clamp(2.3rem,7vw,5rem);letter-spacing:-.06em;line-height:1}
+.ig-intro>p:last-child{margin:1rem 0 1.7rem}
+.ig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;align-items:start}
+.ig-card{gap:.75rem;padding:1rem}
+.ig-card h2{font-size:1.3rem;letter-spacing:-.025em;overflow-wrap:anywhere}
+.ig-card img{display:block;aspect-ratio:16/10;object-fit:contain;object-position:center;width:100%;height:auto;background:var(--panel)}
+.ig-card summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center}
+.ig-card summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.ig-caption{display:grid;gap:.65rem;overflow-wrap:anywhere}
+.ig-links{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;font-size:.88rem;align-items:center}
+.ig-links a{display:inline-flex;align-items:center;min-height:44px}
