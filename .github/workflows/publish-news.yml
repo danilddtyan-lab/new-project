@@ -1,0 +1,88 @@
+name: "Редактор новостей"
+run-name: "Подготовить новость к публикации"
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: "Заголовок (до 160 знаков)"
+        required: true
+        type: string
+      summary:
+        description: "Краткий текст (до 1200 знаков, без HTML)"
+        required: true
+        type: string
+      category:
+        description: "Рубрика"
+        required: true
+        type: choice
+        options:
+          - гонки
+          - гонщики
+          - маршруты
+          - события
+          - снаряжение
+          - новинки
+          - запчасти
+      region:
+        description: "Регион"
+        required: true
+        type: choice
+        options:
+          - Кыргызстан
+          - международные
+      published:
+        description: "Дата публикации в формате ГГГГ-ММ-ДД"
+        required: true
+        type: string
+      source_name:
+        description: "Название проверенного источника"
+        required: true
+        type: string
+      url:
+        description: "HTTPS-ссылка на источник"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  prepare:
+    if: >-
+      github.repository == 'danilddtyan-lab/new-project' &&
+      github.ref == 'refs/heads/main' &&
+      github.actor == 'danilddtyan-lab' &&
+      github.triggering_actor == 'danilddtyan-lab'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+      - name: Validate and prepare editorial entry
+        env:
+          NEWS_TITLE: ${{ inputs.title }}
+          NEWS_SUMMARY: ${{ inputs.summary }}
+          NEWS_CATEGORY: ${{ inputs.category }}
+          NEWS_REGION: ${{ inputs.region }}
+          NEWS_PUBLISHED: ${{ inputs.published }}
+          NEWS_SOURCE_NAME: ${{ inputs.source_name }}
+          NEWS_URL: ${{ inputs.url }}
+        run: |
+          python3 scripts/publish_news.py
+          python3 backend.py --check
+      - name: Save in a separate branch
+        run: |
+          set -euo pipefail
+          branch="editor/news-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/news.json
+          git commit -m "Подготовить новость для Велобюро"
+          git push origin "HEAD:refs/heads/${branch}"
+          {
+            printf '### Новость готова к проверке\n\n'
+            printf '[Просмотреть изменения и открыть pull request](%s/%s/compare/main...%s?expand=1)\n\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$branch"
+            printf 'Сайт не менялся. Открой pull request, проверь текст и нажми **Merge pull request**, чтобы запустить публикацию.\n'
+          } >> "$GITHUB_STEP_SUMMARY"
