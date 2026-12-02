@@ -42,3 +42,27 @@
 .atlas-active .terrain-panel > canvas,
 .atlas-active .terrain-panel > .terrain-controls,
 .atlas-active [data-road-legend],.atlas-active [data-route-source] { display:none; }
+.terrain-extra-places { margin-top:-.5rem; }
+.cycling-climbs h3 { margin:.4rem 0; }
+.cycling-climbs p { margin:.45rem 0; }
+.cycling-climbs p:empty,.cycling-climbs ol:empty { display:none; }
+.cycling-climbs ol { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));
+  gap:.55rem; margin:.6rem 0; padding:0; list-style:none; }
+.cycling-climbs button { width:100%; min-height:50px; display:grid; text-align:left; align-content:center; gap:.2rem; }
+.cycling-climbs button[aria-pressed="true"] { background:#ffedda; border-color:#a54b37; }
+.terrain-atlas-pin { white-space:nowrap; pointer-events:none; padding:2px 6px; border-radius:4px;
+  background:rgba(255,255,255,.92); color:#183843; font:650 12px/1.35 system-ui; box-shadow:0 1px 3px #142f4255; }
+.terrain-atlas-pin[hidden] { display:none !important; }
+.terrain-atlas-pin[data-atlas-pin="kegetyPass"]::before { content:"◆"; color:#74432b; margin-right:4px; }
+.terrain-key { display:flex; flex-wrap:wrap; gap:.3rem .85rem; padding:0; margin:.6rem 0;
+  list-style:none; color:var(--muted); font-size:.84rem; }
+.terrain-key li { display:inline-flex; gap:.35rem; align-items:center; white-space:nowrap; }
+.terrain-key i { width:21px; height:0; border-top:3px solid; display:block; }
+.terrain-key .key-water { height:8px; border:0; border-radius:3px; background:#79b9ca; }
+.terrain-key .key-road { border-color:#77513c; }
+.terrain-key .key-path { border-top:2px dashed #2b6744; }
+.terrain-key .key-area { border-top:2px dashed #19444d; }
+.terrain-key .key-track { border-color:#bb432d; }
+.terrain-key .key-climb { border-width:5px; border-color:#ee492e; }
+.terrain-key .key-elev { width:28px; height:8px; border:1px solid #756e5e; border-radius:2px;
+  background:linear-gradient(90deg,#b3cfa3,#dfd0a2,#f3f6f7); }

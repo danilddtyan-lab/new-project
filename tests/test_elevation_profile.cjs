@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const {kmBetween,routeSamples,elevationGain,elevationSummary}=require('../assets/js/elevation-profile.js');
+const {kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs}=require('../assets/js/elevation-profile.js');
 assert.equal(kmBetween([74.5698,42.8746],[74.5698,42.8746]),0);
 assert.ok(kmBetween([74.5698,42.8746],[74.5698,43.8746])>110);
 assert.equal(elevationGain([100,102,99,101,100]),0);
@@ -17,3 +17,13 @@ const discontinuous=routeSamples([[[74.56,42.87],[74.57,42.88]],[[74.6,42.76],[7
 assert.ok(discontinuous.total<4);
 assert.equal(discontinuous.segments[0].at(-1).km,discontinuous.segments[1][0].km);
 console.log('Elevation profile: distance, radius, smoothing, coverage and disconnected tracks pass');
+
+const incline=(heights,offset=0)=>heights.map((elevation,i)=>({km:i*.15+offset,elevation,point:[74.55+i*.001,42.7]}));
+const climb=cyclingClimbs([incline([1000,1010,1020,1030,1040,1050,1060])]);
+assert.equal(climb.length,1);assert.equal(climb[0].gain,60);assert.ok(Math.abs(climb[0].grade-6.6667)<.001);
+assert.equal(cyclingClimbs([incline([1000,1003,1006,1009,1012,1015,1018])]).length,0);
+assert.equal(cyclingClimbs([incline([1000,1020,1050])]).length,0);
+assert.equal(cyclingClimbs([incline([1060,1050,1040,1030,1020,1010,1000])]).length,0);
+assert.equal(cyclingClimbs([incline([1000,1010,1020]),incline([1040,1050,1060],.8)]).length,0);
+assert.equal(cyclingClimbs([incline([1000,1010,1020,1030,1040,1050,1060,1042,1027,1037,1047,1057,1067,1077])]).length,2);
+console.log('Cycling climbs: direction, thresholds, two ascents, and GPX gaps pass');

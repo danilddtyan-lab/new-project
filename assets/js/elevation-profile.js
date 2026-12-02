@@ -74,6 +74,35 @@ function elevationSummary(segments) {
   }
   return {gain,loss,covered,low,high,sections};
 }
+// Estimate sustained climbs within each contiguous covered section.
+function cyclingClimbs(sections) {
+  const climbs=[];
+  for(const section of sections){
+    if(section.length<3)continue;
+    const heights=section.map((p,i)=>{
+      if(i===0||i===section.length-1)return p.elevation;
+      return [section[i-1].elevation,p.elevation,section[i+1].elevation].sort((a,b)=>a-b)[1];
+    });
+    let foot=0, peak=0;
+    function record(){
+      const start=section[foot],end=section[peak],length=end.km-start.km,gain=heights[peak]-heights[foot];
+      const grade=length>0?gain/(10*length):0;
+      if(length>=.5&&gain>=30&&grade>=3)
+        climbs.push({start,end,length,gain,grade,points:section.slice(foot,peak+1).map(p=>p.point)});
+    }
+    for(let i=1;i<section.length;i++){
+      if(heights[i]>=heights[peak]+1){peak=i;continue;}
+      if(heights[peak]-heights[i]>=15||section[i].km-section[peak].km>=.4){
+        record();foot=peak=i;
+      }else if(heights[i]<=heights[foot]){
+        foot=peak=i;
+      }
+    }
+    record();
+  }
+  return climbs;
+}
+
 function makeLocalElevation(root) {
   const index = fetch(root+'data/terrain/bishkek-detail/metadata.json').then(r=>{
     if(!r.ok)throw Error('Terrain index unavailable');return r.json();
@@ -148,6 +177,10 @@ function plotElevation(canvas, sections, dimensions, km, chosen, suffix) {
     ctx.fillText(dist.toLocaleString(suffix.locale,{maximumFractionDigits:1})+(i===4?' '+suffix.km:''),x(dist),h-8);
     ctx.textAlign='left';
   }
+  if(dimensions.activeClimb){
+    const {start,end}=dimensions.activeClimb;
+    ctx.fillStyle='#ffedda';ctx.fillRect(x(start.km),top,x(end.km)-x(start.km),bottom-top);
+  }
   for(const s of sections){
     if(s.length<2)continue;
     ctx.beginPath();ctx.moveTo(x(s[0].km),bottom);
@@ -159,4 +192,4 @@ function plotElevation(canvas, sections, dimensions, km, chosen, suffix) {
   }
   if(chosen){ctx.beginPath();ctx.arc(x(chosen.km),y(chosen.elevation),5,0,Math.PI*2);ctx.fillStyle='#aa4b30';ctx.fill();}
 }
-if(typeof module!=='undefined')module.exports={kmBetween,routeSamples,elevationGain,elevationSummary};
+if(typeof module!=='undefined')module.exports={kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs};

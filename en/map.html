@@ -8,14 +8,15 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css?v=4">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=6">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
-<script defer src="../assets/js/elevation-profile.js?v=2"></script>
+<script defer src="../assets/js/elevation-profile.js?v=3"></script>
+<script defer src="../assets/js/terrain-places.js"></script>
 <script defer src="../assets/js/terrain-tiles.js"></script>
-<script defer src="../assets/js/terrain-map.js?v=5"></script>
+<script defer src="../assets/js/terrain-map.js?v=6"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="../assets/js/terrain-atlas.js?v=1"></script>
+<script defer src="../assets/js/terrain-atlas.js?v=3"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
 <script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
@@ -46,6 +47,11 @@
       <button type="button" class="outline" data-place="kegety" aria-pressed="false">Kegety</button>
       <button type="button" class="outline" data-place="ortosai" aria-pressed="false">Orto-Sai hills</button>
     </div>
+    <div class="terrain-places terrain-extra-places" role="group" aria-label="More areas">
+      <button type="button" class="outline" data-place="alaarcha" aria-pressed="false">Ala-Archa</button>
+      <button type="button" class="outline" data-place="songkul" aria-pressed="false">Song-Kul</button>
+      <button type="button" class="outline" data-place="corridor" aria-pressed="false">Kegety → Song-Kul: area overview</button>
+    </div>
     <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">Pick an area on the map</button>
     <canvas width="900" height="500" role="img" aria-label="Interactive terrain. Left and right arrow keys rotate the view." tabindex="0"></canvas>
     <div id="terrain-atlas" data-atlas hidden>
@@ -54,8 +60,17 @@
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>3D terrain</button>
         <button type="button" class="outline" data-atlas-fit disabled>Fit to track</button>
       </div>
+      <ul class="terrain-key" aria-label="Map legend">
+        <li><i class="key-water" aria-hidden="true"></i>Water</li>
+        <li><i class="key-road" aria-hidden="true"></i>Roads</li>
+        <li><i class="key-path" aria-hidden="true"></i>Paths</li>
+        <li><i class="key-area" aria-hidden="true"></i>300 km boundary</li>
+        <li><i class="key-track" aria-hidden="true"></i>GPX track</li>
+        <li><i class="key-climb" aria-hidden="true"></i>Selected climb</li>
+        <li><i class="key-elev" aria-hidden="true"></i>Valleys → peaks</li>
+      </ul>
       <p class="terrain-meta terrain-atlas-legend">
-        Solid lines: roads. Dashed lines: paths and the area boundary. Access is not verified.
+        Access is not verified.
         <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
         <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
@@ -85,6 +100,12 @@
       <p class="terrain-meta" data-profile-coverage></p>
       <canvas class="elevation-chart" role="img" aria-label="Distance and elevation chart" tabindex="0"></canvas>
       <p class="terrain-meta" data-profile-point></p>
+      <div class="cycling-climbs">
+        <h3>Climbs along the track</h3>
+        <p class="terrain-meta">Up to six climbs with the most elevation gain: at least 500 m long, 30 m of net gain, and 3% average grade. Select a climb to highlight it on the chart and map.</p>
+        <p class="terrain-meta" data-climb-message></p>
+        <ol data-climb-list></ol>
+      </div>
     </section>
   </div>
   <p role="status" data-terrain-status></p><noscript>JavaScript is needed for the terrain viewer.</noscript>

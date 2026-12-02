@@ -24,14 +24,15 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=4">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=6">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
-<script defer src="{root}assets/js/elevation-profile.js?v=2"></script>
+<script defer src="{root}assets/js/elevation-profile.js?v=3"></script>
+<script defer src="{root}assets/js/terrain-places.js"></script>
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
-<script defer src="{root}assets/js/terrain-map.js?v=5"></script>
+<script defer src="{root}assets/js/terrain-map.js?v=6"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=1"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=3"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -51,6 +52,11 @@ for lang, u in TEXT.items():
       <button type="button" class="outline" data-place="kegety" aria-pressed="false">{'Кегеты' if lang=='ru' else 'Kegety'}</button>
       <button type="button" class="outline" data-place="ortosai" aria-pressed="false">{'Ортосайские холмы' if lang=='ru' else 'Orto-Sai hills'}</button>
     </div>
+    <div class="terrain-places terrain-extra-places" role="group" aria-label="{'Другие районы' if lang=='ru' else 'More areas'}">
+      <button type="button" class="outline" data-place="alaarcha" aria-pressed="false">{'Ала-Арча' if lang=='ru' else 'Ala-Archa'}</button>
+      <button type="button" class="outline" data-place="songkul" aria-pressed="false">{'Сон-Куль' if lang=='ru' else 'Song-Kul'}</button>
+      <button type="button" class="outline" data-place="corridor" aria-pressed="false">{'Кегеты → Сон-Куль: обзор района' if lang=='ru' else 'Kegety → Song-Kul: area overview'}</button>
+    </div>
     <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">{'Выбрать участок на карте' if lang=='ru' else 'Pick an area on the map'}</button>
     <canvas width="900" height="500" role="img" aria-label="{u["canvas"]}" tabindex="0"></canvas>
     <div id="terrain-atlas" data-atlas hidden>
@@ -59,8 +65,17 @@ for lang, u in TEXT.items():
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>{'3D-рельеф' if lang=='ru' else '3D terrain'}</button>
         <button type="button" class="outline" data-atlas-fit disabled>{'Показать трек' if lang=='ru' else 'Fit to track'}</button>
       </div>
+      <ul class="terrain-key" aria-label="{'Условные обозначения' if lang=='ru' else 'Map legend'}">
+        <li><i class="key-water" aria-hidden="true"></i>{'Вода' if lang=='ru' else 'Water'}</li>
+        <li><i class="key-road" aria-hidden="true"></i>{'Дороги' if lang=='ru' else 'Roads'}</li>
+        <li><i class="key-path" aria-hidden="true"></i>{'Тропы' if lang=='ru' else 'Paths'}</li>
+        <li><i class="key-area" aria-hidden="true"></i>{'Радиус 300 км' if lang=='ru' else '300 km boundary'}</li>
+        <li><i class="key-track" aria-hidden="true"></i>{'Трек GPX' if lang=='ru' else 'GPX track'}</li>
+        <li><i class="key-climb" aria-hidden="true"></i>{'Выбранный подъём' if lang=='ru' else 'Selected climb'}</li>
+        <li><i class="key-elev" aria-hidden="true"></i>{'Долины → вершины' if lang=='ru' else 'Valleys → peaks'}</li>
+      </ul>
       <p class="terrain-meta terrain-atlas-legend">
-        {'Сплошные линии: дороги. Пунктир: тропы и граница области. Карта не подтверждает, что проезд открыт.' if lang=='ru' else 'Solid lines: roads. Dashed lines: paths and the area boundary. Access is not verified.'}
+        {'Карта не подтверждает, что проезд открыт.' if lang=='ru' else 'Access is not verified.'}
         <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> ·
         <a href="https://www.openstreetmap.org/fixthemap">{'Исправить карту' if lang=='ru' else 'Report a map issue'}</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
@@ -90,6 +105,12 @@ for lang, u in TEXT.items():
       <p class="terrain-meta" data-profile-coverage></p>
       <canvas class="elevation-chart" role="img" aria-label="{'График расстояния и высоты' if lang=='ru' else 'Distance and elevation chart'}" tabindex="0"></canvas>
       <p class="terrain-meta" data-profile-point></p>
+      <div class="cycling-climbs">
+        <h3>{'Подъёмы по треку' if lang=='ru' else 'Climbs along the track'}</h3>
+        <p class="terrain-meta">{'До шести подъёмов с наибольшим набором: от 500 м длины, 30 м перепада и 3% среднего уклона. Нажмите на подъём, чтобы увидеть его на графике и карте.' if lang=='ru' else 'Up to six climbs with the most elevation gain: at least 500 m long, 30 m of net gain, and 3% average grade. Select a climb to highlight it on the chart and map.'}</p>
+        <p class="terrain-meta" data-climb-message></p>
+        <ol data-climb-list></ol>
+      </div>
     </section>
   </div>
   <p role="status" data-terrain-status></p><noscript>{u["js"]}</noscript>

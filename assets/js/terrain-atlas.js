@@ -12,25 +12,27 @@
     fail:'The detailed map could not load. The light map is still available.',
     partial:'Some terrain or road tiles are unavailable. Try another area or use the light map.',
     help:'Drag to move. Pinch or use + and − to zoom. The dashed circle marks 300 km from Bishkek.',
-    noTrack:'Open a GPX file that intersects the 300 km area first.'
+    corridor:'Area overview only. It does not show a verified cycling route.',noTrack:'Open a GPX file that intersects the 300 km area first.'
   }:{
     start:'Открыть подробную карту', back:'Вернуться к лёгкой карте', load:'Загружаем рельеф и дороги…',
     fail:'Подробная карта не загрузилась. Лёгкая карта по-прежнему доступна.',
     partial:'Часть рельефа или дорог не загрузилась. Попробуйте другой участок или лёгкую карту.',
     help:'Перетаскивайте карту. Приближайте двумя пальцами или кнопками + и −. Пунктир отмечает 300 км от Бишкека.',
-    noTrack:'Сначала откройте GPX, проходящий в радиусе 300 км.'
+    corridor:'Это обзор района, а не проверенный веломаршрут.',noTrack:'Сначала откройте GPX, проходящий в радиусе 300 км.'
   };
   const assets='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl';
   const hashes={
     css:'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK',
     js:'sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL'
   };
-  const places={chunkurchak:[74.66,42.66],kegety:[75.105,42.56],ortosai:[74.66,42.80]};
   const outerBounds=[[70.74,40.12],[78.40,45.63]];
   const empty=()=>({type:'FeatureCollection',features:[]});
   const geo=(type,coordinates)=>({type:'Feature',properties:{},geometry:{type,coordinates}});
   const coll=features=>({type:'FeatureCollection',features});
-  let map, active=false, loaded=false, run=0, assetsReady, track=[], current=null;
+  const placeButtons=[...view.querySelectorAll('[data-place]')];
+  const setPlace=id=>placeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));
+  let markers=[], lightPlace;
+  let map, active=false, loaded=false, run=0, assetsReady, track=[], current=null, climb=[];
   function dependency(ext){
     return new Promise((resolve,reject)=>{
       const el=document.createElement(ext==='css'?'link':'script');
@@ -59,6 +61,7 @@
   }
   function showTrack(){
     map?.getSource('gpx')?.setData(trackData());
+    map?.getSource('gpx-climb')?.setData(climb.length>1?coll([geo('LineString',climb)]):empty());
     map?.getSource('gpx-current')?.setData(current&&inRange(current)?coll([geo('Point',current)]):empty());
   }
   function ring(){
@@ -85,22 +88,28 @@
         terrain:{type:'raster-dem',url:config.elevation,encoding:'terrarium',tileSize:512,maxzoom:12},
         relief:{type:'raster-dem',url:config.elevation,encoding:'terrarium',tileSize:512,maxzoom:12},
         boundary:{type:'geojson',data:ring()},
-        gpx:{type:'geojson',data:empty()},'gpx-current':{type:'geojson',data:empty()}
+        gpx:{type:'geojson',data:empty()},'gpx-climb':{type:'geojson',data:empty()},'gpx-current':{type:'geojson',data:empty()}
       },
       terrain:{source:'terrain',exaggeration:1.55},
       layers:[
         {id:'land',type:'background',paint:{'background-color':'#eeede1'}},
+        {id:'elevation-colors',type:'color-relief',source:'relief',paint:{
+          'color-relief-color':['interpolate',['linear'],['elevation'],
+            300,'#b3cfa3',1000,'#c7d7ac',2100,'#dfd0a2',3000,'#c7aa82',4000,'#e6e3d8',5000,'#f3f6f7'],
+          'color-relief-opacity':.88
+        }},
         vector('woods','land','fill',{'fill-color':'#b8c5a4','fill-opacity':.6},{filter:kinds('forest','scrub')}),
-        vector('lakes','water_polygons','fill',{'fill-color':'#80b3bf'},{filter:kinds('water','river','reservoir','basin')}),
+        vector('lakes','water_polygons','fill',{'fill-color':'#79b9ca'},{filter:kinds('water','river','reservoir','basin')}),
         vector('glaciers','water_polygons','fill',{'fill-color':'#eff4f4'},{filter:kinds('glacier')}),
         {id:'slope',type:'hillshade',source:'relief',paint:{'hillshade-shadow-color':'#34454c','hillshade-highlight-color':'#fbf8e6','hillshade-exaggeration':.42}},
-        vector('rivers','water_lines','line',{'line-color':'#6d9fac','line-width':1.2},{minzoom:9,filter:kinds('river','canal')}),
-        line('roads-main',7,kinds('motorway','trunk','primary','secondary'),'#7d6a53',['interpolate',['linear'],['zoom'],7,.65,14,2.4]),
-        line('roads-local',10,kinds('tertiary','unclassified','residential','service','track'),'#705f4b',['interpolate',['linear'],['zoom'],10,.45,16,2.5]),
-        line('trails',12,kinds('path','cycleway','footway','bridleway'),'#486044',1.25,{'line-dasharray':[2,2]}),
-        {id:'coverage',type:'line',source:'boundary',paint:{'line-color':'#19444d','line-width':1.8,'line-dasharray':[3,2]}},
+        vector('rivers','water_lines','line',{'line-color':'#4e8eaa','line-width':1.2},{minzoom:9,filter:kinds('river','canal')}),
+        line('roads-main',7,kinds('motorway','trunk','primary','secondary'),'#77513c',['interpolate',['linear'],['zoom'],7,.65,14,2.4]),
+        line('roads-local',10,kinds('tertiary','unclassified','residential','service','track'),'#8c694d',['interpolate',['linear'],['zoom'],10,.45,16,2.5]),
+        line('trails',12,kinds('path','cycleway','footway','bridleway'),'#2b6744',1.25,{'line-dasharray':[2,2]}),
+        {id:'coverage',type:'line',source:'boundary',paint:{'line-color':'#19444d','line-width':1.8,'line-dasharray':[5,3]}},
         {id:'gpx-border',type:'line',source:'gpx',paint:{'line-color':'#fff','line-width':6}},
         {id:'gpx-line',type:'line',source:'gpx',paint:{'line-color':'#bb432d','line-width':3.3}},
+        {id:'gpx-climb',type:'line',source:'gpx-climb',paint:{'line-color':'#ee492e','line-width':6}},
         {id:'gpx-point',type:'circle',source:'gpx-current',paint:{'circle-color':'#bb432d','circle-stroke-color':'white','circle-stroke-width':2,'circle-radius':5}}
       ]
     };
@@ -110,7 +119,9 @@
   }
   function stop(failed=false){
     run++;loaded=false;active=false;
+    markers.forEach(m=>m.remove());markers=[];
     map?.remove();map=null;
+    if(lightPlace)setPlace(lightPlace);
     panel.hidden=true;view.classList.remove('atlas-active');
     toggle.disabled=false;toggle.textContent=copy.start;toggle.setAttribute('aria-expanded','false');
     info.textContent=failed?copy.fail:'';
@@ -139,11 +150,29 @@
         });
         tilt.setAttribute('aria-pressed','true');
         map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+        map.addControl(new maplibregl.ScaleControl({maxWidth:85,unit:'metric'}),'bottom-left');
         map.scrollZoom.disable();
         map.once('load',()=>{
           if(token!==run)return;
           clearTimeout(timer);loaded=true;
-          view.classList.add('atlas-active');map.resize();showOverview(true);showTrack();
+          lightPlace=placeButtons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.place||'overview';
+          view.classList.add('atlas-active');map.resize();setPlace('overview');showOverview(true);showTrack();
+          for(const [id,preset] of Object.entries(terrainPlaces)){
+            if(!preset.label)continue;
+            const label=document.createElement('span');
+            label.className='terrain-atlas-pin';
+            label.textContent=preset.label[en?1:0];
+            label.dataset.atlasPin=id;
+            markers.push(new maplibregl.Marker({element:label,anchor:'bottom',offset:[0,-5]}).setLngLat(preset.center).addTo(map));
+          }
+          function showPins(){
+            const zoom=map.getZoom();
+            for(const marker of markers){
+              const label=marker.getElement();
+              label.hidden=zoom<(terrainPlaces[label.dataset.atlasPin].minLabelZoom??(label.dataset.atlasPin==='kegetyPass'?9.5:8.5));
+            }
+          }
+          map.on('zoom',showPins);showPins();
           map.getCanvas().setAttribute('aria-label',en?'Interactive 3D terrain and roads':'Интерактивная 3D-карта с дорогами');
           info.textContent=copy.help;
         });
@@ -166,12 +195,28 @@
     map.fitBounds(bounds,{padding:55,maxZoom:14,duration:reduce.matches?0:700});
     info.textContent=copy.help;
   });
-  view.addEventListener('terrain-track',event=>{track=event.detail;current=null;showTrack();fit.disabled=!trackData().features.length;});
+  view.addEventListener('terrain-track',event=>{track=event.detail;current=null;climb=[];showTrack();fit.disabled=!trackData().features.length;});
+  view.addEventListener('terrain-climb',event=>{
+    climb=event.detail;showTrack();
+    if(loaded&&climb.length>1){
+      const bounds=new maplibregl.LngLatBounds(climb[0],climb[0]);climb.forEach(p=>bounds.extend(p));
+      map.fitBounds(bounds,{padding:48,maxZoom:14,duration:reduce.matches?0:600});
+    }
+  });
   view.addEventListener('terrain-profile-point',event=>{current=event.detail;showTrack();});
   for(const button of view.querySelectorAll('[data-place]'))button.addEventListener('click',()=>{
     if(!loaded)return;
     const id=button.dataset.place;
+    setPlace(id);
+    info.textContent=id==='corridor'?copy.corridor:copy.help;
     if(id==='overview')showOverview();
-    else if(places[id])camera(places[id],12);
+    else{
+      const preset=terrainPlaces[id];
+      const bounds=preset?.atlasBounds||preset?.bounds;
+      if(bounds){
+        const [w,s,e,n]=bounds;
+        map.fitBounds([[w,s],[e,n]],{padding:22,maxZoom:13,duration:reduce.matches?0:650});
+      }else if(preset?.center)camera(preset.center,preset.zoom);
+    }
   });
 })();

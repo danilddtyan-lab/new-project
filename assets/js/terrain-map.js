@@ -11,6 +11,8 @@
   const detail = view.querySelector('[data-action=detail]');
   const reportBox = view.querySelector('.elevation-results');
   const chart = view.querySelector('.elevation-chart');
+  const climbList=view.querySelector('[data-climb-list]');
+  const climbMessage=view.querySelector('[data-climb-message]');
   const legend = view.querySelector('[data-road-legend]');
   const routeSource = view.querySelector('[data-route-source]');
   const coverage = view.querySelector('[data-profile-coverage]');
@@ -28,12 +30,12 @@
     km:'km',m:'m',areaFail:'This area could not load. The overview and route links remain available.',
     coverage:'Within range',pick:'Tap an area inside the circle, or use arrow keys and press Enter.',pickOutside:'Pick a point inside the 300 km circle.',estimate:'Estimated from a terrain model with approximately 100–140 m grid spacing. Short bumps and tunnels may differ.',
     outside:'The GPX lies outside the 300 km coverage.',current:'At',reading:'Calculating the profile…',detail:'Detailed terrain',
-    back:'Return to overview',source:'Published route or map'
+    back:'Return to overview',noClimbs:'No sustained climbs meet the thresholds on the covered part of this track.',corridor:'Area overview, not a verified cycling route.',source:'Published route or map'
   } : {
     km:'км',m:'м',areaFail:'Детали этого района не загрузились. Обзор и ссылки на маршруты остаются доступны.',
     coverage:'В зоне покрытия',pick:'Нажмите на участок внутри круга. Можно выбрать точку стрелками и нажать Enter.',pickOutside:'Выберите точку внутри круга 300 км.',estimate:'Оценка по модели рельефа с шагом около 100–140 м. Короткие перегибы и тоннели могут отличаться.',
     outside:'Трек за пределами радиуса 300 км.',current:'На отметке',reading:'Считаем профиль…',detail:'Детальный рельеф',
-    back:'Вернуться к обзору',source:'Опубликованный маршрут или карта'
+    back:'Вернуться к обзору',noClimbs:'На покрытой части трека нет подъёмов, которые проходят эти пороги.',corridor:'Обзор района, не проверенный веломаршрут.',source:'Опубликованный маршрут или карта'
   };
   const areas=new Set(['chunkurchak','kegety','ortosai']);
   const cache=new Map();
@@ -92,11 +94,11 @@
       (elevation[i+columns]*(1-dx)+elevation[i+columns+1]*dx)*dy;
   }
 
-  function plotTrack(project) {
+  function plotTrack(project, path=track, color='#ffb070') {
     const [west,south,east,north] = data.bounds;
     ctx.beginPath();
     let plotted = 0;
-    for (const segment of track) {
+    for (const segment of path) {
       let previous = false;
       for (const [lon,lat] of segment) {
         const u = (lon-west)/(east-west), v = (north-lat)/(north-south);
@@ -109,7 +111,7 @@
     if (plotted) {
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       ctx.lineWidth = 6; ctx.strokeStyle = '#1c2024'; ctx.stroke();
-      ctx.lineWidth = 3; ctx.strokeStyle = '#ffb070'; ctx.stroke();
+      ctx.lineWidth = 3; ctx.strokeStyle = color; ctx.stroke();
     }
     return plotted;
   }
@@ -177,6 +179,7 @@
     }
     drawRoads(project);
     const count=plotTrack(project);
+    if(profile?.activeClimb)plotTrack(project,[profile.activeClimb.points],'#e24b36');
     if(data===overview){
       const [west,south,east,north]=data.bounds;
       const label=([lon,lat],text,pin=false)=>{
@@ -208,7 +211,7 @@
   function description(plotted) {
     const format = n => n.toLocaleString(language);
     const trackNote = track.length ? ' '+(plotted>1?strings.track:strings.outside) : '';
-    return strings.height+': '+format(low)+'–'+format(high)+' '+strings.meter+'.'+trackNote;
+    return strings.height+': '+format(low)+'–'+format(high)+' '+strings.meter+'.'+trackNote+(place==='corridor'?' '+t.corridor:'');
   }
 
   function install(mesh,nextRoads,nextPlace) {
@@ -295,10 +298,11 @@
         }
         ({region,mesh}=cache.get(key));
       }else{
-        const [lon,lat]=chosen||selection?.point||bishkekCenter;
+        const preset=terrainPlaces[key];
+        const [lon,lat]=chosen||preset?.center||selection?.point||bishkekCenter;
         const [w,s,e,n]=overview.bounds;
-        const bounds=[Math.max(w,lon-.098),Math.max(s,lat-.074),Math.min(e,lon+.098),Math.min(n,lat+.074)];
-        mesh=await meshAt(bounds,kmBetween(bishkekCenter,[lon,lat])>85 ? 10 : undefined);
+        const bounds=preset?.bounds||[Math.max(w,lon-.098),Math.max(s,lat-.074),Math.min(e,lon+.098),Math.min(n,lat+.074)];
+        mesh=await meshAt(bounds,key==='corridor'?8:key==='songkul'?9:kmBetween(bishkekCenter,[lon,lat])>85 ? 10 : undefined);
       }
       if(token===request){
         flatView=Boolean(region);angle=flatView?0:-.32;flat.setAttribute('aria-pressed',String(flatView));
@@ -311,6 +315,30 @@
   }
   const kmText = x=>x.toLocaleString(language,{maximumFractionDigits:1})+' '+t.km;
   const mText = x=>Math.round(x).toLocaleString(language)+' '+t.m;
+  const gradeText = x=>x.toLocaleString(language,{maximumFractionDigits:1})+'%';
+  function renderClimbs(){
+    climbList.replaceChildren();
+    const climbs=cyclingClimbs(profile.sections);
+    const top=climbs.slice().sort((a,b)=>b.gain-a.gain).slice(0,6).sort((a,b)=>a.start.km-b.start.km);
+    climbMessage.textContent=top.length?'':t.noClimbs;
+    for(const climb of top){
+      const li=document.createElement('li'),button=document.createElement('button');
+      button.type='button';button.className='outline';button.setAttribute('aria-pressed','false');
+      const span=document.createElement('span');
+      span.textContent=kmText(climb.start.km)+' → '+kmText(climb.end.km);
+      button.append(span);
+      const stats=document.createElement('strong');
+      stats.textContent=kmText(climb.length)+' · +'+mText(climb.gain)+' · '+gradeText(climb.grade);
+      button.append(stats);li.append(button);climbList.append(li);
+      button.addEventListener('click',()=>{
+        const active=profile.activeClimb!==climb;
+        profile.activeClimb=active?climb:null;
+        for(const other of climbList.querySelectorAll('button'))other.setAttribute('aria-pressed',String(active&&other===button));
+        view.dispatchEvent(new CustomEvent('terrain-climb',{detail:active?climb.points:[]}));
+        if(active)chooseProfile(profilePoints.indexOf(climb.start));else {profileChart();draw();}
+      });
+    }
+  }
   async function updateProfile() {
     const token=++profileRequest;
     selection=null;picked=-1;profile=null;profilePoints=[];reportBox.hidden=true;report(t.reading);
@@ -326,7 +354,7 @@
       for(const [name,value] of Object.entries({distance:kmText(profile.total),ascent:'+'+mText(profile.gain),descent:'−'+mText(profile.loss)}))
         reportBox.querySelector('[data-profile-stat="'+name+'"]').textContent=value;
       coverage.textContent=t.coverage+': '+kmText(profile.covered)+' / '+kmText(profile.total)+'. '+t.estimate;
-      range.textContent='';profilePoints=profile.sections.flat();reportBox.hidden=false;
+      range.textContent='';profilePoints=profile.sections.flat();renderClimbs();reportBox.hidden=false;
       profileChart();report(description(draw()));
     }catch{if(token===profileRequest){draw();report(strings.fail);}}
   }
@@ -365,7 +393,7 @@
   }
 
   activate.addEventListener('click',load);
-  for(const button of view.querySelectorAll('[data-place]'))button.addEventListener('click',()=>void openArea(button.dataset.place));
+  for(const button of view.querySelectorAll('[data-place]'))button.addEventListener('click',()=>{if(!view.classList.contains('atlas-active'))void openArea(button.dataset.place);});
   picker.addEventListener('click',()=>{
     if(picking){resetPick();report(description(draw()));return;}
     stop();
