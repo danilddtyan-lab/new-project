@@ -42,18 +42,14 @@ function homeExternal(url,label) {
   return link;
 }
 
-function homeList(values) {
-  const list = homeElement('ul');
-  list.append(...values.map(value => homeElement('li',value)));
-  return list;
-}
-
 function homeBuildCard(build) {
   const article = homeElement('article','', 'card build-card');
-  article.append(photoPlaceholder(build.id,build.category,build.title),
-    homeElement('h3',build.title),homeElement('p',build.model,'meta'),
-    homeElement('strong',dualPrice(build.price,build.currency)));
-  article.append(homeElement('h4','Что входит'));
+  article.append(homeElement('h3',build.title),homeElement('p',build.model,'meta'),
+    homeElement('p','Рама, вилка и трансмиссия'),
+    homeElement('strong',dualPrice(build.price,build.currency)),
+    homeElement('p','Отдельно: колёса, покрышки, руль, вынос, седло и педали.'));
+  const details = homeElement('details');
+  details.append(homeElement('summary','Состав и совместимость'));
   const includes = homeElement('ul');
   for (const component of build.includes) {
     const row = homeElement('li');
@@ -65,7 +61,8 @@ function homeBuildCard(build) {
   homeTechText(compatibility,build.compatibility);
   const links = homeElement('div','','product-links');
   links.append(...build.links.map(link => homeExternal(link.url,link.label)));
-  article.append(includes,compatibility,links);
+  details.append(includes,compatibility,links);
+  article.append(details);
   return article;
 }
 
@@ -84,17 +81,9 @@ fetch('./data/builds.json',{cache:'no-cache'})
     const grid = homeElement('div','','build-card-grid');
     grid.append(...data.builds.map(homeBuildCard));
     document.getElementById('builds-content').replaceChildren(
-      homeElement('h3','Что докупить'),homeList(data.extras),note,grid);
-    const frames = data.tideace.map(frame => {
-      const card = homeElement('article','','card');
-      const specs = homeElement('p');
-      homeTechText(specs,frame.spec);
-      card.append(photoPlaceholder(frame.id,'Рамы'),homeElement('h3',frame.title),specs,homeElement('strong',dualPrice(frame.priceUsd,'USD')),homeElement('p','Характеристики сверены '+date(frame.checked),'meta'),homeExternal(frame.url,'Подробнее'));
-      return card;
-    });
-    document.getElementById('tideace-grid').replaceChildren(...frames);
+      grid,note,homeElement('p',data.extras.slice(2).join(' · '),'meta'));
+
   })
   .catch(() => {
     document.getElementById('builds-content').textContent = 'Сборки не загрузились. Индивидуальный подбор доступен по ссылке ниже.';
-    document.getElementById('tideace-grid').textContent = 'Характеристики не загрузились. Откройте каталог рам.';
   });

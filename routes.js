@@ -76,7 +76,7 @@ if (routeDayContent || (surface && routeQuery.has('day'))) {
           <div class="route-actions"><a href="${featuredRoute.url}">${featuredRoute.link}</a>
           <a class="outline" href="./selection.html?surface=${featuredRoute.surface}">Подобрать велосипед</a></div>`;
         if (featuredRoute.photo_id && typeof photoPlaceholder === 'function') {
-          routeDayContent.prepend(photoPlaceholder(featuredRoute.photo_id,'Маршруты'));
+          routeDayContent.append(photoPlaceholder(featuredRoute.photo_id,'Маршруты'));
         }
       } else if (!selectedRouteExample) {
         surface.value = featuredRoute.surface;
@@ -90,19 +90,34 @@ if (routeDayContent || (surface && routeQuery.has('day'))) {
 
 const routesGrid = document.getElementById('routes-grid');
 if (routesGrid) {
-  const rideCard = (ride,index) => '<article id="ride-'+index+'" class="card">'
-    + '<p class="meta">'+rideLengths[ride.length]+' · '+ride.km.toLocaleString('ru')+' км · набор '
-    + (ride.climb === null ? 'уточните по треку' : ride.climb+' м')+'</p>'
-    + '<h4>'+ride.title+'</h4><p><strong>Точки.</strong> '+ride.points+'</p><p>'+ride.detail+'</p>'
-    + '<div class="route-actions"><a href="'+ride.url+'">Карта или GPX</a>'
-    + '<a href="./selection.html?surface='+ride.category+'">Подобрать велосипед</a></div></article>';
-  routesGrid.innerHTML = Object.entries(rideCategories).map(([category,label]) =>
-    '<section class="route-category"><h3>'+label+'</h3><div class="grid enhancement-grid">'+
-    rideLibrary.map((ride,index) => ride.category === category ? rideCard(ride,index) : '').join('')+
-    '</div></section>').join('');
-  document.getElementById('routes-by-days').innerHTML = [[1,'На один день'],[3,'На три дня']].map(([days,label]) =>
-    '<section class="card"><h3>'+label+'</h3><ul>'+rideLibrary.map((ride,index) => ride.days === days
-      ? '<li><a href="#ride-'+index+'">'+ride.title+'</a></li>' : '').join('')+'</ul></section>').join('');
+  const providers = {
+    'komoot.com':'Komoot', 'kyrgyzmap.com':'KyrgyzMap', 'trailforks.com':'Trailforks',
+    'bikepackingkyrgyzstan.cc':'Bikepacking Kyrgyzstan', 'velomesto.kg':'Веломесто'
+  };
+  routesGrid.innerHTML = rideLibrary.map((ride,index) => {
+    const provider = providers[new URL(ride.url).hostname.replace(/^www\./,'')];
+    const start = ride.points.split(' → ')[0].replace(/^День 1: /,'');
+    return `<article id="ride-${index}" class="card">
+      <h3>${ride.title}</h3><p>Старт: ${start} · ${ride.km.toLocaleString('ru')} км · набор ${ride.climb === null ? 'уточните по треку' : ride.climb+' м'}</p>
+      <p class="meta">${rideCategories[ride.category]} · ${ride.days === 1 ? '1 день' : '3 дня'}</p>
+      <p>${ride.points}</p><p>${ride.detail}</p><div class="route-actions"><a href="${ride.url}">Открыть на ${provider}</a>
+      <a href="./selection.html?surface=${ride.category}">Подобрать велосипед</a></div></article>`;
+  }).join('');
+  const filters = document.getElementById('ride-filters');
+  function filterRides() {
+    const {surface, days} = filters.elements;
+    let count = 0;
+    rideLibrary.forEach((ride,index) => {
+      const match = (!surface.value || ride.category === surface.value)
+        && (!days.value || ride.days === Number(days.value));
+      routesGrid.children[index].hidden = !match;
+      if (match) count++;
+    });
+    document.getElementById('ride-count').textContent = count ? 'Маршрутов: '+count : 'Таких маршрутов пока нет. Измените покрытие или длительность.';
+  }
+  filters.addEventListener('change',filterRides);
+  filters.addEventListener('reset',() => requestAnimationFrame(filterRides));
+  filterRides();
 }
 
 const expeditionGrid = document.getElementById('expedition-grid');
