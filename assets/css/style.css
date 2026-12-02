@@ -705,3 +705,22 @@ body[data-page=home] .header nav { grid-template-columns: repeat(3,minmax(0,1fr)
 .route-guide-nav .language-link { font-weight:750; display:inline-flex; align-items:center; min-height:44px; }
 .en-quick-intro p { max-width:65ch; margin-block:.75rem; }
 .ride-cover-photo .cover-copy h1 { overflow-wrap:normal; }
+
+.fit-notice {color:var(--muted);margin-block:.55rem;}
+.fit-advanced {grid-column:1/-1;min-width:0;}
+.fit-advanced > summary {cursor:pointer;font-weight:750;min-height:44px;align-content:center;}
+.fit-advanced-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:1rem;margin-block:.55rem;}
+.fit-complete-bikes {margin-top:1.25rem;padding:1rem;border:1px solid var(--soft-border);border-radius:var(--panel-radius);background:var(--surface);}
+.fit-complete-bikes h4 {margin:.9rem 0 .3rem;}
+.fit-matches {padding-left:1.15rem;margin-block:.38rem;}
+.fit-matches li {margin-bottom:.7rem;}
+.fit-sources {font-size:.85rem;}
+
+.home-start-links {width:min(1500px,calc(100% - 2 * var(--page-gutter)));margin:1.2rem auto 0;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;}
+.home-start-links a {min-width:0;display:grid;gap:.15rem;align-content:center;min-height:58px;
+  padding:.68rem .84rem;border:1px solid var(--soft-border);border-radius:var(--control-radius);
+  background:var(--surface);text-decoration:none;line-height:1.23;}
+.home-start-links a:hover strong {text-decoration:underline;}
+.home-start-links a span {color:var(--muted);font-size:.8rem;font-weight:500;}
+@media(max-width:430px){.home-start-links a {padding:.6rem;font-size:.92rem;}}

@@ -1,0 +1,304 @@
+{
+  "verifiedOn": "2026-12-02",
+  "models": [
+    {
+      "brand": "Aspect",
+      "name": "ALLROAD PRO",
+      "year": 2025,
+      "surfaces": [
+        "road",
+        "roadpacking",
+        "gravel"
+      ],
+      "styles": [
+        "touring",
+        "endurance",
+        "race",
+        "commute"
+      ],
+      "sizes": [
+        {
+          "label": "M",
+          "min": 169,
+          "max": 181
+        },
+        {
+          "label": "L",
+          "min": 179,
+          "max": 191
+        },
+        {
+          "label": "XL",
+          "min": 189,
+          "max": 200
+        }
+      ],
+      "source": "https://aspect-bikes.ru/upload/media/aspect-catalog-2025.pdf#page=53",
+      "sizeSource": "https://aspect-bikes.ru/upload/media/aspect-catalog-2025.pdf",
+      "limit": {
+        "basis": "system",
+        "kg": 120,
+        "source": "https://aspect-bikes.ru/upload/media/manual.pdf#page=48",
+        "general": true
+      }
+    },
+    {
+      "brand": "Aspect",
+      "name": "ALLROAD PRO",
+      "year": 2026,
+      "surfaces": [
+        "road",
+        "roadpacking",
+        "gravel"
+      ],
+      "styles": [
+        "touring",
+        "endurance",
+        "race",
+        "commute"
+      ],
+      "sizes": [
+        {
+          "label": "M",
+          "min": 169,
+          "max": 181
+        },
+        {
+          "label": "L",
+          "min": 179,
+          "max": 191
+        },
+        {
+          "label": "XL",
+          "min": 189,
+          "max": 200
+        }
+      ],
+      "source": "https://www.aspect-bikes.ru/catalog/aspect-allroad-pro/",
+      "sizeSource": "https://www.aspect-bikes.ru/upload/media/aspect-catalog-2026.pdf#page=69",
+      "limit": {
+        "basis": "system",
+        "kg": 120,
+        "source": "https://aspect-bikes.ru/upload/media/manual.pdf#page=48",
+        "general": true
+      }
+    },
+    {
+      "brand": "Aspect",
+      "name": "GLIDER",
+      "year": 2026,
+      "surfaces": [
+        "road"
+      ],
+      "styles": [
+        "commute",
+        "comfort"
+      ],
+      "sizes": [
+        {
+          "label": "M",
+          "min": 169,
+          "max": 181
+        },
+        {
+          "label": "L",
+          "min": 179,
+          "max": 191
+        }
+      ],
+      "source": "https://www.aspect-bikes.ru/catalog/aspect-glider/",
+      "sizeSource": "https://www.aspect-bikes.ru/upload/media/aspect-catalog-2026.pdf",
+      "limit": {
+        "basis": "system",
+        "kg": 120,
+        "source": "https://aspect-bikes.ru/upload/media/manual.pdf#page=48",
+        "general": true
+      }
+    },
+    {
+      "brand": "SHULZ",
+      "name": "Wanderer",
+      "year": null,
+      "surfaces": [
+        "road",
+        "roadpacking",
+        "gravel"
+      ],
+      "styles": [
+        "touring",
+        "endurance",
+        "commute",
+        "comfort"
+      ],
+      "sizes": [
+        {
+          "label": "S",
+          "min": 159,
+          "max": 173
+        },
+        {
+          "label": "M",
+          "min": 170,
+          "max": 185
+        },
+        {
+          "label": "L",
+          "min": 183,
+          "max": 195
+        }
+      ],
+      "source": "https://shulz.ru/catalog/bikes/gravel-touring/shulz-wanderer/1456",
+      "sizeSource": "https://shulz.ru/catalog/bikes/gravel-touring/shulz-wanderer/1456",
+      "limit": {
+        "basis": "unspecified",
+        "kg": 120,
+        "source": "https://shulz.ru/catalog/bikes/gravel-touring/shulz-wanderer/1456"
+      },
+      "clearanceMm": 50
+    },
+    {
+      "brand": "SHULZ",
+      "name": "Boys Don’t Cry",
+      "year": null,
+      "surfaces": [
+        "roadpacking",
+        "gravel"
+      ],
+      "styles": [
+        "touring",
+        "endurance",
+        "comfort"
+      ],
+      "sizes": [
+        {
+          "label": "S",
+          "min": 159,
+          "max": 173
+        },
+        {
+          "label": "M",
+          "min": 170,
+          "max": 185
+        },
+        {
+          "label": "L",
+          "min": 183,
+          "max": 195
+        }
+      ],
+      "source": "https://shulz.ru/catalog/bikes/mtb/shulz-boys-dont-cry/1726",
+      "sizeSource": "https://shulz.ru/catalog/bikes/mtb/shulz-boys-dont-cry/1726",
+      "limit": {
+        "basis": "unspecified",
+        "kg": 120,
+        "source": "https://shulz.ru/catalog/bikes/mtb/shulz-boys-dont-cry/1726"
+      }
+    },
+    {
+      "brand": "SHULZ",
+      "name": "Lone Ranger",
+      "year": null,
+      "surfaces": [
+        "rough",
+        "gravel"
+      ],
+      "styles": [
+        "touring",
+        "endurance",
+        "comfort"
+      ],
+      "sizes": [
+        {
+          "label": "S",
+          "min": 159,
+          "max": 173
+        },
+        {
+          "label": "M",
+          "min": 170,
+          "max": 185
+        },
+        {
+          "label": "L",
+          "min": 183,
+          "max": 195
+        }
+      ],
+      "source": "https://shulz.ru/catalog/bikes/mtb/shulz-lone-ranger/1724",
+      "sizeSource": "https://shulz.ru/catalog/bikes/mtb/shulz-lone-ranger/1724",
+      "limit": {
+        "basis": "unspecified",
+        "kg": 120,
+        "source": "https://shulz.ru/catalog/bikes/mtb/shulz-lone-ranger/1724"
+      }
+    },
+    {
+      "brand": "SHULZ",
+      "name": "Roadkiller Disk",
+      "year": null,
+      "surfaces": [
+        "road"
+      ],
+      "styles": [
+        "commute",
+        "endurance",
+        "comfort"
+      ],
+      "sizes": [
+        {
+          "label": "M",
+          "min": 165,
+          "max": 180
+        },
+        {
+          "label": "L",
+          "min": 180,
+          "max": 210
+        }
+      ],
+      "source": "https://shulz.ru/catalog/bikes/road/shulz-roadkiller-disk/471",
+      "sizeSource": "https://shulz.ru/catalog/bikes/road/shulz-roadkiller-disk/471",
+      "limit": {
+        "basis": "unspecified",
+        "kg": 120,
+        "source": "https://shulz.ru/catalog/bikes/road/shulz-roadkiller-disk/471"
+      }
+    },
+    {
+      "brand": "SHULZ",
+      "name": "I Am Single",
+      "year": null,
+      "surfaces": [
+        "road"
+      ],
+      "styles": [
+        "commute",
+        "comfort"
+      ],
+      "sizes": [
+        {
+          "label": "S",
+          "min": 159,
+          "max": 173
+        },
+        {
+          "label": "M",
+          "min": 173,
+          "max": 185
+        },
+        {
+          "label": "L",
+          "min": 183,
+          "max": 195
+        }
+      ],
+      "source": "https://shulz.ru/catalog/bikes/road/shulz-i-am-single/1762",
+      "sizeSource": "https://shulz.ru/catalog/bikes/road/shulz-i-am-single/1762",
+      "limit": {
+        "basis": "unspecified",
+        "kg": 100,
+        "source": "https://shulz.ru/catalog/bikes/road/shulz-i-am-single/1762"
+      }
+    }
+  ]
+}

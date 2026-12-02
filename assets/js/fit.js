@@ -5,6 +5,47 @@ const escapeHtml = value => String(value).replace(/[&<>"']/g, char =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 const byId = new Map(frames.map(frame => [frame.id,frame]));
 const frameSpec = frame => frameDetails[frame.id]?.spec || frame.url;
+const readyBikes = fetch('./data/fit-bikes.json',{cache:'no-cache'}).then(response => {
+  if (!response.ok) throw Error('Bike data unavailable');
+  return response.json();
+}).then(data => Array.isArray(data.models) ? data : null).catch(() => null);
+const fmtKg = x => x.toLocaleString('ru',{maximumFractionDigits:1});
+let fitRequest = 0;
+
+function readyBikeResults(data, input) {
+  if (!data) return '<p>Таблицы производителей сейчас не загрузились. Модели не проверены, можно ориентироваться на тип велосипеда ниже.</p>';
+  const tally = {size:0, overload:0, tire:0, 'tire-unknown':0};
+  const good = [], partial = [];
+  for (const model of data.models) {
+    const fit = assessBike(model, input);
+    if (Object.hasOwn(tally, fit.status)) tally[fit.status]++;
+    if (!fit.sizes) continue;
+    const label = escapeHtml([model.brand,model.name,model.year].filter(Boolean).join(' '));
+    const sizes = fit.sizes.map(s => escapeHtml(s.label)).join(' / ');
+    let detail = 'Лимит нагрузки не подтверждён.';
+    if (fit.status === 'load-checked') {
+      detail = 'Расчёт: '+fmtKg(fit.totalKg)+' кг при лимите '+fmtKg(fit.limit.kg)+' кг'+(fit.limit.general?' по общему руководству марки.':'.');
+    } else if (fit.status === 'load-incomplete') {
+      detail = 'Лимит '+fmtKg(fit.limit.kg)+' кг '+(fit.limit.general?'по общему руководству марки ': '')+'считается вместе с велосипедом и грузом. Для проверки нужны обе массы.';
+    } else if (fit.limit?.basis === 'unspecified') {
+      detail = 'В карточке: «подходит для веса до '+fmtKg(fit.limit.kg)+' кг». Полная масса и отдельный лимит груза не подтверждены.';
+    } else if (fit.status === 'rider-checked') {
+      detail = 'Сверен только вес велосипедиста. Полная нагрузка не подтверждена.';
+    }
+    if (model.clearanceMm) detail += ' До '+model.clearanceMm+' мм на 700C без крыльев.';
+    const link = (href, text) => '<a href="'+escapeHtml(href)+'">'+text+'</a>';
+    const row = '<li><strong>'+link(model.source,label)+'</strong> · Размер '+sizes+'<br>'+escapeHtml(detail)+
+      '<br><span class="fit-sources">'+link(model.sizeSource,'Ростовка')+(model.limit?.source?' · '+link(model.limit.source,'Источник нагрузки'):'')+'</span></li>';
+    (fit.status === 'load-checked' ? good : partial).push(row);
+  }
+  const exclusions = [tally.size && ('вне ростовки: '+tally.size),tally.overload && ('выше опубликованного значения веса: '+tally.overload),
+    tally.tire && ('недостаточный зазор для покрышки: '+tally.tire),tally['tire-unknown'] && ('зазор не подтверждён: '+tally['tire-unknown'])].filter(Boolean);
+  return (good.length?'<h4>По введённым данным в пределах опубликованных диапазонов</h4><ul class="fit-matches">'+good.join('')+'</ul>':'')+
+    (partial.length?'<h4>Ростовка подходит, нагрузку нужно проверить</h4><ul class="fit-matches">'+partial.join('')+'</ul>':'')+
+    (!good.length&&!partial.length?'<p>В проверенной базе нет совпадения с этими условиями. Это не значит, что подходящего велосипеда не существует. Ниже тип велосипеда и параметры для дальнейшего поиска.</p>':'')+
+    (exclusions.length?'<p class="fit-notice">Не показаны: '+exclusions.join(' · ')+'.</p>':'');
+}
+
 
 const configurations = {
   road: {
@@ -66,15 +107,22 @@ for (const preset of fitPresets) {
   });
   get('fit-presets').append(button);
 }
-bikeFitForm.addEventListener('submit',event => {
+bikeFitForm.addEventListener('submit',async event => {
   event.preventDefault();
   const input = Object.fromEntries(new FormData(event.currentTarget));
   const {route,height,weight,luggage,reuse} = recommend(input);
   const result = get('fit-result');
+  const id = ++fitRequest;
+  const data = await readyBikes;
+  if (id !== fitRequest) return;
+  const bikeInput = {height,weight,luggage:input.luggage===''?null:luggage,
+    bikeWeight:input.bikeWeight===''?null:Number(input.bikeWeight),tire:Number(input.tire),style:input.style,surface:input.surface};
+  const completeBikes = readyBikeResults(data,bikeInput);
   const routeExample = selectedRouteExample || kyrgyzRoutes[input.surface];
   const candidates = input.surface === 'gravel' ? [...new Set([...route.models, ...Object.keys(frameSpecs).filter(id => byId.get(id)?.t === 'G')])] : route.models;
   const models = candidates.filter(id => {
     const spec = frameSpecs[id];
+    if (!byId.has(id)) return false;
     const sizeMatches = !spec?.sizes || spec.sizes.some(([min,max]) => height >= min && height <= max);
     return sizeMatches && (!input.tire || (spec?.clearanceMm ?? 0) >= Number(input.tire))
       && (!input.budget || (spec?.kitUsd ?? Infinity) <= Number(input.budget)*(input.budgetCurrency === 'KGS' ? 1/priceRates.USD : 1));
@@ -82,7 +130,7 @@ bikeFitForm.addEventListener('submit',event => {
     const frame = byId.get(id);
     const spec = frameSpecs[id];
     const size = spec?.sizes?.find(([min,max]) => height >= min && height <= max);
-    const facts = [size && 'ростовка '+size[2],spec?.clearanceMm && 'до '+spec.clearanceMm+' мм (700C)',spec?.kitUsd && dualPrice([spec.kitUsd],'USD')+' по источнику'].filter(Boolean);
+    const facts = [size ? 'по росту '+size[2] : 'нет подтверждённой ростовки',spec?.clearanceMm && 'зазор до '+spec.clearanceMm+' мм по источнику',spec?.kitUsd && dualPrice([spec.kitUsd],'USD')+' по источнику'].filter(Boolean);
     return '<li><a href="'+escapeHtml(spec?.source || frameSpec(frame))+'">'+escapeHtml(frame.brand+' '+frame.model)+'</a>'+ (facts.length ? ' · '+facts.join(' · ') : '') +'</li>';
   }).join('') || '<li>Среди моделей с известными параметрами совпадений нет. Проверьте допуски и цену у производителя.</li>';
   const distanceTip = Number(input.distance) >= 100 ? 'Для 100 км и больше проверьте удобство нескольких хватов и доступ к воде с багажом.' : '';
@@ -92,9 +140,14 @@ bikeFitForm.addEventListener('submit',event => {
     'Велосипедист и багаж вместе весят '+(weight+luggage).toLocaleString('ru',{maximumFractionDigits:1})+
     ' кг. Добавьте массу велосипеда и всё, что не учли в багаже.';
   result.innerHTML = `<h3>${route.title}</h3>
+    <section class="fit-complete-bikes" aria-labelledby="complete-bikes-title">
+      <h3 id="complete-bikes-title">Готовые велосипеды: Aspect и SHULZ</h3>
+      <p class="fit-notice">Это ориентир, не подтверждение посадки или безопасности. Бюджет в анкете относится только к фреймсетам.</p>
+      ${completeBikes}
+    </section>
     <p>${input.model.trim() ? 'Текущий велосипед: '+escapeHtml(input.model.trim())+'. ' : ''}${reuse}</p>
     <div class="result-grid">
-      <article><h3>Рама</h3><p>Для роста ${height} см найдите размер в таблице конкретной рамы. Сверьте длину ноги, standover и диапазон высоты седла.</p><ul>${models}</ul></article>
+      <article><h3>Рама</h3><p>Сверьте длину ноги, standover и диапазон высоты седла.</p><details><summary>Справочный список фреймсетов</summary><p>Это не подтверждённые совпадения по нагрузке и посадке.</p><ul>${models}</ul></details></article>
       <article><h3>Трансмиссия</h3><p>${route.gears} Сверьте барабан, каретку и совместимость манеток, переключателя и кассеты.</p><p class="example">Пример: ${route.gearExample}.</p></article>
       <article><h3>Покрышки</h3><p>${route.tires} Сверьте посадочный диаметр, ширину обода и зазор в раме и вилке.</p><p class="example">Пример: ${route.tireExample}.</p></article>
     </div>

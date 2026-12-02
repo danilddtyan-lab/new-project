@@ -8,15 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./assets/css/style.css?v=29">
+<link rel="stylesheet" href="./assets/css/style.css?v=32">
 <script defer src="./assets/js/site.js?v=12"></script>
 <script defer src="./assets/js/catalog.js?v=29"></script>
 <script defer src="./assets/js/popular.js?v=12"></script>
 <script defer src="./assets/js/routes.js?v=13"></script>
 <script defer src="./assets/js/frame-specs.js?v=7"></script>
-<script defer src="./assets/js/fit-presets.js"></script>
+<script defer src="./assets/js/fit-presets.js?v=2"></script>
 <script defer src="./assets/js/prices.js"></script>
-<script defer src="./assets/js/fit.js?v=15"></script>
+<script defer src="./assets/js/fit-matching.js"></script>
+<script defer src="./assets/js/fit.js?v=16"></script>
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
 </head>
 <body data-page="selection">
@@ -36,6 +37,7 @@
 <h2>Анкета велосипедиста</h2>
 <div class="preset-list" id="fit-presets" role="group" aria-label="Готовые сценарии"></div>
 <p id="preset-status" role="status"></p>
+<p class="fit-notice">Это предварительный подбор. Ростовку, посадку и ограничения нагрузки проверьте до покупки.</p>
 <form id="fit-form">
 <label>Где катаетесь?
         <select aria-describedby="surface-example" name="surface" required="">
@@ -47,12 +49,16 @@
 <option value="sand">Песок и рыхлый снег</option>
 </select>
 </label>
-<label>Рост, см<input max="220" min="130" name="height" placeholder="175" required="" type="number"/></label>
-<label>Вес, кг<input max="200" min="35" name="weight" placeholder="75" required="" step="0.1" type="number"/></label>
+<label>Рост, см<input min="1" name="height" step="0.1" inputmode="decimal" placeholder="175" required type="number"></label>
+<label>Вес велосипедиста, кг<input min="0.1" name="weight" placeholder="75" required step="0.1" inputmode="decimal" type="number"></label>
+<label>Задача
+<select name="style"><option value="">Любая</option><option value="touring">Велопоход с багажом</option><option value="endurance">Длинные поездки</option><option value="race">Гравийные и шоссейные гонки</option><option value="enduro">Эндуро / технический трейл</option><option value="commute">Город и поездки на работу</option><option value="comfort">Спокойные прогулки</option></select>
+</label>
+<details class="fit-advanced"><summary>Уточнить нагрузку, размеры и бюджет</summary>
+<div class="fit-advanced-grid">
 <label>Какой велосипед сейчас?
-        <select name="bike" required="">
-<option value="">Выберите тип</option>
-<option value="none">Пока нет велосипеда</option>
+        <select name="bike">
+<option value="none">Пока нет велосипеда или не указано</option>
 <option value="road">Шоссейный или городской</option>
 <option value="gravel">Гравийный или туристический</option>
 <option value="rough">MTB / хардтейл</option>
@@ -61,13 +67,14 @@
 </select>
 </label>
 <label>Марка, модель и год <small>необязательно</small><input maxlength="100" name="model" placeholder="Например, Marin Four Corners 2024"/></label>
-<label>Багаж, кг <small>необязательно</small><input max="100" min="0" name="luggage" placeholder="Например, 12" step="0.1" type="number"/></label>
-<label>Стиль езды<select name="style"><option value="">Любой</option><option value="touring">Велопоход с багажом</option><option value="endurance">Длинные поездки</option><option value="enduro">Эндуро / трейл</option><option value="commute">Поездки по городу</option></select></label>
+<label>Груз, кг <small>Вода, сумки и снаряжение. Введите 0, если груза нет.</small><input min="0" name="luggage" placeholder="Например, 12" step="0.1" type="number"/></label>
 <label>Дистанция за день, км<input name="distance" type="number" min="1" max="500"></label>
 <label>Ширина покрышки, мм<input name="tire" type="number" min="25" max="130"></label>
 <label>Бюджет на фреймсет<input name="budget" type="number" min="1" max="1750000"></label>
 <label>Валюта бюджета<select name="budgetCurrency"><option value="USD">USD</option><option value="KGS">Сом</option></select></label>
 <label>Длина ноги по внутренней стороне, см <small>Измерьте босиком от пола до промежности</small><input name="inseam" type="number" min="50" max="115"></label>
+<label>Масса конкретного велосипеда, кг <small>Только если известна для выбранной комплектации</small><input min="0.1" name="bikeWeight" step="0.1" type="number"></label>
+</div></details>
 <div aria-live="polite" class="surface-example" id="surface-example">
 <p>Выберите, где ездите чаще всего, чтобы увидеть пример маршрута в Кыргызстане.</p>
 </div>
