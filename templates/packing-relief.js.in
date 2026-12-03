@@ -1,0 +1,101 @@
+    // One cropped grid from the real Bishkek atlas. Nothing is downloaded during the intro.
+    function buildHomeRelief(T, data, en, mobile) {
+      const {columns,rows,elevation,bounds,places}=data;
+      const half=11, size=half*2, clearance=.105, base=680, vertical=.00094;
+      const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+      // Match the exact diagonal and interpolation used by PlaneGeometry so
+      // the route and marker don't cut through ridges between DEM samples.
+      function metresAt(x,z) {
+        const col=clamp((x+half)/size*(columns-1),0,columns-1);
+        const row=clamp((z+half)/size*(rows-1),0,rows-1);
+        const i=Math.min(columns-2,Math.floor(col)),j=Math.min(rows-2,Math.floor(row));
+        const u=col-i,v=row-j,k=j*columns+i;
+        const a=elevation[k],b=elevation[k+1],c=elevation[k+columns],d=elevation[k+columns+1];
+        return u+v<=1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
+      }
+      const heightAt=(x,z)=>(metresAt(x,z)-base)*vertical;
+      const geometry=new T.PlaneGeometry(size,size,columns-1,rows-1);
+      geometry.rotateX(-Math.PI/2);
+      const points=geometry.getAttribute('position');
+      for(let i=0;i<points.count;i++)points.setY(i,(elevation[i]-base)*vertical);
+      points.needsUpdate=true;
+      geometry.computeVertexNormals();
+      geometry.computeBoundingSphere();
+
+      // Reuse the live atlas's natural elevation colours and northwest lighting
+      // direction. Shade the texture once, not as the page scrolls.
+      const stops=[
+        [300,[180,202,164]],[1200,[190,205,167]],[1900,[208,209,169]],[2400,[223,209,170]],
+        [3000,[202,186,155]],[3650,[185,177,163]],[4300,[225,222,212]],[4900,[243,243,236]]
+      ];
+      const raster=document.createElement('canvas'), rasterSize=mobile?160:224;
+      raster.width=raster.height=rasterSize;
+      const rc=raster.getContext('2d'), pixels=rc.createImageData(rasterSize,rasterSize);
+      const light=.63, step=size/(columns-1);
+      for(let y=0;y<rasterSize;y++)for(let x=0;x<rasterSize;x++){
+        const wx=x/(rasterSize-1)*size-half,wz=y/(rasterSize-1)*size-half;
+        const metres=metresAt(wx,wz);
+        const dx=(heightAt(wx+step,wz)-heightAt(wx-step,wz))/(2*step);
+        const dz=(heightAt(wx,wz+step)-heightAt(wx,wz-step))/(2*step);
+        const slope=(light*dx+.66+light*dz)/Math.hypot(dx,1,dz);
+        const shade=clamp(1.02+(slope-.66)*.42,.66,1.18);
+        let k=0;
+        while(k<stops.length-2&&metres>stops[k+1][0])k++;
+        const [h0,c0]=stops[k],[h1,c1]=stops[k+1],u=clamp((metres-h0)/(h1-h0),0,1);
+        const p=4*(y*rasterSize+x);
+        for(let i=0;i<3;i++)pixels.data[p+i]=Math.round((c0[i]+u*(c1[i]-c0[i]))*shade);
+        pixels.data[p+3]=255;
+      }
+      rc.putImageData(pixels,0,0);
+      const drawing=document.createElement('canvas'), resolution=mobile?768:1024;
+      drawing.width=drawing.height=resolution;
+      const ctx=drawing.getContext('2d');
+      ctx.drawImage(raster,0,0,resolution,resolution);
+      ctx.scale(resolution/(columns-1),resolution/(rows-1));
+
+      // Actual DEM isolines: intersect each triangle with a 250 m height interval.
+      // No synthetic roads, rivers or cartographic landmarks are added.
+      ctx.beginPath();
+      function contours(triangle) {
+        const low=Math.min(...triangle.map(p=>p[2])), high=Math.max(...triangle.map(p=>p[2]));
+        for(let level=Math.ceil(low/250)*250;level<=high;level+=250){
+          const crossings=[];
+          for(let i=0;i<3;i++){
+            const [x,y,a]=triangle[i],[u,v,b]=triangle[(i+1)%3];
+            if((a<level)===(b<level))continue;
+            const t=(level-a)/(b-a);
+            crossings.push([x+(u-x)*t,y+(v-y)*t]);
+          }
+          if(crossings.length===2){ctx.moveTo(...crossings[0]);ctx.lineTo(...crossings[1]);}
+        }
+      }
+      for(let y=0;y<rows-1;y++)for(let x=0;x<columns-1;x++){
+        const k=y*columns+x;
+        const a=[x,y,elevation[k]],b=[x+1,y,elevation[k+1]],c=[x,y+1,elevation[k+columns]],d=[x+1,y+1,elevation[k+columns+1]];
+        contours([a,b,c]); contours([b,c,d]);
+      }
+      ctx.strokeStyle='#5e574c77'; ctx.lineWidth=.065; ctx.stroke();
+      const [west,south,east,north]=bounds;
+      ctx.textAlign='center'; ctx.font='650 1.02px sans-serif'; ctx.lineWidth=.23;
+      ctx.strokeStyle='#f9f3dc'; ctx.fillStyle='#213944';
+      for(const [lon,lat,ru,english] of places){
+        const x=(lon-west)/(east-west)*(columns-1),y=(north-lat)/(north-south)*(rows-1);
+        const label=en?english:ru;
+        ctx.strokeText(label,x,y); ctx.fillText(label,x,y);
+      }
+      const texture=new T.CanvasTexture(drawing); texture.encoding=T.sRGBEncoding;
+
+      // Preserve the schematic horizontal trace, but drape every sample
+      // along the triangles of the real relief, not just its waypoints.
+      function routeCurve(xy) {
+        const flat=new T.CatmullRomCurve3(xy.map(([x,z])=>new T.Vector3(x,0,z)));
+        return new class extends T.Curve {
+          getPoint(t,out=new T.Vector3()){
+            flat.getPoint(t,out);
+            out.y=heightAt(out.x,out.z)+clearance;
+            return out;
+          }
+        }();
+      }
+      return {geometry,texture,heightAt,metresAt,routeCurve,clearance};
+    }

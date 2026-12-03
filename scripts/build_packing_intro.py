@@ -1,6 +1,7 @@
 """Render the photo, bike journey and preserved bilingual packing notes."""
 
 from html import escape
+import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,18 +26,18 @@ COPY = {
                TAG='Мастерская', INTRO='Велосипед готов к поездке.', CTA='Поездки на выходные',
                BIKE_ALT='Бордовый велосипед с сумками и розовой флягой', LOADING='Подготовка 3D-сцены',
                DETAILS='Крупные планы велосипеда', FRAME='Рама', DRIVE='Трансмиссия', WHEELS='Колёса', BARS='Руль',
-               DEMO='Условная карта и цифры, не для навигации',
-               CITY='Городской', COUNTRY='Загородный', MOUNTAIN='Горный',
-               METRICS='Дистанция, набор высоты, время', PROFILE='Условный профиль высоты',
+               DEMO='Рельеф из атласа. Линии условные, не для навигации.', CREDIT_LABEL='Источник данных',
+               CITY='Долина', COUNTRY='Предгорья', MOUNTAIN='Горы',
+               METRICS='Высота рельефа', PROFILE='Высота рельефа вдоль условной линии',
                list_title='Что лежит в сумках'),
     'en': dict(BRAND='Veloburo', NAV='Veloburo guide', BIKES='Bikes',
                RIDES='Routes', SERVICE='Service', CONTACT='Contact', SKIP='Skip intro',
                TAG='Workshop', INTRO='Packed for the ride.', CTA='Weekend rides',
                BIKE_ALT='Burgundy bike with black bags and a pink bottle', LOADING='Preparing the 3D scene',
                DETAILS='Bike close-ups', FRAME='Frame', DRIVE='Drivetrain', WHEELS='Wheels', BARS='Handlebar',
-               DEMO='Illustrative map and figures. Not for navigation.',
-               CITY='City', COUNTRY='Countryside', MOUNTAIN='Mountain',
-               METRICS='Distance, elevation gain, time', PROFILE='Illustrative elevation profile',
+               DEMO='Atlas terrain. Illustrative lines, not for navigation.', CREDIT_LABEL='Terrain data source',
+               CITY='Valley', COUNTRY='Foothills', MOUNTAIN='Mountains',
+               METRICS='Terrain elevation', PROFILE='Terrain elevation along the illustrative line',
                list_title='What goes in each bag'),
 }
 
@@ -56,7 +57,16 @@ def render_scene(lang):
         scene = scene.replace(f'%%{key}%%', escape(text, quote=True))
     scripts = '\n'.join(f'<script defer crossorigin="anonymous" src="{url}"></script>' for url in CDN)
     journey = (ROOT / 'templates/packing-journey.js.in').read_text(encoding='utf-8').rstrip()
+    relief = (ROOT / 'templates/packing-relief.js.in').read_text(encoding='utf-8').rstrip()
+    dem = json.loads((ROOT / 'data/terrain/home-foothills.json').read_text(encoding='utf-8'))
+    # Only the shape and anchors go into the scene; credits are ordinary localized HTML.
+    shape = {key: dem[key] for key in ('columns', 'rows', 'elevation', 'bounds', 'places')}
     return (scene.replace('%%JOURNEY%%', journey)
+                 .replace('%%RELIEF%%', relief)
+                 .replace('%%DEM_DATA%%', json.dumps(shape, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c'))
+                 .replace('%%DEM_CREDIT%%', escape(dem['attribution']))
+                 .replace('%%DEM_NOTICE%%', escape(dem['liabilityNotice']))
+                 .replace('%%DEM_LICENSE%%', escape(dem['licenseUrl'], quote=True))
                  .replace('%%CDN%%', scripts)
                  .replace('%%BASE%%', '..' if lang == 'en' else '.'))
 

@@ -29,7 +29,11 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   const buttons=Array.from({length:3},(_,i)=>{const b=element(); b.dataset.ride=i; return b;});
   root.querySelector('.vb-choices').querySelectorAll=()=>buttons;
   const gradient={addColorStop:noop};
-  const ctx=new Proxy({}, {get:(_,key)=>key==='getImageData'?()=>({data:new Uint8Array(128*86*4)}):key.startsWith('create')?()=>gradient:noop});
+  const ctx=new Proxy({}, {get:(_,key)=>{
+    if(key==='createImageData')return (w,h)=>({data:new Uint8ClampedArray(w*h*4)});
+    if(key==='getImageData')return ()=>({data:new Uint8Array(128*86*4)});
+    return key.startsWith('create')?()=>gradient:noop;
+  }});
   const media={matches:reduce,addEventListener:noop};
   const warnings=[];
   let ticker, animator, renderer, drawCalls=0, intersection, now=0;
@@ -76,10 +80,23 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   assert.equal(marker.visible,false); assert.equal(camp.visible,false);
   step(.63);
   assert(marker.visible); assert.equal(camp.visible,false);
+  const relief=renderer.scene.getObjectByName('Bishkek DEM relief');
+  const dem=relief.geometry.getAttribute('position');
+  assert.equal(dem.count,57*57);
+  const heights=Array.from({length:dem.count},(_,i)=>dem.getY(i));
+  assert(Math.max(...heights)-Math.min(...heights)>3.5,'hills are geometry, not a printed texture');
+  function assertAboveSurface(){
+    const groundPoint=new T.Raycaster(new T.Vector3(marker.position.x,15,marker.position.z),new T.Vector3(0,-1,0)).intersectObject(relief)[0];
+    assert(groundPoint,'point lies on the relief');
+    const clearance=marker.position.y-groundPoint.point.y;
+    assert(clearance>.19&&clearance<.22,`actual offset over the mesh: ${clearance}`);
+  }
+  assertAboveSurface();
+  assert.match(root.querySelector('[data-terrain-alt]').textContent,/^≈ [\d\s,]+ (m|м)$/);
   assert.equal(renderer.scene.children[0].visible,false,'no photograph on the map');
   assert.equal(renderer.scene.getObjectByName('Rolling wheel 0'),undefined,'not a second bike');
   const point=marker.position.clone();
-  step(.70); step(.745);
+  step(.70); step(.745); assertAboveSurface();
   assert(marker.position.distanceTo(point)>.2);
   assert.equal(buttons[0].getAttribute('aria-pressed'),'true','the ride does not switch by itself');
   buttons[2].listeners.get('click')();
@@ -90,6 +107,7 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   const finish=marker.position.clone();
   assert(camp.visible,'clearing is already visible at the route end');
   assert(finish.distanceTo(new T.Vector3(camp.position.x,finish.y,camp.position.z))<.001);
+  assert(finish.y>camp.position.y&&finish.y-camp.position.y<.22,'the camp keeps end-of-route altitude');
   assert.equal(flame.visible,false,'fire does not precede the pitching sequence');
   step(.925);
   assert(camp.visible); assert(rainfly.visible);
@@ -131,5 +149,5 @@ async function run(width,height,lang,reduce,failedRenderer=false){
     await run(390,844,lang,true);
     await run(390,844,lang,false,true);
   }
-  console.log('Three.js r128 geometry: RU/EN, four camera sizes, dot, endpoint, fabric pitch, sparks, reverse scroll, fallback and paused rendering');
+  console.log('Three.js r128 geometry: RU/EN, four camera sizes, DEM geometry, draped dot, campsite altitude and pitching, reverse scroll, fallback and paused rendering');
 })().catch(err=>{console.error(err);process.exitCode=1;});

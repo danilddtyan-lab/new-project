@@ -25,7 +25,11 @@
 .vb-choices button { min-height:44px; padding:4px 8px; border:0; border-radius:8px; background:transparent; color:inherit; font:inherit; font-size:.83rem; cursor:pointer; }
 .vb-choices button[aria-pressed=true] { background:#dce4d4; text-decoration:underline; text-underline-offset:.25em; }
 .vb-profile { display:block; width:100%; height:39px; color:var(--vb-atlas-accent); }
-.vb-metrics { display:flex; gap:8px 14px; flex-wrap:wrap; font-weight:750; font-variant-numeric:tabular-nums; }
+.vb-metrics { font-weight:750; font-variant-numeric:tabular-nums; }
+.vb-credit { font-size:.72rem; color:#465147; }
+.vb-credit summary { min-height:44px; align-content:center; cursor:pointer; }
+.vb-credit p { max-height:18svh; overflow:auto; }
+.vb-credit a { text-decoration:underline; }
 .vb-fallback { position:absolute; width:min(73%,610px); inset:32% 0 auto; margin-inline:auto; z-index:1; }
 .vb-fallback img { width:100%; height:auto; display:block; filter:drop-shadow(0 16px 14px #151e2934); }
 .vb-ready .vb-fallback { display:none; }
@@ -98,7 +102,8 @@
       <div class="vb-choices" hidden>
         <small>%%DEMO%%</small>
         <div role="group" aria-label="%%RIDES%%"><button type="button" aria-pressed="true" data-ride="0">%%CITY%%</button><button type="button" aria-pressed="false" data-ride="1">%%COUNTRY%%</button><button type="button" aria-pressed="false" data-ride="2">%%MOUNTAIN%%</button></div>
-        <div class="vb-metrics" aria-label="%%METRICS%%"><span data-km></span><span data-gain></span><span data-time></span></div>
+        <div class="vb-metrics">%%METRICS%%: <span data-terrain-alt></span></div>
+        <details class="vb-credit"><summary>%%CREDIT_LABEL%%</summary><p lang="en">%%DEM_CREDIT%% %%DEM_NOTICE%% <a href="%%DEM_LICENSE%%">Copernicus WorldDEM-30</a> · <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>.</p></details>
         <svg class="vb-profile" role="img" aria-label="%%PROFILE%%" viewBox="0 0 240 42" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="1.5"/><circle r="3.3" fill="currentColor"/></svg>
       </div>
     </div>
@@ -135,13 +140,13 @@
     const words = en ? {
       tags:['WORKSHOP','DETAILS','ATLAS','THREE RIDES','CAMP'],
       titles:['Packed for the ride.','A closer look at the bike.','Follow the line.','Pick a different ride.','At the meadow. Camp goes up.'],
-      nodes:['Frame','Drivetrain','Wheels','Handlebar'], pins:['Start','Viewpoint','Coffee stop','Finish'],
-      areas:['CENTRE','RIVER DISTRICT','FOOTHILLS','HIGH RIDGE'], book:'Contact Veloburo', km:' km', m:' m', min:' min'
+      nodes:['Frame','Drivetrain','Wheels','Handlebar'], pins:['Start','On the way','Approach','Finish'],
+      book:'Contact Veloburo', m:' m'
     } : {
       tags:['МАСТЕРСКАЯ','ДЕТАЛИ','АТЛАС','ТРИ МАРШРУТА','ПРИВАЛ'],
       titles:['Велосипед готов к поездке.','Снаряжение и детали крупным планом.','Следуй за линией.','Выбери свой рельеф.','На поляне. Ставим лагерь.'],
-      nodes:['Рама','Трансмиссия','Колёса','Руль'], pins:['Старт','Смотровая','Кофе-пауза','Финиш'],
-      areas:['ЦЕНТР','ЗАРЕЧЬЕ','ПРЕДГОРЬЯ','ВЫСОКИЙ ГРЕБЕНЬ'], book:'Записаться в бюро', km:' км', m:' м', min:' мин'
+      nodes:['Рама','Трансмиссия','Колёса','Руль'], pins:['Старт','По пути','Подход','Финиш'],
+      book:'Записаться в бюро', m:' м'
     };
     const clamp = x => Math.max(0,Math.min(1,x));
     const ramp = (value,a,b) => clamp((value-a)/(b-a));
@@ -220,89 +225,36 @@
     }),0,.005,.63);
     mirror.rotation.x=-Math.PI/2; mirror.scale.y=-1;
 
-    // Illustrated terrain, not a real map. Palette and hierarchy echo the live atlas:
-    // parchment ground, sage woodland, blue water, shaded ridges and terracotta track.
-    const art=document.createElement('canvas'); art.width=art.height=mobile?768:1024;
-    const ctx=art.getContext('2d'); ctx.scale(art.width/1024,art.height/1024);
-    ctx.fillStyle='#e9e9dc'; ctx.fillRect(0,0,1024,1024);
-    ctx.lineJoin='round'; ctx.lineCap='round';
-    function trace(points,closed=false){
-      ctx.beginPath(); points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-      if(closed)ctx.closePath();
-    }
-    function stroke(points,color,width,closed=false){
-      trace(points,closed); ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
-    }
-    function fill(points,color){trace(points,true);ctx.fillStyle=color;ctx.fill();}
-    const ridge=(x,y,r,stretch,phase)=>Array.from({length:82},(_,i)=>{
-      const a=i/82*Math.PI*2;
-      const edge=r*(1+.14*Math.sin(a*3+phase)+.10*Math.cos(a*5-phase));
-      return [x+edge*Math.cos(a),y+edge*Math.sin(a)*stretch];
-    });
-    const terrain=[
-      [838,334,263,1.14,.42],[774,740,188,.84,1.02],[312,800,189,.74,2.1],[244,237,147,.67,.91]
-    ];
-    for(const [x,y,r,stretch,phase] of terrain){
-      const shape=ridge(x,y,r,stretch,phase);
-      const light=ctx.createLinearGradient(x-r,y-r,x+r,y+r);
-      light.addColorStop(0,'#fbf2da'); light.addColorStop(.50,'#c7c9ae'); light.addColorStop(1,'#858d78');
-      fill(shape,light);
-      for(let i=1;i<=13;i++)stroke(ridge(x,y,r*(.195+i*.058),stretch,phase),i%4?'#938c78af':'#716955bc',i%4?.94:1.55,true);
-    }
-    const woodland=[[530,265,54,.85,1.4],[477,714,88,.43,2.3],[674,602,66,.68,2.1],[129,552,65,.59,1.1],[425,200,50,.69,3.8]];
-    for(const [x,y,r,stretch,phase] of woodland){
-      fill(ridge(x,y,r,stretch,phase),'#b8c5a4');
-      for(let i=0;i<42;i++){
-        const a=i*2.399963, d=r*(.14+.62*(i%9)/9);
-        const u=x+Math.sin(a)*d,v=y+Math.cos(a)*d*stretch;
-        stroke([[u-1.6,v+1],[u,v-1.7],[u+1.6,v+1]],'#7f9573',.9);
-      }
-    }
-    const river=Array.from({length:88},(_,i)=>[618+Math.sin(i*.071)*82+Math.sin(i*.159)*26,i*12-18]);
-    stroke(river,'#a4ced1',15); stroke(river,'#4e8eaa',3.3);
-    const lake=ridge(682,544,42,.53,1.4);
-    fill(lake,'#79b9ca'); stroke(lake,'#598f9f',1.2,true);
-    const roads=[
-      [[8,425],[160,397],[298,418],[441,448],[554,445],[697,399],[827,418],[1019,374]],
-      [[128,15],[165,195],[222,323],[283,414],[303,491],[352,540],[489,660],[474,821],[517,1020]],
-      [[-4,685],[139,657],[245,663],[357,633],[457,668],[553,700],[681,733],[820,840],[1025,835]]
-    ];
-    for(const road of roads){stroke(road,'#b3a68e',5.8);stroke(road,'#fff8e4',3.6);}
-    for(let i=0;i<9;i++){
-      const n=i*15;
-      stroke([[94,347+n],[167,337+n],[225,363+n],[301,350+n]],'#9c9b8a',1.0);
-    }
-    // A restrained cartographic grid, dotted paths and outlined area names.
-    for(let s=64;s<1010;s+=128){
-      stroke([[s,0],[s,1024]],'#78847535',.7); stroke([[0,s],[1024,s]],'#78847535',.7);
-    }
-    ctx.setLineDash([6,5]);
-    stroke([[250,635],[326,571],[425,580],[528,525],[730,506]],'#917862',1.9);
-    stroke([[717,425],[752,371],[752,302],[800,228],[867,192]],'#917862',1.9);
-    ctx.setLineDash([]);
-    ctx.fillStyle='#263e45'; ctx.strokeStyle='#f6f0dc'; ctx.lineWidth=4.5;
-    ctx.font='650 19px sans-serif'; ctx.textAlign='center';
-    [[198,377],[451,513],[732,765],[835,162]].forEach(([x,y],i)=>{
-      ctx.strokeText(words.areas[i],x,y); ctx.fillText(words.areas[i],x,y);
-    });
-    const atlasTexture=new T.CanvasTexture(art); atlasTexture.encoding=T.sRGBEncoding; atlasTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    // Reference terrain is real; the three traces are editorial demonstrations.
+%%RELIEF%%
+    const relief=buildHomeRelief(T,%%DEM_DATA%%,en,mobile);
+    relief.texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     const atlas=new T.Group(); scene.add(atlas);
 %%JOURNEY%%
     const journey=buildJourney(T,scene,atlas,mobile);
-    const plane=mesh(atlas,new T.PlaneGeometry(22,22),new T.MeshBasicMaterial({map:atlasTexture,transparent:true,depthWrite:false,toneMapped:false}),0,-.025,0); plane.rotation.x=-Math.PI/2;
+    const plane=mesh(atlas,relief.geometry,new T.MeshBasicMaterial({
+      map:relief.texture,transparent:true,depthWrite:false,toneMapped:false
+    }));
+    plane.name='Bishkek DEM relief';
 
-    // X/Z points are in units of the 22 × 22 map. The readings are labelled demo only.
+    // X/Z points are editorial traces on the crop; never use them to navigate.
     const rides=[
-      {color:terracotta,km:18,gain:110,min:63,xy:[[-7,5],[-5,1],[-1,1],[1,-1],[0,-5],[4,-6]],h:[65,82,106,78,95,120]},
-      {color:'#285c4b',km:42,gain:420,min:142,xy:[[-8,4],[-5,5],[-1,3],[2,4],[5,1],[4,-3],[7,-5]],h:[75,113,102,217,198,325,420]},
-      {color:'#67415e',km:61,gain:1280,min:242,xy:[[-7,7],[-2,5],[1,1],[4,2],[6,-1],[4,-4],[7,-7]],h:[160,245,432,630,580,1050,1280]}
+      {color:terracotta,xy:[[-8,-7.0],[-5.7,-8.0],[-3.3,-7.5],[-.6,-7.2],[1.3,-6.8],[3.6,-5.7]]},
+      {color:'#285c4b',xy:[[-5.8,-7.4],[-3.9,-6.0],[-1.3,-4.7],[.1,-3.0],[.4,-1.0],[2.5,1.3]]},
+      {color:'#67415e',xy:[[-1.8,-7.2],[-2.8,-4.9],[-4.7,-1.5],[-4.0,1.3],[-2.3,3.8],[-1.4,6.7]]}
     ];
-    const segments=72, radial=5;
+    const segments=mobile?144:192, radial=5;
     rides.forEach(ride=>{
-      ride.curve=new T.CatmullRomCurve3(ride.xy.map(([x,z])=>V(x,.042,z)));
+      ride.curve=relief.routeCurve(ride.xy);
       ride.finish=ride.curve.getPointAt(1);
+      ride.campHeight=relief.heightAt(ride.finish.x,ride.finish.z);
+      ride.profile=Array.from({length:49},(_,i)=>{
+        const p=ride.curve.getPointAt(i/48); return relief.metresAt(p.x,p.z);
+      });
+      ride.minHeight=Math.min(...ride.profile);
+      ride.profileSpan=Math.max(50,Math.max(...ride.profile)-ride.minHeight);
       ride.light=new T.Group(); atlas.add(ride.light);
-      for(const [width,color,opacity,order] of [[.075,'#fdf4de',.88,3],[.045,ride.color,1,4]]) {
+      for(const [width,color,opacity,order] of [[.063,'#fdf4de',.88,3],[.039,ride.color,1,4]]) {
         const mat=new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false});
         const line=mesh(ride.light,new T.TubeGeometry(ride.curve,segments,width,radial,false),mat);
         line.renderOrder=order; line.userData.baseOpacity=opacity;
@@ -317,29 +269,22 @@
       const el=document.createElement('span'); el.textContent=value; el.hidden=true; labels.append(el); return el;
     });
     const profile=q('.vb-profile'), dot=profile.querySelector('circle'), path=profile.querySelector('path');
-    let active=0, lastPhase=-1, statsShown=false;
-    let stats={km:0,gain:0,min:0};
-    const setStats=()=> {
-      const n=v=>Math.round(v).toLocaleString(en?'en':'ru');
-      q('[data-km]').textContent=n(stats.km)+words.km;
-      q('[data-gain]').textContent='↑ '+n(stats.gain)+words.m;
-      q('[data-time]').textContent=n(stats.min)+words.min;
-    };
-    function profilePoint(t) {
-      const h=rides[active].h, p=clamp(t)*(h.length-1), i=Math.min(h.length-2,Math.floor(p));
-      return [4+232*clamp(t),37-31*mix(h[i],h[i+1],p-i)/Math.max(...h)];
+    let active=0, lastPhase=-1, lastHeight=-1;
+    const elevationReadout=q('[data-terrain-alt]');
+    function profilePoint(t,value) {
+      const ride=rides[active];
+      return [4+232*clamp(t),37-31*clamp((value-ride.minHeight)/ride.profileSpan)];
     }
-    function choose(index, animate=true) {
+    function choose(index) {
       active=index; const ride=rides[index];
       choices.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.ride)===index)));
-      path.setAttribute('d',ride.h.map((_,i)=>(i?'L':'M')+profilePoint(i/(ride.h.length-1)).join(' ')).join(' '));
+      path.setAttribute('d',ride.profile.map((value,i)=>(i?'L':'M')+profilePoint(i/(ride.profile.length-1),value).join(' ')).join(' '));
       profile.style.color=ride.color; pins.forEach((pin,i)=>pin.position.copy(ride.curve.getPointAt(marks[i])));
-      G.to(stats,{km:ride.km,gain:ride.gain,min:ride.min,duration:animate?.6:0,overwrite:true,onUpdate:setStats});
     }
     choices.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
       choose(Number(button.dataset.ride)); changedAt=performance.now(); dirty=true;
     }));
-    choose(0,false);
+    choose(0);
 
     // One scroll timeline. Drawing happens only while the scene is visible.
     G.registerPlugin(S);
@@ -360,7 +305,7 @@
       manualNode=true;cropNode(Number(button.dataset.node));dirty=true;
     }));
     const originalCTA=cta.textContent;
-    const labelPosition=V(0,0), routePos=V(0,0);
+    const labelPosition=V(0,0), routePos=V(0,0), routeWorld=V(0,0);
     function placeLabel(element,position,show) {
       labelPosition.copy(position).project(camera);
       const x=(labelPosition.x+1)*width/2, y=(1-labelPosition.y)*height/2;
@@ -399,12 +344,6 @@
         if(!detailImg.getAttribute('src')) detailImg.src=detailImg.dataset.inspectPhoto;
         if(!manualNode||activeNode<0)cropNode(Math.min(3,Math.floor(ramp(p,.18,.345)*4)));
       } else manualNode=false;
-      if (!choices.hidden && !statsShown) {
-        statsShown=true;
-        G.set(stats,{km:0,gain:0,min:0});
-        choose(active);
-      }
-      if(p<.44) statsShown=false;
       // Travel continuously along the selected track. Never jump back to start
       // just because the next caption appears; route changes remain explicit.
       const route=rides[active];
@@ -412,10 +351,12 @@
       glint.value=-.21+1.94*ramp(p,.045,.36);
       const travel=ramp(p,.465,.889);
       const onMap=mapIn*(1-finale); atlas.visible=mapIn>.015;
-      plane.material.opacity=mapIn*(1-.74*finale);
+      plane.material.opacity=mapIn*(1-.96*finale);
       plane.material.color.copy(mapTint.copy(unlitMap).lerp(duskMap,finale));
-      atlas.rotation.x=(1-mapIn)*-.32; atlas.position.y=-1.6*(1-mapIn);
+      atlas.rotation.x=(1-mapIn)*-.32; atlas.position.y=-1.6*(1-mapIn)-finale*1.1;
       route.curve.getPointAt(travel,routePos);
+      atlas.updateMatrix();
+      routeWorld.copy(routePos).applyMatrix4(atlas.matrix);
       journey.updateRide(route,travel,smooth(ramp(p,.47,.525))*(1-finale)*(.68+.32*redraw));
       journey.updateCamp(route,finale,time);
       // The original studio lights recede as the campfire takes over.
@@ -429,7 +370,10 @@
         }
       }
       pins.forEach((pin,i)=>{pin.visible=onMap>.13&&travel>=marks[i];});
-      const [x,y]=profilePoint(travel); dot.setAttribute('cx',x); dot.setAttribute('cy',y);
+      const altitude=relief.metresAt(routePos.x,routePos.z);
+      const [x,y]=profilePoint(travel,altitude); dot.setAttribute('cx',x); dot.setAttribute('cy',y);
+      const rounded=Math.round(altitude/10)*10;
+      if(rounded!==lastHeight){lastHeight=rounded;elevationReadout.textContent='≈ '+rounded.toLocaleString(en?'en':'ru')+words.m;}
       const photoOpacity=1-smooth(ramp(p,.354,.476));
       bike.visible=photoOpacity>.025;
       reliefMat.opacity=photoOpacity;
@@ -447,12 +391,12 @@
       // Move from the chase view into dusk. Widen only as needed on portrait displays
       // so the tent and the fire remain in frame together.
       const campDist=Math.max(6.1,1.87/(halfAngle*camera.aspect));
-      const chaseX=mix(.5+pointer.x*.48+Math.sin(p*8)*1.12,routePos.x+3.1,mapIn);
-      const chaseY=mix(2.07+pointer.y*.24,9.3,mapIn);
-      const chaseZ=mix(dist,routePos.z+6.6,mapIn);
+      const chaseX=mix(.5+pointer.x*.48+Math.sin(p*8)*1.12,routeWorld.x+3.1,mapIn);
+      const chaseY=mix(2.07+pointer.y*.24,routeWorld.y+8.7,mapIn);
+      const chaseZ=mix(dist,routeWorld.z+6.6,mapIn);
       const end=route.finish;
-      camera.position.set(mix(chaseX,end.x+1.15,finale),mix(chaseY,1.63+.14*campDist,finale),mix(chaseZ,end.z+campDist,finale));
-      target.set(mix(routePos.x*mapIn,end.x-.12,finale),mix(mix(1.01,atlas.position.y+.10,mapIn),.52,finale),mix(routePos.z*mapIn,end.z-.20,finale));
+      camera.position.set(mix(chaseX,end.x+1.15,finale),mix(chaseY,route.campHeight+1.63+.14*campDist,finale),mix(chaseZ,end.z+campDist,finale));
+      target.set(mix(routeWorld.x*mapIn,end.x-.12,finale),mix(mix(1.01,routeWorld.y+.12,mapIn),route.campHeight+.52,finale),mix(routeWorld.z*mapIn,end.z-.20,finale));
       camera.lookAt(target); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
       [V(-.17,1.70,0),V(-.53,.61,0),V(-1.49,.62,0),V(.79,2.03,0)].forEach((v,i)=>placeLabel(nodeNames[i],bike.localToWorld(v),boom>.64));
       pins.forEach((pin,i)=>placeLabel(nodeNames[4+i],atlas.localToWorld(pin.position.clone().add(V(0,.42))),onMap>.8&&pin.visible));

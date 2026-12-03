@@ -240,7 +240,7 @@
           camp.visible=progress>.010; if(!camp.visible)return;
           ride.curve.getPointAt(1,endpoint);
           ride.curve.getPointAt(.94,approach).sub(endpoint);
-          camp.position.set(endpoint.x,.001,endpoint.z);
+          camp.position.set(endpoint.x,ride.campHeight+.001,endpoint.z);
           trail.rotation.y=Math.atan2(approach.x,approach.z);
           pitch(progress);
           const ignite=easing(spread(progress,.63,.985));
