@@ -1,0 +1,195 @@
+{
+  "schema": 1,
+  "photos": [
+    {
+      "id": "bike-hero",
+      "path": "assets/bike-original.jpg",
+      "kind": "photo",
+      "scope": "published-context",
+      "scenarios": [
+        "hero",
+        "bikepacking"
+      ],
+      "width": 1200,
+      "height": 800,
+      "crop": "safe-contain",
+      "source": {
+        "page": "index.html",
+        "credit": "Велобюро; фото Данила для главной"
+      },
+      "notes": "Для главной и этого же велосипеда. Для другой модели не использовать. Публикация в Instagram отдельно.",
+      "alt": {
+        "ru": "Бордовый велосипед с сумками и розовой флягой",
+        "en": "Burgundy bike with bags and a pink bottle"
+      }
+    },
+    {
+      "id": "bishkek-chuy",
+      "path": "data/images/routes/bishkek-chuy-tandems.webp",
+      "kind": "photo",
+      "scope": "licensed-context",
+      "scenarios": [
+        "routes",
+        "news"
+      ],
+      "width": 1080,
+      "height": 1080,
+      "crop": "keep-subject",
+      "source": {
+        "mediaKey": "routes.html"
+      },
+      "notes": "Контекст Бишкека, не фото конкретного маршрута. Сохранить указанное авторство и пометку о кадрировании."
+    },
+    {
+      "id": "balykchy-view",
+      "path": "data/images/editorial/balykchy-issyk-kul-context.webp",
+      "kind": "photo",
+      "scope": "licensed-context",
+      "scenarios": [
+        "routes",
+        "news"
+      ],
+      "width": 1080,
+      "height": 1080,
+      "crop": "safe-contain",
+      "source": {
+        "mediaKey": "news:grand-prix-issyk-kul-2026"
+      },
+      "notes": "Вид Балыкчы и озера. Только контекст места, не подтверждение гонки или дорожных условий."
+    },
+    {
+      "id": "ultra-editorial-cover",
+      "path": "data/images/editorial/autonomous-ultra-cover.webp",
+      "kind": "cover",
+      "scope": "published-context",
+      "scenarios": [
+        "news",
+        "bikepacking"
+      ],
+      "width": 1440,
+      "height": 1800,
+      "crop": "safe-contain",
+      "source": {
+        "editorialId": "autonomous-ultra-cover"
+      },
+      "notes": "Существующая обложка своего материала, не чистый оригинал и не запасной слайд другой публикации.",
+      "alt": {
+        "ru": "Редакционная обложка «Как устроена автономная ультрагонка?»",
+        "en": "Editorial cover for “How does a self-supported ultra work?”"
+      }
+    },
+    {
+      "id": "spinta-cover",
+      "path": "data/images/editorial/spinta-workshop-cover.webp",
+      "kind": "cover",
+      "scope": "published-context",
+      "scenarios": [
+        "workshops"
+      ],
+      "width": 1080,
+      "height": 1350,
+      "crop": "safe-contain",
+      "source": {
+        "newsId": "spinta-osh"
+      },
+      "notes": "Только для материала о Spinta. Чистое фото для других мастерских пока нужно добавить.",
+      "alt": {
+        "ru": "Обложка материала о мастерской Spinta с мастером у верстака",
+        "en": "Spinta workshop story cover showing a mechanic at the bench"
+      }
+    },
+    {
+      "id": "early-g-one",
+      "path": "data/images/editorial/schwalbe-g-one-allround-first-generation-side.webp",
+      "kind": "photo",
+      "scope": "licensed-context",
+      "scenarios": [
+        "tech",
+        "tires"
+      ],
+      "width": 1080,
+      "height": 1080,
+      "crop": "safe-contain",
+      "source": {
+        "mediaKey": "Schwalbe/G-One Allround"
+      },
+      "notes": "Раннее исполнение G-One; не выдавать за современную версию."
+    },
+    {
+      "id": "ortlieb-back-roller",
+      "path": "data/images/editorial/ortlieb-back-roller-rear.webp",
+      "kind": "photo",
+      "scope": "licensed-context",
+      "scenarios": [
+        "tech",
+        "bikepacking"
+      ],
+      "width": 1080,
+      "height": 1080,
+      "crop": "safe-contain",
+      "source": {
+        "mediaKey": "Ortlieb/Back-Roller"
+      },
+      "notes": "Для этой модели или материала про боковые сумки с подписью."
+    },
+    {
+      "id": "surly-disc-trucker",
+      "path": "data/images/editorial/surly-disc-trucker-complete-side.webp",
+      "kind": "photo",
+      "scope": "licensed-context",
+      "scenarios": [
+        "tech",
+        "bikepacking"
+      ],
+      "width": 1080,
+      "height": 1080,
+      "crop": "safe-contain",
+      "source": {
+        "mediaKey": "Surly/Disc Trucker"
+      },
+      "notes": "Только для этой модели; на снимке велосипед в сборе, не отдельная рама."
+    },
+    {
+      "id": "route-diagram",
+      "path": "data/images/illustrations/route.webp",
+      "kind": "illustration",
+      "scope": "illustration-only",
+      "scenarios": [
+        "routes",
+        "news"
+      ],
+      "width": 1080,
+      "height": 1080,
+      "crop": "safe-contain",
+      "source": {
+        "credit": "Иллюстрация из каталога «Велобюро»"
+      },
+      "notes": "Когда подходящего снимка нет. Подписать как иллюстрацию; не использовать как карту для навигации.",
+      "alt": {
+        "ru": "Условная схема маршрута",
+        "en": "Illustrative route diagram"
+      }
+    },
+    {
+      "id": "gear-diagram",
+      "path": "data/images/illustrations/bag.webp",
+      "kind": "illustration",
+      "scope": "illustration-only",
+      "scenarios": [
+        "tech",
+        "bikepacking"
+      ],
+      "width": 1080,
+      "height": 1080,
+      "crop": "safe-contain",
+      "source": {
+        "credit": "Иллюстрация из каталога «Велобюро»"
+      },
+      "notes": "Для снаряжения, если нет подходящего фото. Для неизвестной мастерской или покрышки лучше карточка без изображения.",
+      "alt": {
+        "ru": "Условная схема велосипедного снаряжения",
+        "en": "Illustration of cycling equipment"
+      }
+    }
+  ]
+}
