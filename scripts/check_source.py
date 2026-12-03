@@ -10,17 +10,21 @@ import subprocess
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+# Match ordinary inline links; this is not a full Markdown parser.
 MARKDOWN_LINK = re.compile(r"\]\(<?([^\s)>]+)>?")
+# Map extensions to report categories, including JSON-based web formats.
 LANG = {".py": "Python", ".js": "JavaScript", ".cjs": "JavaScript",
         ".json": "JSON", ".geojson": "JSON", ".webmanifest": "JSON", ".md": "Markdown"}
 
 
 def check_file(path):
+    """Check a single file with its language parser or link scanner."""
     # Parse source without importing it; importing a generator can overwrite output.
     source = path.read_text(encoding="utf-8")
     if path.suffix == ".py":
         ast.parse(source, filename=str(path))
     elif path.suffix in {".js", ".cjs"}:
+        # --check parses JavaScript without running site code.
         result = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
         if result.returncode:
             raise ValueError(result.stderr.strip())
@@ -44,10 +48,13 @@ def check_file(path):
 
 
 def reject_constant(token):
+    """Reject Python JSON extensions such as NaN and Infinity."""
     raise ValueError(f"{token} is not valid JSON")
 
 
 def main():
+    """Check each tracked source file and report all failures in one run."""
+    # NUL separators preserve names with spaces and limit the scan to Git files.
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT).decode().split("\0")
     checked = Counter()
     failures = 0
