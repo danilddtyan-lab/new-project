@@ -46,6 +46,10 @@
 .terrain-atlas .maplibregl-ctrl-group button { width:44px; height:44px; }
 .terrain-atlas .maplibregl-ctrl-group button:focus-visible { outline:3px solid var(--green); outline-offset:1px; }
 .terrain-meta { color:var(--muted); font-size:.88rem; }
+.terrain-share { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem .7rem; min-width:0; }
+.terrain-share .outline { max-width:100%; white-space:normal; text-align:left; }
+.terrain-share output:empty { display:none; }
+.terrain-share input { flex:1 1 100%; min-width:0; min-height:44px; }
 .terrain-atlas-legend { margin:0; }
 .terrain-atlas-legend a { text-decoration:underline; text-underline-offset:.18em; }
 .terrain-gpx { display:grid; gap:.5rem; min-width:0; padding:clamp(.75rem, 2vw, 1.25rem);

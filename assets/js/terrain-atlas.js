@@ -11,6 +11,9 @@
   const pilot=view.querySelector('[data-kegety-pilot]');
   const controls=view.querySelector('[data-atlas-view]');
   const flight=view.querySelector('[data-kegety-flight]');
+  const shareView=view.querySelector('[data-camera-share]');
+  const shareStatus=view.querySelector('[data-camera-status]');
+  const shareUrl=view.querySelector('[data-camera-url]');
   const satelliteStatus=view.querySelector('[data-satellite-status]');
   const worldCredit=view.querySelector('[data-world-satellite-credit]');
   const satelliteImages=[...view.querySelectorAll('[data-satellite-credit]')].map(credit=>({
@@ -41,6 +44,8 @@
     preview:'Relief overview within 300 km of Bishkek',
     localSatelliteError:'A local satellite image is unavailable. The global mosaic is shown in its place.',
     worldSatelliteError:'Some satellite tiles are unavailable. The terrain is shown underneath.',
+    viewCopied:'Link to this view copied.',
+    viewSelect:'Copy the selected link.',
     previewKegety:'Relief of Kegety Gorge and the area around Kegety Pass',
     camp:{site:'Tent site in OSM',backcountry:'Backcountry campsite in OSM',unknown:'Access, water and permission to camp are unconfirmed.',source:'OSM edit',unit:'m in OSM'},
     wayInfo:{road:'Road',trails:'Path',tracks:'Track',cycleways:'Cycleway',network:'Cycling route in OSM',mtb:'MTB route in OSM',
@@ -56,6 +61,8 @@
     preview:'Рельеф в радиусе 300 км от Бишкека',
     localSatelliteError:'Локальный снимок недоступен. На его месте показана общая мозаика.',
     worldSatelliteError:'Некоторые спутниковые тайлы недоступны. Под ними показан рельеф.',
+    viewCopied:'Ссылка на ракурс скопирована.',
+    viewSelect:'Скопируйте выделенную ссылку.',
     previewKegety:'Рельеф ущелья и окрестностей перевала Кегеты',
     camp:{site:'Место для палатки в OSM',backcountry:'Дикая стоянка в OSM',unknown:'Доступ, вода и разрешение на ночёвку не подтверждены.',source:'Правка OSM',unit:'м по OSM'},
     wayInfo:{road:'Дорога',trails:'Тропа',tracks:'Полевой или служебный проезд',cycleways:'Велодорожка',network:'Веломаршрут в OSM',mtb:'MTB-маршрут в OSM',
@@ -72,6 +79,8 @@
     js:'sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL'
   };
   const outerBounds=[[70.74,40.12],[78.40,45.63]];
+  const mapBounds=[[68.5,38],[81,47.5]];
+  const mapZoom=[4.6,17],maxPitch=72;
   const empty=()=>({type:'FeatureCollection',features:[]});
   const geo=(type,coordinates)=>({type:'Feature',properties:{},geometry:{type,coordinates}});
   const coll=features=>({type:'FeatureCollection',features});
@@ -82,6 +91,7 @@
   const styleFromUrl=sharedView.get('view');
   area.value=[...area.options].some(option=>option.value===areaFromUrl)?areaFromUrl:'overview';
   controls.value=[...controls.options].some(option=>option.value===styleFromUrl)?styleFromUrl:'relief';
+  let savedCamera=readCamera(sharedView.get('camera')),savedCameraArea=area.value,savedCameraFrame='';
   const layerControls=[...view.querySelectorAll('[data-map-layer]')];
   const visibleLayerNames=layerControls.map(input=>input.dataset.mapLayer);
   const layersFromUrl=sharedView.get('layers');
@@ -328,6 +338,7 @@
     retry.hidden=!['error','degraded'].includes(state);
     actions.hidden=state==='loading'||state==='error';
     flight.disabled=!loaded||!map?.getTerrain();
+    if(shareView)shareView.disabled=!loaded;
     for(const button of campButtons)button.disabled=!loaded;
     info.textContent=text;
   }
@@ -468,7 +479,7 @@
         if(token!==run)return;
         map=new maplibregl.Map({
           container,style:style(config),center:bishkekCenter,zoom:6.4,pitch:43,
-          maxBounds:[[68.5,38],[81,47.5]],minZoom:4.6,maxZoom:17,maxPitch:72,locale:copy.controls,
+          maxBounds:mapBounds,minZoom:mapZoom[0],maxZoom:mapZoom[1],maxPitch,locale:copy.controls,
           pixelRatio:Math.min(window.devicePixelRatio || 1,matchMedia('(pointer: coarse)').matches?1.5:2),
           dragRotate:true,canvasContextAttributes:{antialias:false,powerPreference:'low-power'},
           attributionControl:false,renderWorldCopies:false
@@ -485,12 +496,24 @@
           clearTimeout(timer);loaded=true;opening=false;
           setState('ready');
           const id=Object.hasOwn(terrainPlaces,area.value)?area.value:'overview';
-          view.classList.add('atlas-active');map.resize();showArea(id,true);showTrack();applyLayers();updatePilot();
+          view.classList.add('atlas-active');map.resize();
+          if(savedCamera){
+            const [lon,lat,zoom,pitch,bearing]=savedCamera;
+            map.jumpTo({center:[lon,lat],zoom,pitch,bearing});
+          }else showArea(id,true);
+          showTrack();applyLayers();updatePilot();
           if(failedSources.size)degrade();
           if(!loaded)return;
+          if(savedCamera)savedCameraFrame=currentCamera().join(',');
+          map.on('moveend',()=>{
+            if(savedCamera&&currentCamera().join(',')!==savedCameraFrame){
+              savedCamera=null;
+              syncViewUrl();
+            }
+            updateSatelliteImages();
+          });
           if(fitPending)fitTrack();
           map.on('click',inspectWay);
-          map.on('moveend',updateSatelliteImages);
           for(const [id,preset] of Object.entries(terrainPlaces)){
             if(!preset.label)continue;
             const label=document.createElement('span');
@@ -621,6 +644,19 @@
       else camera(preset.center,preset.zoom);
     }
   }
+  function readCamera(raw){
+    const fields=raw?.split(',');
+    if(fields?.length!==5||fields.some(field=>!field.trim()))return null;
+    const limits=[[mapBounds[0][0],mapBounds[1][0]],[mapBounds[0][1],mapBounds[1][1]],
+      mapZoom,[0,maxPitch],[-180,180]];
+    const values=fields.map(Number);
+    return values.every((value,index)=>Number.isFinite(value)&&value>=limits[index][0]&&value<=limits[index][1])?values:null;
+  }
+  function currentCamera(){
+    const {lng,lat}=map.getCenter();
+    return [lng,lat,map.getZoom(),map.getPitch(),map.getBearing()].map((value,index)=>
+      Number(value.toFixed([5,5,3,1,1][index])));
+  }
   function syncViewUrl(){
     const url=new URL(location.href);
     if(area.value==='overview')url.searchParams.delete('area');
@@ -630,6 +666,9 @@
     if(layerControls.some(input=>input.checked!==input.defaultChecked)){
       url.searchParams.set('layers',layerControls.filter(input=>input.checked).map(input=>input.dataset.mapLayer).join(','));
     }else url.searchParams.delete('layers');
+    if(savedCameraArea!==area.value)savedCamera=null;
+    if(savedCamera)url.searchParams.set('camera',savedCamera.join(','));
+    else url.searchParams.delete('camera');
     if(url.href!==location.href)history.replaceState(history.state,'',url);
     const language=document.querySelector('.language-link');
     if(language){
@@ -637,6 +676,24 @@
       destination.search=url.search;destination.hash=url.hash;language.href=destination.href;
     }
   }
+  shareView?.addEventListener('click',async()=>{
+    if(!loaded)return;
+    savedCamera=currentCamera();
+    savedCameraArea=area.value;
+    savedCameraFrame=savedCamera.join(',');
+    syncViewUrl();
+    const link=location.href;
+    shareUrl.hidden=true;
+    try{
+      await navigator.clipboard.writeText(link);
+      shareStatus.textContent=copy.viewCopied;
+    }catch{
+      shareUrl.value=link;
+      shareUrl.hidden=false;
+      shareUrl.focus();shareUrl.select();
+      shareStatus.textContent=copy.viewSelect;
+    }
+  });
   area.addEventListener('change',()=>{updatePilot();if(loaded)showArea(area.value);if(weather.open)showWeather(true);});
   window.addEventListener('hashchange',syncViewUrl);
   updatePilot();

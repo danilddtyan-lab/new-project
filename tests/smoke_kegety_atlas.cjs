@@ -69,7 +69,9 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
   return page;
 }
 
-(async () => {
+module.exports = {setup, site};
+
+if (require.main === module) (async () => {
   const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH,
     args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage']});
   try {

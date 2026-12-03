@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <link rel="stylesheet" href="./assets/css/route-guide.css">
-<link rel="stylesheet" href="./assets/css/terrain-map.css?v=17">
+<link rel="stylesheet" href="./assets/css/terrain-map.css?v=18">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
 <script defer src="./assets/js/elevation-profile.js?v=4"></script>
@@ -20,7 +20,7 @@
 <script defer src="./assets/js/terrain-tiles.js"></script>
 <script defer src="./assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=20"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=21"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=4">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -128,7 +128,11 @@
         </div>
       </section>
       <p class="terrain-meta">Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.</p>
-      <p class="terrain-meta">Ссылка из адресной строки сохраняет район, режим карты и видимые слои.</p>
+      <div class="terrain-share">
+        <button class="outline" type="button" data-camera-share disabled>Скопировать ссылку на ракурс</button>
+        <output class="terrain-meta" aria-live="polite" data-camera-status></output>
+        <input type="url" readonly hidden data-camera-url aria-label="Ссылка на ракурс">
+      </div>
       <details class="terrain-layer-options">
         <summary>Слои, обозначения и проезд</summary>
         <ul class="terrain-key" aria-label="Условные обозначения">

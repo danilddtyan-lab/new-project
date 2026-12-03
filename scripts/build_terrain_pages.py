@@ -99,7 +99,7 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=17">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=18">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
@@ -107,7 +107,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=20"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=21"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -180,7 +180,11 @@ for lang, u in TEXT.items():
         </div>
       </section>
       <p class="terrain-meta">{'Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.' if lang=='ru' else 'Drag the map, or use the arrow keys when it has focus. Pinch or use + and − to zoom. Tap a path for details.'}</p>
-      <p class="terrain-meta">{'Ссылка из адресной строки сохраняет район, режим карты и видимые слои.' if lang=='ru' else 'The address bar link keeps the area, map style and visible layers.'}</p>
+      <div class="terrain-share">
+        <button class="outline" type="button" data-camera-share disabled>{'Скопировать ссылку на ракурс' if lang=='ru' else 'Copy link to this view'}</button>
+        <output class="terrain-meta" aria-live="polite" data-camera-status></output>
+        <input type="url" readonly hidden data-camera-url aria-label="{'Ссылка на ракурс' if lang=='ru' else 'Link to this view'}">
+      </div>
       <details class="terrain-layer-options">
         <summary>{'Слои, обозначения и проезд' if lang=='ru' else 'Layers, legend and access'}</summary>
         <ul class="terrain-key" aria-label="{'Условные обозначения' if lang=='ru' else 'Map legend'}">
