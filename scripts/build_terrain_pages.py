@@ -72,7 +72,7 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=15">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=16">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
@@ -125,7 +125,8 @@ for lang, u in TEXT.items():
           <option value="satellite">{'Спутник' if lang=='ru' else 'Satellite'}</option>
         </select>
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>{'Наклон' if lang=='ru' else 'Tilt'}</button>
-        <button type="button" class="outline" data-atlas-fit disabled>{'Показать трек' if lang=='ru' else 'Fit to track'}</button>
+        <button type="button" class="outline" data-atlas-fit disabled
+          aria-label="{'Показать весь трек' if lang=='ru' else 'Fit the whole track'}">{'К треку' if lang=='ru' else 'Fit track'}</button>
       </div>
     </div>
     <div class="terrain-below">
