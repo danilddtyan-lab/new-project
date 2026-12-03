@@ -1,0 +1,121 @@
+'use strict';
+// Run with THREE_R128_PATH pointing to Three.js r128. Uses the real geometry and
+// camera from the shipped dependency; the renderer and browser APIs are stubs.
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const T=require(path.resolve(process.env.THREE_R128_PATH||''));
+assert.equal(T.REVISION,'128');
+
+const rootPath=path.join(__dirname,'..');
+const noop=()=>{};
+function element(){
+  const children=new Map(), listeners=new Map(), attrs=new Map(), classes=new Set();
+  return {
+    children, listeners, dataset:{}, textContent:'', hidden:false, style:{setProperty:noop,removeProperty:noop},
+    classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),has:x=>classes.has(x)},
+    contains:()=>false, append:noop, replaceChildren:noop,
+    querySelector(s){if(!children.has(s))children.set(s,element());return children.get(s);},
+    querySelectorAll:()=>[],
+    setAttribute:(a,v)=>attrs.set(a,v), getAttribute:a=>attrs.get(a),
+    addEventListener:(event,handler)=>listeners.set(event,handler)
+  };
+}
+async function run(width,height,lang,reduce,failedRenderer=false){
+  const root=element(), artwork=root.querySelector('.vb-fallback img'), view=root.querySelector('.vb-scene');
+  view.clientWidth=width; view.clientHeight=height;
+  artwork.naturalWidth=1200; artwork.naturalHeight=800; artwork.decode=async()=>{};
+  const buttons=Array.from({length:3},(_,i)=>{const b=element(); b.dataset.ride=i; return b;});
+  root.querySelector('.vb-choices').querySelectorAll=()=>buttons;
+  const gradient={addColorStop:noop};
+  const ctx=new Proxy({}, {get:(_,key)=>key==='getImageData'?()=>({data:new Uint8Array(128*86*4)}):key.startsWith('create')?()=>gradient:noop});
+  const media={matches:reduce,addEventListener:noop};
+  const warnings=[];
+  let ticker, animator, renderer, drawCalls=0, intersection, now=0;
+  class Renderer {
+    constructor(){if(failedRenderer)throw Error('GPU unavailable');renderer=this;this.domElement=element();}
+    capabilities={getMaxAnisotropy:()=>1};
+    setPixelRatio(){}
+    setSize(){}
+    render(s,c){drawCalls++;this.scene=s;this.camera=c;}
+  }
+  const doc={documentElement:{lang},readyState:'complete',querySelector:()=>root,
+    createElement:()=>({...element(),getContext:()=>ctx})};
+  const G={
+    registerPlugin:noop, fromTo:noop, set:Object.assign,
+    to(stats,values){Object.assign(stats,values);values.onUpdate?.();},
+    ticker:{add:fn=>ticker=fn,remove:()=>ticker=null},
+    timeline:()=>({to:(state,config)=>{animator=p=>{state.progress=p;config.onUpdate();};},kill:noop,scrollTrigger:{kill:noop}})
+  };
+  const page=fs.readFileSync(path.join(rootPath,lang==='ru'?'index.html':'en/index.html'),'utf8');
+  const script=page.match(/<script>\s*\/\/ Initialise after[\s\S]*?<\/script>/)[0].replace(/^<script>|<\/script>$/g,'');
+  vm.runInNewContext(script,{
+    document:doc,window:{THREE:{...T,WebGLRenderer:Renderer,
+      PMREMGenerator:class{fromEquirectangular(){return {texture:new T.Texture()};} dispose(){}}},
+    gsap:G,ScrollTrigger:{},devicePixelRatio:2},
+    performance:{now:()=>now},getComputedStyle:()=>({getPropertyValue:k=>({
+      '--vb-hot':'#ff3b1f','--vb-paper':'#f2f1e9','--vb-neon':'#19d3ff'
+    })[k]}), matchMedia:q=>q.includes('coarse')?{matches:width<600}:media,
+    IntersectionObserver:class{constructor(cb){intersection=cb;} observe(){} disconnect(){}},
+    ResizeObserver:class{observe(){} disconnect(){}},
+    console:{warn:(text,error)=>warnings.push(text+' '+error)}
+  });
+  await new Promise(setImmediate);
+  assert.deepEqual(warnings,[]);
+  if(reduce||failedRenderer){
+    assert.equal(renderer,undefined); assert.equal(root.classList.has('vb-ready'),false);
+    assert.equal(root.querySelector('.vb-loading').hidden,failedRenderer);
+    return;
+  }
+  assert(root.classList.has('vb-ready'));
+  const step=p=>{now+=50;animator(p);ticker(now/1000);};
+  const marker=renderer.scene.getObjectByName('Route bicycle'), wheel=renderer.scene.getObjectByName('Rolling wheel 0');
+  const camp=renderer.scene.getObjectByName('Camp at dusk'), tent=renderer.scene.getObjectByName('Pitching tent'), flame=renderer.scene.getObjectByName('Wind-shaped flame');
+  assert.equal(marker.visible,false); assert.equal(camp.visible,false);
+  step(.63);
+  assert(marker.visible); assert.equal(camp.visible,false);
+  assert.equal(renderer.scene.children[0].visible,false,'no photo plane during the map shot');
+  const point=marker.position.clone(), rotation=wheel.rotation.z, yaw=marker.rotation.y;
+  step(.70); step(.745);
+  assert(marker.position.distanceTo(point)>.2);
+  assert(wheel.rotation.z<rotation); assert.notEqual(marker.rotation.y,yaw);
+  assert.equal(buttons[0].getAttribute('aria-pressed'),'true','the ride does not switch by itself');
+  buttons[2].listeners.get('click')();
+  step(.76);
+  assert.equal(buttons[2].getAttribute('aria-pressed'),'true');
+  assert.match(root.querySelector('.vb-profile').querySelector('path').getAttribute('d'),/^M/);
+  step(.907);
+  assert(camp.visible); assert(tent.scale.y<.8);
+  step(.99);
+  assert(!marker.visible); assert(camp.visible); assert(flame.visible); assert(tent.scale.y>.98);
+  assert.equal(view.dataset.vbPhase,'camp');
+  assert.match(root.querySelector('.vb-copy').querySelector('h2').textContent,lang==='ru'?/искры/:/sparks/);
+  assert.equal(root.querySelector('.vb-cta').getAttribute('href'),'#vb-contacts');
+  // Verify the tent and the flame remain inside the final shot in portrait and desktop.
+  for(const [object,x,y,z] of [[tent,-.87,0,.57],[tent,.87,0,.57],[tent,0,1.11,.57],[flame,0,.42,0]]){
+    const p=object.localToWorld(new T.Vector3(x,y,z)).project(renderer.camera);
+    assert(Math.abs(p.x)<.94&&Math.abs(p.y)<.81,`framing at ${width}×${height}: ${p.toArray()}`);
+  }
+  const opacity=flame.children[0].scale.y;
+  now+=140;ticker(now/1000);assert.notEqual(flame.children[0].scale.y,opacity);
+  intersection([{isIntersecting:false}]);
+  const before=drawCalls;
+  now+=100;ticker(now/1000);assert.equal(drawCalls,before);
+  intersection([{isIntersecting:true}]);step(.63);
+  assert(marker.visible); assert(!camp.visible);
+  let frame=drawCalls;
+  now+=800;ticker(now/1000);assert.equal(drawCalls,frame,'map stops drawing while idle');
+  renderer.domElement.listeners.get('webglcontextlost')();
+  assert.equal(root.classList.has('vb-ready'),false);
+  assert.equal(root.querySelector('.vb-cta').getAttribute('href'),'#route-day');
+}
+
+(async()=>{
+  for(const lang of ['ru','en']) {
+    for(const [w,h] of [[320,680],[390,844],[768,1024],[1440,900]])await run(w,h,lang,false);
+    await run(390,844,lang,true);
+    await run(390,844,lang,false,true);
+  }
+  console.log('Three.js r128 geometry: RU/EN, four camera sizes, travel, bank and roll, camp, sparks, reverse scroll, fallback and paused rendering');
+})().catch(err=>{console.error(err);process.exitCode=1;});

@@ -1,4 +1,4 @@
-"""Render the procedural bike scene and the preserved bilingual packing notes."""
+"""Render the photo, bike journey and preserved bilingual packing notes."""
 
 from html import escape
 from pathlib import Path
@@ -55,7 +55,9 @@ def render_scene(lang):
     for key, text in COPY[lang].items():
         scene = scene.replace(f'%%{key}%%', escape(text, quote=True))
     scripts = '\n'.join(f'<script defer crossorigin="anonymous" src="{url}"></script>' for url in CDN)
-    return (scene.replace('%%CDN%%', scripts)
+    journey = (ROOT / 'templates/packing-journey.js.in').read_text(encoding='utf-8').rstrip()
+    return (scene.replace('%%JOURNEY%%', journey)
+                 .replace('%%CDN%%', scripts)
                  .replace('%%BASE%%', '..' if lang == 'en' else '.'))
 
 
