@@ -163,7 +163,7 @@ bikeFitForm.addEventListener('submit',async event => {
     <p>${[guidance,distanceTip,inseamTip].filter(Boolean).join(" ")}</p>
     <p><a href="${fitRoot}fit-guide.html">${fitT('fitGuide')}</a> ·
     <a href="./field-notes/frames.html">${fitT('frameFieldNote')}</a> · <a href="./field-notes/bags.html">${fitT('bagFieldNote')}</a></p>
-    <p><a href="${fitRoot}catalog.html">${fitT('compare')}</a> · <a href="${fitRoot}gear.html#tires">${fitT('tireCatalog')}</a> · <a href="${fitRoot}gear.html#bags">${fitT('bagCatalog')}</a></p>
+    <p><a href="./catalog.html">${fitT('compare')}</a> · <a href="./tires.html">${fitT('tireCatalog')}</a> · <a href="./bags.html">${fitT('bagCatalog')}</a></p>
     <p class="result-route"><strong>${fitT('exampleRoute')}</strong> <a href="${routeExample.url}">${routeExample.title}</a></p>
     <p><strong>${fitT('loadTitle')}</strong> ${load} ${fitT('loadChecks')}</p>`;
   result.hidden = false;

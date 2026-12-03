@@ -1,5 +1,7 @@
 'use strict';
 
+const frameEnglish = document.documentElement.lang === 'en';
+
 const dropbarPicks = [
   {
     id:'Salsa/Fargo', use:'Дальний автономный маршрут',
@@ -68,10 +70,12 @@ function renderFramePhoto(id) {
   return photoPlaceholder(id,'Рамы').outerHTML;
 }
 
-document.getElementById('dropbar-grid').innerHTML = dropbarPicks.map(({id,use,note,spec}) =>
-  `<article class="card">
+document.getElementById('dropbar-grid').innerHTML = dropbarPicks.map(({id,use,note,spec}) => {
+  const [title,description] = frameEnglish ? englishDropbarPicks[id] : [use,note];
+  return `<article class="card">
     ${renderFramePhoto(id)}
-    <p class="meta">${use}</p><h3>${id.replace('/',' ')}</h3><p>${note}</p>
-    <a href="${spec}">Характеристики</a>
-  </article>`).join('');
+    <p class="meta">${title}</p><h3>${id.replace('/',' ')}</h3><p>${description}</p>
+    <a href="${spec}">${frameEnglish?'Specifications':'Характеристики'}</a>
+  </article>`;
+}).join('');
 
