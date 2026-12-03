@@ -4,6 +4,7 @@ from pathlib import Path
 import re
 from urllib.parse import urlsplit
 from weekend_section import render_weekend
+from build_packing_intro import render_home_packing, render_scene
 
 ROOT = Path(__file__).resolve().parents[1]
 TEXT = {
@@ -81,7 +82,15 @@ def translate(template,name):
         raise ValueError('Untranslated Russian strings in '+name)
     return localized
 
+def render_sections(page, lang, name):
+    page = page.replace('<!-- WEEKEND_SECTION -->', render_weekend(lang))
+    if name == 'index.html':
+        page = page.replace('<!-- PACKING_SCENE -->', render_scene(lang, home=True))
+        page = page.replace('<!-- PACKING_DETAILS -->', render_home_packing(lang))
+    return page
+
+
 for name in ('index.html','routes.html'):
     original=(ROOT/'templates'/(name+'.in')).read_text(encoding='utf-8')
-    (ROOT/name).write_text(original.replace('<!-- WEEKEND_SECTION -->',render_weekend('ru')),encoding='utf-8')
-    (ROOT/'en'/name).write_text(translate(original,name).replace('<!-- WEEKEND_SECTION -->',render_weekend('en')),encoding='utf-8')
+    (ROOT/name).write_text(render_sections(original, 'ru', name),encoding='utf-8')
+    (ROOT/'en'/name).write_text(render_sections(translate(original,name), 'en', name),encoding='utf-8')

@@ -13,38 +13,7 @@
 <body class="packing-preview">
 <a class="skip" href="#after-intro">$skip</a>
 <main>
-  <section class="packing-story" data-packing-story aria-labelledby="packing-title">
-    <div class="packing-stage">
-      <div class="packing-intro">
-        <h1 id="packing-title">$title</h1>
-        <p>$intro</p>
-        <div class="packing-links">
-          <a class="packing-cta" href="$locale/routes.html">$routes</a>
-          <a href="#after-intro">$skip</a>
-        </div>
-      </div>
-      <div class="packing-visual">
-        <figure class="packing-photo" data-packing-photo>
-          <div class="packing-photo-cut">
-            <img src="$root/data/images/instagram/DgS2veSN5f1.webp" width="608" height="760"
-                 alt="$photo_alt">
-            $markers
-          </div>
-          <figcaption><a href="$locale/instagram.html#post-DgS2veSN5f1">$photo_credit</a></figcaption>
-        </figure>
-        <figure class="packing-relief" data-packing-relief>
-          <div class="packing-relief-image">
-            <img src="$root/data/terrain/atlas/kegety.webp" width="480" height="650" alt="$map_alt" decoding="async">
-            <svg viewBox="0 0 480 650" aria-hidden="true">
-              <polyline points="$road" vector-effect="non-scaling-stroke"/>
-              <circle cx="$pass_x" cy="$pass_y" r="8"/>
-            </svg>
-          </div>
-          <figcaption><a href="$locale/map.html?area=kegety">$kegety</a><span>$map_credit</span></figcaption>
-        </figure>
-      </div>
-    </div>
-  </section>
+$scene
   <section class="packing-list" id="after-intro" tabindex="-1" aria-labelledby="packing-list-title">
     <h2 id="packing-list-title">$list_title</h2>
     $pack

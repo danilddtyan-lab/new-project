@@ -44,3 +44,14 @@
   .packing-intro h1 { max-width:15ch; }
   .packing-marker { top:var(--my); left:var(--mx); }
 }
+
+.packing-story .packing-workshop { display:flex; flex-wrap:wrap; align-items:center; gap:0 .4rem; font-size:.92rem; margin:0; }
+.packing-workshop a { min-height:44px; display:inline-flex; align-items:center; font-weight:750; }
+.packing-links .cover-action { width:auto; margin:0; border:0; }
+body[data-page="home"] .packing-stage { min-height:calc(100svh - 100px); }
+body[data-page="home"] .packing-story:not(.has-packing-motion) .packing-stage { min-height:auto; }
+body[data-page="home"] .packing-story:not(.has-packing-motion) .packing-relief { display:none; }
+@media(max-width:720px) {
+  body[data-page="home"] .packing-stage { min-height:calc(100svh - 125px); align-content:start; gap:.5rem; }
+  body[data-page="home"] .packing-intro p { margin-block:.3rem; }
+}

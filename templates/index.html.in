@@ -26,7 +26,8 @@
 <script defer src="./assets/js/elevation-profile.js?v=3"></script>
 <script defer src="./assets/js/ride-saved.js?v=2"></script>
 <script defer src="./assets/js/weekend-preview.js?v=1"></script>
-<script defer src="./assets/js/hero-audio.js"></script>
+<link rel="stylesheet" href="./assets/css/packing-intro.css?v=2">
+<script defer src="./assets/js/packing-intro.js?v=2"></script>
 </head>
 <body data-root="./" data-page="home">
 <a class="skip" href="#main-content">Перейти к содержимому</a>
@@ -44,23 +45,9 @@
   <nav id="journal-nav" aria-label="Разделы сайта"><a data-quick-entry href="./selection.html">Подбор</a><a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a data-quick-entry href="./routes.html">Маршруты</a><a class="nav-3d" data-quick-entry href="./map.html">3D-карта</a><a href="./news.html">Новости</a><a href="./training.html">Тренировки</a><details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./gallery.html">Галерея</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a></div></details></nav>
 </header>
 <main id="main-content" tabindex="-1">
-<section class="ride-cover ride-cover-photo" aria-labelledby="cover-title">
-  <svg class="cover-photo" viewBox="74 520 1291 1009" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-    <defs><clipPath id="hero-photo-window"><rect x="74" y="520" width="1291" height="1009"></rect></clipPath></defs>
-    <image href="./data/images/editorial/autonomous-ultra-cover.webp" width="1440" height="1800" clip-path="url(#hero-photo-window)"></image>
-  </svg>
-  <div class="cover-copy">
-    <!-- Put the main visitor action on the cover; keep the original story below. -->
-    <p>Путеводитель Велобюро</p>
-    <h1 id="cover-title">Веломаршруты Кыргызстана</h1>
-    <a class="cover-action" href="#route-day">Поездки на выходные</a>
-    <button type="button" class="hero-audio-toggle" data-hero-audio aria-pressed="false" hidden>Включить звук</button>
-    <audio preload="none" src="./data/audio/veloburo-intro.ogg"></audio>
-    <p class="hero-audio-status" data-hero-audio-status role="status"></p>
-    <p class="cover-workshop"><span>Мастерские Кыргызстана</span><a href="./spinta-osh.html">Spinta в Оше</a></p>
-  </div>
-</section>
+<!-- PACKING_SCENE -->
 <!-- WEEKEND_SECTION -->
+<!-- PACKING_DETAILS -->
 <section class="journal-section" id="news">
   <div class="journal-heading"><h2>Истории Велобюро</h2><a href="./news.html">Все новости →</a></div>
   <div class="story-grid">

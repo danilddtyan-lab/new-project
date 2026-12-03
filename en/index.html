@@ -26,7 +26,8 @@
 <script defer src="../assets/js/elevation-profile.js?v=3"></script>
 <script defer src="../assets/js/ride-saved.js?v=2"></script>
 <script defer src="../assets/js/weekend-preview.js?v=1"></script>
-<script defer src="../assets/js/hero-audio.js"></script>
+<link rel="stylesheet" href="../assets/css/packing-intro.css?v=2">
+<script defer src="../assets/js/packing-intro.js?v=2"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
 </head>
 <body data-root="../" data-page="home">
@@ -43,22 +44,43 @@
   </nav>
 </header>
 <main id="main-content" tabindex="-1">
-<section class="ride-cover ride-cover-photo" aria-labelledby="cover-title">
-  <svg class="cover-photo" viewBox="74 520 1291 1009" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-    <defs><clipPath id="hero-photo-window"><rect x="74" y="520" width="1291" height="1009"></rect></clipPath></defs>
-    <image href="../data/images/editorial/autonomous-ultra-cover.webp" width="1440" height="1800" clip-path="url(#hero-photo-window)"></image>
-  </svg>
-  <div class="cover-copy">
-    <!-- Put the main visitor action on the cover; keep the original story below. -->
-    <p>Veloburo guide</p>
-    <h1 id="cover-title">Cycling routes in Kyrgyzstan</h1>
-    <a class="cover-action" href="#route-day">Weekend rides</a>
-    <button type="button" class="hero-audio-toggle" data-hero-audio aria-pressed="false" hidden>Play sound</button>
-    <audio preload="none" src="../data/audio/veloburo-intro.ogg"></audio>
-    <p class="hero-audio-status" data-hero-audio-status role="status"></p>
-    <p class="cover-workshop"><span>Bike workshops in Kyrgyzstan</span><a href="./spinta-osh.html">Spinta in Osh</a></p>
-  </div>
-</section>
+  <section class="packing-story" data-packing-story aria-labelledby="packing-title">
+    <div class="packing-stage">
+      <div class="packing-intro">
+        <h1 id="packing-title">Cycling routes in Kyrgyzstan</h1>
+        <p>Find a route for the weekend, then get your bike ready for the ride.</p>
+        <div class="packing-links">
+          <a class="packing-cta cover-action" href="#route-day">Weekend rides</a>
+          <a href="#route-day">Skip intro</a>
+        </div>
+        <p class="packing-workshop">Bike workshop <a href="./spinta-osh.html">Spinta in Osh</a></p>
+      </div>
+      <div class="packing-visual">
+        <figure class="packing-photo" data-packing-photo>
+          <div class="packing-photo-cut">
+            <img src="../data/images/instagram/DgS2veSN5f1.webp" width="608" height="760"
+                 alt="The Veloburo touring bike with an orange tent strapped beneath the frame">
+            <a class="packing-marker" href="#pack-tent" data-pack-target="pack-tent" style="--x:56%;--y:59%;--mx:65%;--my:70%;" aria-label="Tent under the frame">1</a>
+<a class="packing-marker" href="#pack-handlebar" data-pack-target="pack-handlebar" style="--x:70%;--y:19%;--mx:72%;--my:19%;" aria-label="Handlebar bag">2</a>
+<a class="packing-marker" href="#pack-frame" data-pack-target="pack-frame" style="--x:48%;--y:50%;--mx:46%;--my:49%;" aria-label="Frame bag">3</a>
+<a class="packing-marker" href="#pack-saddle" data-pack-target="pack-saddle" style="--x:31%;--y:19%;--mx:29%;--my:18%;" aria-label="Saddle bag">4</a>
+          </div>
+          <figcaption><a href="./instagram.html#post-DgS2veSN5f1">Photo and caption by Veloburo</a></figcaption>
+        </figure>
+        <figure class="packing-relief" data-packing-relief>
+          <div class="packing-relief-image">
+            <img src="../data/terrain/atlas/kegety.webp" width="480" height="650" alt="Terrain around Kegety Gorge and a section of the pass road" decoding="async">
+            <svg viewBox="0 0 480 650" aria-hidden="true">
+              <polyline points="261.3,297.9 261.3,299.3 256.0,305.6 256.5,311.2 257.7,313.4 254.9,328.6 248.5,334.4 248.2,342.0 245.2,347.2 240.4,360.5 237.7,363.6 235.3,368.3 233.0,375.7 228.7,383.3 227.7,387.9 223.7,394.0 222.1,402.2 217.5,407.6 217.4,409.8 214.9,414.4 211.6,415.6 217.5,416.3 212.3,419.8 210.5,423.0 210.5,427.9 213.1,435.0 212.3,446.9 210.2,450.2 207.7,459.8 210.6,467.4 207.5,472.0 205.3,478.8 202.3,482.3 204.7,482.1 208.7,479.5 205.8,485.7 206.3,486.2 211.8,481.0 212.7,481.2 208.2,489.3 202.2,493.2 201.4,496.3 198.1,501.0 192.1,501.4 186.5,504.5 187.2,501.0 186.1,494.5 187.9,488.9 181.4,498.4 178.2,500.0 176.6,504.5 173.2,510.1 179.3,518.1 179.3,519.7 173.7,519.7 167.7,517.0 169.3,522.5 173.6,526.4 173.6,528.2 165.2,526.4 159.2,530.8 156.2,535.8 154.7,536.5 155.3,528.5 153.8,524.7 150.6,519.8 147.1,521.1 146.6,525.8 149.2,529.0 149.9,532.2 149.6,538.6 148.5,542.1 148.5,546.7 145.1,550.4 147.0,555.9 146.3,562.2 149.7,562.0 150.5,563.8 144.1,566.7 142.7,558.8 139.7,556.9 137.5,558.9 138.0,564.1 135.9,564.9 131.6,557.1 132.6,551.2 124.8,565.0 124.8,561.0 127.3,556.5 129.4,548.3 126.2,554.3 118.3,564.1 116.8,567.8 118.1,571.8 115.0,568.3 112.3,569.4" vector-effect="non-scaling-stroke"/>
+              <circle cx="112.3" cy="569.4" r="8"/>
+            </svg>
+          </div>
+          <figcaption><a href="./map.html?area=kegety">Kegety Pass</a><span>Road segment · © OpenStreetMap, terrain by Mapterhorn</span></figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
 <section class="weekend-section" aria-labelledby="weekend-title" id="route-day" tabindex="-1">
  <div class="weekend-heading"><div><h2 id="weekend-title">Where to ride this weekend</h2><p>Three rides of different lengths.</p></div><a href="./routes.html">All routes</a></div>
  <div class="weekend-grid"><article class="weekend-card">
@@ -95,6 +117,10 @@
   <button type="button" class="outline" data-profile-play hidden>Play route profile</button>
  </details>
 </section>
+<section class="packing-list" aria-labelledby="packing-list-title"><h2 id="packing-list-title">What goes in each bag</h2><details id="pack-tent"><summary>Tent under the frame</summary><p>A one-person tent.</p></details>
+<details id="pack-handlebar"><summary>Handlebar bag</summary><p>Sleeping bag, jacket, stove and cooking pot.</p></details>
+<details id="pack-frame"><summary>Frame bag</summary><p>Two days of freeze-dried food and tools.</p></details>
+<details id="pack-saddle"><summary>Saddle bag</summary><p>Inflatable sleeping pad and lightweight clothing.</p></details></section>
 <section class="journal-section" id="news">
   <div class="journal-heading"><h2>Veloburo stories</h2><a href="./news.html">All news →</a></div>
   <div class="story-grid">

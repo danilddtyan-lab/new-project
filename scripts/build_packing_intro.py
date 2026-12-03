@@ -65,8 +65,7 @@ def pixels(lon, lat):
     return round(x, 1), round(y, 1)
 
 
-def main():
-    template = Template((ROOT/'templates/packing-intro.html.in').read_text())
+def road_art():
     extract = json.loads((ROOT/'data/terrain/roads/kegety.json').read_text())
     roads = [list(decode(extract['roads'][index][1])) for index in (225, 232)]
     assert roads[0][-1] == roads[1][0] == (75.03333, 42.42713)
@@ -74,22 +73,63 @@ def main():
     assert all(BOUNDS[0]<lon<BOUNDS[2] and BOUNDS[1]<lat<BOUNDS[3] for lon, lat in road)
     road_draw = ' '.join(f'{x},{y}' for x, y in map(lambda point:pixels(*point), road))
     pass_x, pass_y = pixels(*road[-1])
-    for i, (lang, copy) in enumerate(COPY.items()):
-        markers = []
-        pack = []
-        for number, (key,x,y,mx,my,labels,text) in enumerate(PACK, 1):
-            markers.append(
-                f'<a class="packing-marker" href="#pack-{key}" data-pack-target="pack-{key}" '
-                f'style="--x:{x}%;--y:{y}%;--mx:{mx}%;--my:{my}%;" aria-label="{labels[i]}">{number}</a>'
-            )
-            pack.append(f'<details id="pack-{key}"><summary>{labels[i]}</summary><p>{text[i]}</p></details>')
+    return {'road': road_draw, 'pass_x': pass_x, 'pass_y': pass_y}
+
+
+def packing_content(lang):
+    i = int(lang == 'en')
+    markers = []
+    pack = []
+    for number, (key,x,y,mx,my,labels,text) in enumerate(PACK, 1):
+        markers.append(
+            f'<a class="packing-marker" href="#pack-{key}" data-pack-target="pack-{key}" '
+            f'style="--x:{x}%;--y:{y}%;--mx:{mx}%;--my:{my}%;" aria-label="{labels[i]}">{number}</a>'
+        )
+        pack.append(f'<details id="pack-{key}"><summary>{labels[i]}</summary><p>{text[i]}</p></details>')
+    return '\n'.join(markers), '\n'.join(pack)
+
+
+def render_scene(lang, *, home=False):
+    copy = COPY[lang].copy()
+    root = '..' if lang=='ru' else '../..'
+    locale = '..'
+    routes_url, skip_url, primary_class, workshop = '../routes.html', '#after-intro', '', ''
+    if home:
+        root = '.' if lang=='ru' else '..'
+        locale = '.'
+        routes_url, skip_url, primary_class = '#route-day', '#route-day', 'cover-action'
+        if lang=='en':
+            copy.update(title='Cycling routes in Kyrgyzstan',
+                        intro='Find a route for the weekend, then get your bike ready for the ride.',
+                        routes='Weekend rides')
+            workshop = '        <p class="packing-workshop">Bike workshop <a href="./spinta-osh.html">Spinta in Osh</a></p>\n'
+        else:
+            copy.update(title='Веломаршруты Кыргызстана',
+                        intro='Выберите поездку на выходные и посмотрите, что взять с собой.',
+                        routes='Поездки на выходные')
+            workshop = '        <p class="packing-workshop">Мастерская <a href="./spinta-osh.html">Spinta в Оше</a></p>\n'
+    return Template((ROOT/'templates/packing-scene.html.in').read_text()).substitute(
+        **copy, root=root, locale=locale, routes_url=routes_url, skip_url=skip_url, primary_class=primary_class,
+        markers=packing_content(lang)[0], workshop=workshop, **road_art(),
+    )
+
+
+def render_home_packing(lang):
+    return (
+        '<section class="packing-list" aria-labelledby="packing-list-title">'
+        f'<h2 id="packing-list-title">{COPY[lang]["list_title"]}</h2>'
+        f'{packing_content(lang)[1]}</section>'
+    )
+
+
+def main():
+    template = Template((ROOT/'templates/packing-intro.html.in').read_text())
+    for lang, copy in COPY.items():
         folder = ROOT / ('preview' if lang=='ru' else 'en/preview')
         folder.mkdir(parents=True,exist_ok=True)
         (folder/'packing.html').write_text(template.substitute(
             **copy, lang=lang, root='..' if lang=='ru' else '../..',
-            locale='..',
-            pack='\n    '.join(pack), markers='\n            '.join(markers),
-            road=road_draw, pass_x=pass_x, pass_y=pass_y,
+            locale='..', pack=packing_content(lang)[1], scene=render_scene(lang),
         ))
 
 
