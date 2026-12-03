@@ -39,17 +39,18 @@ curl -G 'http://127.0.0.1:8000/api/news' \
 
 ## Перед коммитом
 
-Для проверки JavaScript нужен Node.js. Если меняли шаблоны, сначала пересоберите страницы: `python3 scripts/build_site.py`.
+Для проверки нужны Bash, Python 3.10+ и Node.js. Одна команда
+пересобирает статические страницы, проверяет данные, пути и шапку,
+затем запускает тесты Python и JavaScript:
 
 ```sh
-python3 scripts/check_source.py
-python3 scripts/check_static_paths.py
-python3 scripts/apply_shared_header.py --check
-python3 backend.py --check
-python3 -m unittest discover -s tests
-node --test tests/test*.cjs
-git diff --check
+bash scripts/check_all.sh
 ```
+
+Если сборка обновила страницы, добавьте их в тот же коммит, что и исходники.
+Проверка **Site checks** на GitHub повторяет эти команды для main и pull request
+и отклоняет изменения, для которых забыли закоммитить результат сборки.
+Она не публикует сайт и не меняет файлы в репозитории.
 
 Эти команды не заменяют проверку интерфейса в браузере. После изменений откройте
 затронутые страницы на телефоне и планшете, проверьте навигацию, фото и действия.

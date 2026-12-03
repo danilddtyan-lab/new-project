@@ -1,0 +1,33 @@
+name: Site checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# Tests never publish content and cannot write back to the repository.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Use the same reviewed checkout revision as the editorial workflow.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Build, validate and test
+        run: bash scripts/check_all.sh
+      # Fail if the build changes tracked output or generates missing files.
+      - name: Check generated files are committed
+        run: |
+          git diff --exit-code
+          untracked="$(git ls-files --others --exclude-standard)"
+          if [[ -n "$untracked" ]]; then
+            printf 'Unexpected untracked files after build:\n%s\n' "$untracked"
+            exit 1
+          fi
