@@ -6,9 +6,11 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
+# Canonical links point to GitHub Pages; asset links below stay relative.
 BASE = 'https://danilddtyan-lab.github.io/new-project/'
 ROUTES = json.loads((ROOT / 'data/route-guides.json').read_text(encoding='utf-8'))
 ENGLISH = json.loads((ROOT / 'data/route-guides.en.json').read_text(encoding='utf-8'))
+# Only editorial copy is translated. Route facts and source URLs are shared.
 TEXT_KEYS = {'title', 'intro', 'surface', 'start', 'character', 'water', 'return', 'button'}
 
 UI = {
@@ -45,12 +47,13 @@ def measures(raw, language):
             'climb': 'Не указан' if climb is None else f'{climb} м'}
 
 
-def render(raw, language):
+def render(raw, language, translations=None):
+    """Render one locale using shared facts and locale-specific public URLs."""
     slug = raw['slug']
     loc = UI[language]
     status = {**raw, **measures(raw, language)}
     if language == 'en':
-        status.update(ENGLISH[slug])
+        status.update((ENGLISH if translations is None else translations)[slug])
     r = {key: escape(value, quote=True) for key, value in status.items() if isinstance(value, str)}
     root = '../' if language == 'ru' else '../../'
     russian = f'route-guides/{slug}.html'
@@ -59,6 +62,7 @@ def render(raw, language):
     target = root + (english if language == 'ru' else russian)
     target_lang, target_aria = ('en', 'English version') if language == 'ru' else ('ru', 'Русская версия')
     homepage = '../'
+    # Prefer a confirmed direct GPX; otherwise send readers to the source.
     link = r.get('gpx') or r.get('track', r['url'])
     button = r['button'] if 'gpx' in r else r['button'] + ' ↗'
     return f'''<!doctype html>
@@ -118,24 +122,35 @@ def render(raw, language):
 '''
 
 
-def main():
-    keys = {r['slug'] for r in ROUTES}
-    if keys != ENGLISH.keys() or len(keys) != len(ROUTES):
+def plan_pages(routes, english):
+    """Validate all route records and render both locales before any writes."""
+    keys = {r['slug'] for r in routes}
+    if keys != english.keys() or len(keys) != len(routes):
         raise ValueError('The RU and EN route IDs must match')
-    for raw in ROUTES:
+    pages = []
+    for raw in routes:
         slug = raw['slug']
         validate_measurements(raw['distanceKm'], raw['climbM'], slug)
         if not slug or not all(c.isascii() and (c.isalnum() or c == '-') for c in slug):
             raise ValueError('Invalid route slug')
-        if ENGLISH[slug].keys() != TEXT_KEYS or any(not value.strip() for value in ENGLISH[slug].values()):
+        if english[slug].keys() != TEXT_KEYS or any(
+                not isinstance(value, str) or not value.strip() for value in english[slug].values()
+        ):
             raise ValueError(f'Incomplete English text: {slug}')
         for key in ('url', 'track', 'gpx'):
             if key in raw and (urlparse(raw[key]).scheme != 'https' or not urlparse(raw[key]).netloc):
                 raise ValueError(f'Expected HTTPS source: {slug}')
         for language, parent in (('ru', 'route-guides'), ('en', 'en/route-guides')):
-            folder = ROOT / parent
-            folder.mkdir(parents=True, exist_ok=True)
-            (folder / (slug + '.html')).write_text(render(raw, language), encoding='utf-8')
+            pages.append((Path(parent) / (slug + '.html'), render(raw, language, english)))
+    return pages
+
+
+def main():
+    # Keep existing files intact when a later record fails validation or rendering.
+    for relative_path, html in plan_pages(ROUTES, ENGLISH):
+        target = ROOT / relative_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(html, encoding='utf-8')
 
 
 if __name__ == '__main__':

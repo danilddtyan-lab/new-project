@@ -3,9 +3,12 @@ import json
 from pathlib import Path
 import sys
 import unittest
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from build_route_catalog import resolve_rides
+import build_route_guides
 from build_route_guides import ROOT, ROUTES, measures, render, validate_measurements
 
 
@@ -34,6 +37,23 @@ class RouteCatalogTests(unittest.TestCase):
                 page = render(route, language)
                 self.assertIn(f'<a class="solid" href="{route["gpx"]}">', page)
                 self.assertIn(f'<a href="{route["url"]}">{route["source"]}</a>', page)
+
+    def test_invalid_later_route_does_not_overwrite_earlier_guides(self):
+        # Simulate an editor typo in the last row after a previous valid build.
+        bad_routes = [*ROUTES[:-1], {**ROUTES[-1], 'distanceKm': 0}]
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            paths = [root / parent / (ROUTES[0]['slug'] + '.html')
+                     for parent in ('route-guides', 'en/route-guides')]
+            for path in paths:
+                path.parent.mkdir(parents=True)
+                path.write_text('previous valid page', encoding='utf-8')
+            with patch.multiple(build_route_guides, ROOT=root, ROUTES=bad_routes):
+                with self.assertRaisesRegex(ValueError, 'Invalid distance'):
+                    build_route_guides.main()
+            for path in paths:
+                self.assertEqual(path.read_text(encoding='utf-8'), 'previous valid page')
+            self.assertEqual(sorted(root.rglob('*.html')), sorted(paths))
 
     def test_source_guards_reject_duplicates_and_invalid_numbers(self):
         for distance, climb in ((True, 0), (0, 0), ('40.1', 0), (float('inf'), 0),
