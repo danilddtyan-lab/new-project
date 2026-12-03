@@ -1,10 +1,15 @@
 'use strict';
 
+const galleryEn = document.documentElement.lang === 'en';
+const galleryRoot = document.body.dataset.root || './';
+const galleryDate = new Intl.DateTimeFormat(galleryEn?'en-GB':'ru',{dateStyle:'long',timeZone:'UTC'});
+
 function createGalleryCard(post) {
   return new Promise(resolve => {
     const image = new Image();
     const sourceSite = new URL(post.url,document.baseURI).hostname;
-    image.alt = post.alt+' — источник: '+post.author+', '+sourceSite;
+    const [titleText,alt] = galleryEn ? post.en : [post.title,post.alt];
+    image.alt = alt+(galleryEn?' — source: ':' — источник: ')+post.author+', '+sourceSite;
     image.decoding = 'async';
     let fallback = post.original;
     function retryOrSkip() {
@@ -29,32 +34,34 @@ function createGalleryCard(post) {
       article.className = 'travel-card';
       const link = document.createElement('a');
       link.href = post.url;
-      link.setAttribute('aria-label',post.title+' · исходный снимок');
+      link.setAttribute('aria-label',titleText+(galleryEn?', original photo':' · исходный снимок'));
       link.append(image);
       const copy = document.createElement('div');
       copy.className = 'rider-caption';
       const time = document.createElement('time');
       time.dateTime = post.date;
       time.className = 'meta';
-      time.textContent = new Intl.DateTimeFormat('ru',{dateStyle:'long',timeZone:'UTC'}).format(new Date(post.date));
+      time.textContent = galleryDate.format(new Date(post.date));
       const title = document.createElement('h3');
-      title.textContent = post.title;
+      title.textContent = titleText;
       const original = document.createElement('a');
       original.href = post.url;
-      original.textContent = post.license ? post.author+' · оригинал' : 'Публикация @'+post.author;
+      original.textContent = post.license
+        ? post.author+(galleryEn?' · original photo':' · оригинал')
+        : (galleryEn?'Post by @':'Публикация @')+post.author;
       copy.append(time,title,original);
       if (post.license) {
         const credit = document.createElement('p');
         const license = document.createElement('a');
         license.href = post.licenseUrl;
         license.textContent = post.license;
-        credit.append(license,' · кадрирование в сетке');
+        credit.append(license,galleryEn?' · cropped in the grid':' · кадрирование в сетке');
         copy.append(credit);
       }
       article.append(link,copy);
       resolve(article);
     });
-    image.src = post.image;
+    image.src = post.image.startsWith('./') ? galleryRoot+post.image.slice(2) : post.image;
   });
 }
 
