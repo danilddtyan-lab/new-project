@@ -1,6 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
-const {kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs}=require('../assets/js/elevation-profile.js');
+const {kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs,recordedElevationSegments}=require('../assets/js/elevation-profile.js');
 assert.equal(kmBetween([74.5698,42.8746],[74.5698,42.8746]),0);
 assert.ok(kmBetween([74.5698,42.8746],[74.5698,43.8746])>110);
 assert.equal(elevationGain([100,102,99,101,100]),0);
@@ -27,3 +27,14 @@ assert.equal(cyclingClimbs([incline([1060,1050,1040,1030,1020,1010,1000])]).leng
 assert.equal(cyclingClimbs([incline([1000,1010,1020]),incline([1040,1050,1060],.8)]).length,0);
 assert.equal(cyclingClimbs([incline([1000,1010,1020,1030,1040,1050,1060,1042,1027,1037,1047,1057,1067,1077])]).length,2);
 console.log('Cycling climbs: direction, thresholds, two ascents, and GPX gaps pass');
+
+const recorded=elevationSummary(recordedElevationSegments([[
+  [74.5698,42.8746,0],[74.5708,42.8746,80],[74.5710,42.8746,null],
+  [74.5711,42.8746,1300],[74.5721,42.8746,1320]
+]]));
+assert.equal(recorded.sections.length,2);
+assert.equal(recorded.low,0);
+assert.equal(recorded.gain,100);
+assert.equal(elevationSummary(recordedElevationSegments([[[74.56,42.87],[74.57,42.88]]])).covered,0);
+assert.equal(elevationSummary(recordedElevationSegments([[[74.56,48,500],[74.57,48,600]]])).covered,0);
+console.log('Recorded GPX elevations keep valid zeroes, short gaps and the coverage limit');

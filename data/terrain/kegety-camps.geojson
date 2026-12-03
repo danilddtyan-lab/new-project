@@ -1,0 +1,93 @@
+{
+  "type": "FeatureCollection",
+  "licence": "ODbL-1.0",
+  "source": "https://api.openstreetmap.org/api/0.6/map?bbox=75.07,42.48,75.16,42.58",
+  "checked": "2026-12-03",
+  "features": [
+    {
+      "type": "Feature",
+      "id": 5051347722,
+      "properties": {
+        "updated": "2018-09-13",
+        "backcountry": false,
+        "elevation": null,
+        "mappedName": "Camping"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.1126116,
+          42.5549935
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 5895468149,
+      "properties": {
+        "updated": "2023-07-19",
+        "backcountry": true,
+        "elevation": 2725,
+        "mappedName": null
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.1520875,
+          42.5312473
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 5782197164,
+      "properties": {
+        "updated": "2023-07-19",
+        "backcountry": true,
+        "elevation": 2725,
+        "mappedName": null
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.1554305,
+          42.5291171
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 5801796953,
+      "properties": {
+        "updated": "2018-08-01",
+        "backcountry": false,
+        "elevation": null,
+        "mappedName": null
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.0977775,
+          42.5260559
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": 6485308317,
+      "properties": {
+        "updated": "2019-05-20",
+        "backcountry": true,
+        "elevation": null,
+        "mappedName": null
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.1437756,
+          42.5227488
+        ]
+      }
+    }
+  ]
+}

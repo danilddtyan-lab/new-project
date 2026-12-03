@@ -1,45 +1,79 @@
-.terrain-map {display:grid;gap:1rem;margin-top:1.7rem;}
-.terrain-map label {display:grid;gap:.35rem;font-weight:700;min-width:0;}
-.terrain-region {display:flex;align-items:end;gap:.75rem;flex-wrap:wrap;}
-.terrain-region label {flex:0 1 20rem;}
-.terrain-map .outline,.terrain-map .solid {min-height:44px;}
-.terrain-panel {display:grid;gap:.9rem;}
-.terrain-panel > canvas,.terrain-panel .elevation-chart {display:block;width:100%;height:clamp(285px,52vw,550px);background:#152935;
-  border:1px solid var(--soft-border);border-radius:var(--panel-radius);touch-action:pan-y;}
-.terrain-panel > canvas:focus-visible,.terrain-panel .elevation-chart:focus-visible {outline:3px solid var(--green);outline-offset:3px;}
-.terrain-controls {display:flex;flex-wrap:wrap;gap:.55rem;align-items:center;}
-.terrain-file {max-width:33rem;}
-.terrain-meta {color:var(--muted);font-size:.88rem;}
-.terrain-map [role=status] {min-height:1.6em;}
-.route-guide-intro .terrain-map-link,.routes-library .terrain-map-link {display:inline-flex;min-height:44px;align-items:center;font-weight:750;}
-@media(max-width:520px){.terrain-region label{flex-basis:100%;}}
-
-.elevation-results {display:grid;gap:.7rem;min-width:0;padding-top:1.25rem;border-top:1px solid var(--soft-border);}
-.elevation-results h2 {font-size:clamp(1.35rem,3vw,2rem);}
-.elevation-stats {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:0;}
-.elevation-stats div {padding:.6rem;background:var(--surface);border-radius:var(--control-radius);min-width:0;}
-.elevation-stats dt {font-size:.8rem;overflow-wrap:anywhere;}
-.elevation-stats dd {margin:0;font-weight:800;}
-.terrain-panel .elevation-chart {height:clamp(195px,30vw,300px);background:#fff;cursor:crosshair;}
-[data-action="activate"] {justify-self:start;}
-
-.terrain-route-source {min-height:1.6em;}
-.terrain-map details summary {cursor:pointer;min-height:44px;align-content:center;}
-.terrain-pick { margin-bottom:8px; min-height:44px; }
-.terrain-map canvas.terrain-picking { cursor:crosshair; }
-
-.terrain-mode { display:flex; flex-wrap:wrap; gap:.3rem .85rem; align-items:center; }
-.terrain-mode p { margin:0; flex:1 1 270px; }
-.terrain-mode p:empty { display:none; }
-.terrain-atlas-map { isolation:isolate; height:clamp(335px,57vw,625px); width:100%;
-  border:1px solid var(--soft-border); border-radius:var(--panel-radius); background:#e9e9dc; }
-.terrain-atlas-actions { margin:.6rem 0; }
-.terrain-atlas-actions [aria-pressed="true"] { border-color:var(--green); background:#dbede5; }
+/* Hallmark | Veloburo map | a full-width terrain canvas with map controls at the point of use. */
+/* Critique: keep the surface clear for the terrain, labels and the reader’s track. */
+:root {
+  --map-detail-width: min(1120px, calc(100% - 2 * clamp(12px, 3.5vw, 36px)));
+  --map-panel: var(--surface);
+  --map-land: #e9e9dc;
+  --map-control-shadow: color-mix(in srgb, var(--header) 24%, transparent);
+  --map-active: color-mix(in srgb, var(--green) 15%, var(--surface));
+}
+.terrain-guide.route-guide { width:100%; padding-block:0 2.5rem; }
+.terrain-guide .route-guide-intro,
+.terrain-mode, .terrain-below { width:var(--map-detail-width); margin-inline:auto; }
+.terrain-guide .route-guide-intro { max-width:none; padding-top:clamp(1.1rem, 2.8vw, 2.4rem); }
+.terrain-guide .route-guide-intro h1 { font-size:clamp(1.7rem, 4.2vw, 3rem); line-height:1.08; }
+.terrain-guide .route-guide-intro > p { margin-top:.35rem; max-width:65ch; }
+.terrain-map, .terrain-panel, .terrain-below { display:grid; gap:1rem; min-width:0; }
+.terrain-guide .terrain-map { margin-top:.85rem; }
+.terrain-map label { display:grid; gap:.35rem; font-weight:700; min-width:0; }
+.terrain-map .outline, .terrain-map .solid { min-height:44px; }
+.terrain-mode { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem; }
+.terrain-mode .terrain-area { display:flex; align-items:center; gap:.5rem; flex:0 1 30rem; }
+.terrain-area span { flex-shrink:0; }
+.terrain-area select { min-width:0; min-height:44px; border:1px solid var(--soft-border); border-radius:var(--control-radius); background:var(--map-panel); }
+.terrain-gpx-link { align-items:center; }
+.terrain-atlas { position:relative; isolation:isolate; min-width:0; background:var(--map-land); }
+.terrain-atlas-preview { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; z-index:-1; }
+.terrain-atlas-preview.is-kegety { object-fit:contain; background:#c4c0a8; }
+.terrain-atlas[data-state="ready"] .terrain-atlas-preview,
+.terrain-atlas[data-state="degraded"] .terrain-atlas-preview { visibility:hidden; }
+.terrain-atlas-map { height:clamp(340px, 68vh, 860px); height:clamp(340px, 68svh, 860px); width:100%; }
+.terrain-atlas:fullscreen .terrain-atlas-map { height:100%; }
+.terrain-atlas:fullscreen { width:100%; height:100%; }
+.terrain-atlas-progress { position:absolute; z-index:1; inset:0; display:grid; place-content:center; justify-items:center;
+  padding:1rem; background:color-mix(in srgb, var(--map-land) 36%, transparent); text-align:center; }
+.terrain-atlas-progress p { max-width:38ch; padding:.5rem .8rem; border-radius:var(--control-radius); background:var(--map-panel); font-weight:700; }
+.terrain-atlas-progress button { margin-top:.75rem; }
+.terrain-atlas[data-state="ready"] .terrain-atlas-progress { display:none; }
+.terrain-atlas[data-state="degraded"] .terrain-atlas-progress { inset:auto 12px 68px; justify-items:start;
+  width:fit-content; max-width:calc(100% - 24px); padding:.55rem .75rem; border-radius:var(--control-radius); background:var(--map-panel); text-align:left; }
+.terrain-atlas[data-state="degraded"] .terrain-atlas-progress p { padding:0; font-size:.82rem; font-weight:600; }
+.terrain-atlas-actions { position:absolute; z-index:1; inset:auto 12px 12px auto; display:flex; gap:.35rem; flex-wrap:wrap; }
+.terrain-atlas-actions select { min-height:44px; color:var(--ink); border:1px solid var(--soft-border);
+  border-radius:var(--control-radius); background:var(--map-panel); box-shadow:0 1px 6px var(--map-control-shadow); }
+.terrain-atlas-actions .outline { background:var(--map-panel); border-radius:var(--control-radius); box-shadow:0 1px 6px var(--map-control-shadow); }
+.terrain-atlas-actions .outline[aria-pressed="true"] { background:var(--map-active); border-color:var(--green); }
+.terrain-atlas .maplibregl-ctrl-group button { width:44px; height:44px; }
+.terrain-atlas .maplibregl-ctrl-group button:focus-visible { outline:3px solid var(--green); outline-offset:1px; }
+.terrain-meta { color:var(--muted); font-size:.88rem; }
+.terrain-atlas-legend { margin:0; }
 .terrain-atlas-legend a { text-decoration:underline; text-underline-offset:.18em; }
-.atlas-active .terrain-panel > [data-action="pick"],
-.atlas-active .terrain-panel > canvas,
-.atlas-active .terrain-panel > .terrain-controls,
-.atlas-active [data-road-legend],.atlas-active [data-route-source] { display:none; }
+.terrain-gpx { display:grid; gap:.5rem; min-width:0; padding:clamp(.75rem, 2vw, 1.25rem);
+  border:1px solid var(--soft-border); border-radius:var(--panel-radius); background:var(--map-panel); scroll-margin-top:1rem; }
+.terrain-gpx h2 { font-size:clamp(1.25rem, 2.3vw, 1.65rem); margin:0; }
+.terrain-gpx > .terrain-meta { margin:0; }
+.terrain-gpx > [role="status"]:empty { display:none; }
+.terrain-file { max-width:33rem; }
+.terrain-map details summary { cursor:pointer; min-height:44px; align-content:center; }
+.route-guide-intro .terrain-map-link,.routes-library .terrain-map-link { display:inline-flex; min-height:44px; align-items:center; font-weight:750; }
+.elevation-results { display:grid; gap:.7rem; min-width:0; padding-top:1.25rem; border-top:1px solid var(--soft-border); }
+.elevation-results h2 { font-size:clamp(1.35rem,3vw,2rem); }
+.elevation-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.6rem; margin:0; }
+.elevation-stats div { padding:.6rem; background:var(--surface); border-radius:var(--control-radius); min-width:0; }
+.elevation-stats dt { font-size:.8rem; overflow-wrap:anywhere; }
+.elevation-stats dd { margin:0; font-weight:800; }
+.elevation-chart { display:block; width:100%; height:clamp(195px,30vw,300px); background:var(--map-panel);
+  border:1px solid var(--soft-border); border-radius:var(--panel-radius); touch-action:pan-y; cursor:crosshair; }
+.elevation-chart:focus-visible { outline:3px solid var(--green); outline-offset:3px; }
+@media (max-width:560px) {
+  .terrain-mode { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:stretch; }
+  .terrain-mode .terrain-area { display:grid; grid-template-columns:minmax(0, 1fr); }
+  .terrain-mode .terrain-area span { position:absolute; width:1px; height:1px; clip-path:inset(50%); }
+  .terrain-mode .terrain-gpx-link { padding-inline:.55rem; font-size:.88rem; }
+  .terrain-atlas-map { height:clamp(325px, calc(100svh - 334px), 640px); }
+  .terrain-atlas-actions .outline { font-size:.82rem; padding-inline:.55rem; }
+}
+
 .cycling-climbs h3 { margin:.4rem 0; }
 .cycling-climbs p { margin:.45rem 0; }
 .cycling-climbs p:empty,.cycling-climbs ol:empty { display:none; }
@@ -57,7 +91,8 @@
 .terrain-key i { width:21px; height:0; border-top:3px solid; display:block; }
 .terrain-key .key-water { height:8px; border:0; border-radius:3px; background:#79b9ca; }
 .terrain-key .key-road { border-color:#77513c; }
-.terrain-key .key-path { border-top:2px dashed #2b6744; }
+.terrain-key .key-path { border-top:3px dotted #185747; }
+.terrain-key .key-unpaved { border-top:3px dashed #714c2d; }
 .terrain-key .key-area { border-top:2px dashed #19444d; }
 .terrain-key .key-track { border-color:#bb432d; }
 .terrain-key .key-climb { border-width:5px; border-color:#ee492e; }
@@ -85,29 +120,21 @@
 .terrain-preset-box p:empty { display:none; }
 .terrain-preset-sources a { text-decoration:underline; }
 
-/* Keep the viewport early; place secondary controls in compact groups below it. */
-.terrain-guide .route-guide-intro p { margin-bottom:0; max-width:60ch; }
-.terrain-guide .terrain-map { margin-top:1rem; }
-.terrain-mode { gap:.45rem; }
-.terrain-mode .terrain-gpx-link { display:inline-flex; align-items:center; }
-.terrain-mode .terrain-area { display:flex; align-items:center; flex:1 1 245px; min-width:0; }
-.terrain-area select { width:100%; min-width:0; min-height:44px; padding:.35rem .5rem;
-  border:1px solid var(--soft-border); border-radius:var(--control-radius); background:var(--surface); color:inherit; font:inherit; }
-.terrain-area select:focus-visible { outline:3px solid var(--green); outline-offset:2px; }
-.terrain-mode p { flex:1 0 100%; }
-.terrain-gpx { display:grid; gap:.45rem; min-width:0; padding:.75rem;
-  border:1px solid var(--soft-border); border-radius:var(--panel-radius); background:var(--surface); }
-.terrain-gpx h2 { font-size:1.04rem; margin:0; }
-.terrain-gpx { scroll-margin-top:6rem; }
-.terrain-gpx > .terrain-meta { margin:0; }
-.terrain-panel > .terrain-pick { justify-self:start; margin-bottom:0; }
-@media(max-width:520px) {
-  .terrain-guide .terrain-map { margin-top:.75rem; }
-  /* Keep the two primary actions on one row even at 320px. */
-  .terrain-mode { display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); }
-  .terrain-mode > .solid,.terrain-mode > .terrain-gpx-link {
-    display:flex; align-items:center; justify-content:center; padding-inline:.35rem; text-align:center; font-size:.9rem;
-  }
-  .terrain-mode > .terrain-area,.terrain-mode > p { grid-column:1/-1; }
-  .terrain-map .terrain-controls { gap:.35rem; }
+.terrain-place { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem;
+  padding:clamp(.85rem,2.4vw,1.5rem); border:1px solid var(--soft-border);
+  border-radius:var(--panel-radius); background:var(--map-panel); }
+.terrain-place h2 { margin:0; font-size:clamp(1.4rem,3vw,2.15rem); line-height:1.1; }
+.terrain-place .terrain-place-height { margin:.28rem 0; color:var(--red); font-size:1.2rem; font-weight:750; }
+.terrain-place .terrain-meta { margin:0; }
+.terrain-place a { text-decoration:underline; text-underline-offset:.15em; }
+.terrain-place-actions { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; }
+.terrain-place-actions [disabled] { opacity:.55; }
+@media (max-width:400px) {
+  .terrain-atlas-actions select { max-width:100px; font-size:.82rem; }
 }
+
+.terrain-camps ul { margin-top:.65rem; }
+.terrain-camps li { display:grid; align-content:start; gap:.1rem; }
+.terrain-camps li .outline { text-align:left; justify-content:flex-start; white-space:normal; }
+.terrain-camps > p .terrain-meta { margin:0; }
+.terrain-way-info > a { display:inline-flex; min-height:44px; align-items:center; }

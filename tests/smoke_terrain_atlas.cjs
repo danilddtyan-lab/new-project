@@ -5,7 +5,7 @@ const live=Boolean(process.env.MAP_TEST_URL);
 const regions=live?[[390,844,'map.html',true]]:[[360,820,'map.html',true],[820,1180,'en/map.html',true],[1180,820,'map.html',false],[1440,1000,'en/map.html',false]];
 if(!live&&!dep)throw Error('Set MAPLIBRE_FIXTURES to the directory holding maplibre-gl.js and maplibre-gl.css v5.24.1.');
 const A=require('node:assert/strict');
-const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
+const url=process.env.MAP_TEST_URL||process.env.MAP_FIXTURE_URL||'http://127.0.0.1:8756/new-project/';
 (async()=>{const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH, args:['--use-angle=swiftshader','--enable-unsafe-swiftshader'],proxy:process.env.MAP_TEST_URL&&process.env.HTTPS_PROXY?{server:process.env.HTTPS_PROXY,bypass:'127.0.0.1'}:undefined});
  try{
  for(const [w,h,file,touch] of regions){
@@ -51,22 +51,18 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
     type:'FeatureCollection',features:[{type:'Feature',properties:{osm_id:98765431,name:'Fixture cycling route',route:'bicycle'},
       geometry:{type:'MultiLineString',coordinates:[[[75.01,42.49154],[75.14,42.49154]]]}}]
   }}));
-  await p.goto(url+file);
-  const old=p.locator('.terrain-panel > canvas').first(), toggle=p.locator('[data-atlas-toggle]'), atlas=p.locator('[data-atlas-map]');
-  await old.waitFor();A.equal(tileReq.length,0);A.deepEqual(backupReq,[]);
+  await p.goto(url+file+'?area=kegety');
+  const atlas=p.locator('[data-atlas-map]');
+  A.equal(await p.locator('.terrain-panel > canvas, [data-atlas-toggle]').count(),0);
   const sourceHints=()=>p.locator('head link[rel="preload"][as="fetch"]').evaluateAll(
     links=>links.map(link=>link.href).filter(href=>href.endsWith('/tilejson.json')).sort()
   );
-  A.deepEqual(await sourceHints(),[]);
   const region=p.locator('[data-terrain-area]');
-  A.equal(await region.inputValue(),'overview');
-  const regionRect=await region.boundingBox(), lightRect=await old.boundingBox();
-  A(regionRect.height>=44&&regionRect.y<lightRect.y);
-  await region.selectOption('kegety');
-  await p.waitForFunction(()=>document.querySelector('[data-terrain-map]').dataset.lightArea==='kegety');
-  await toggle.click();
-  await p.waitForFunction(()=>document.querySelector('[data-terrain-map]').classList.contains('atlas-active'),null,{timeout:40000}).catch(async e=>{console.log(errors,await p.locator('[data-atlas-status]').textContent(),tileReq.slice(0,12));throw e;});
-  A.equal(await old.isVisible(),false);
+  const regionRect=await region.boundingBox(), atlasRect=await atlas.boundingBox();
+  A(regionRect.height>=44&&regionRect.y<atlasRect.y);
+  A(atlasRect.width>=w-2);
+  await p.waitForFunction(()=>document.querySelector('[data-terrain-map]').classList.contains('atlas-active'),null,{timeout:40000})
+    .catch(async e=>{console.log(errors,await p.locator('[data-atlas-status]').textContent(),tileReq.slice(0,12));throw e;});
   A.equal(await region.inputValue(),'kegety');
   await p.locator('[data-atlas-pin=kegety]').waitFor({state:'visible'});
   if(!live)A.deepEqual(await sourceHints(),[
@@ -74,7 +70,7 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
     'https://vector.openstreetmap.org/shortbread_v1/tilejson.json'
   ]);
   A.equal(await atlas.locator('canvas').count(),1);
-  A.equal(await p.locator('.terrain-key li').count(),9);
+  A.equal(await p.locator('.terrain-key li').count(),10);
   A(await p.locator('.maplibregl-ctrl-scale').isVisible());
   A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.locator('[data-atlas-tilt]').click();
@@ -84,7 +80,7 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
     if(live&&name!=='kegety')continue;
     await region.selectOption(name);
     A.equal(await region.inputValue(),name);
-    if(name==='corridor')A.match(await p.locator('[data-atlas-status]').textContent(),/обзор района|area overview/i);
+    A.equal(new URL(p.url()).searchParams.get('area'),name);
   }
   await p.locator('[data-atlas-pin=kegety]').waitFor({state:'visible'});
   await p.locator('[data-atlas-pin=kegetyPass]').waitFor({state:'visible'});
@@ -92,6 +88,8 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   const cycle=p.locator('[data-map-layer=cycle]');
   await cycle.uncheck();
   await cycle.check();
+  await p.locator('[data-map-layer=labels]').uncheck();
+  await p.locator('[data-map-layer=labels]').check();
   if(!live){
     const bounds=await atlas.boundingBox();
     await atlas.locator('canvas').click({position:{x:bounds.width/2,y:bounds.height/2}});
@@ -123,7 +121,8 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   await p.locator('.elevation-chart').press('ArrowRight');
   A(await p.locator('[data-profile-point]').textContent());
   if(!live)A.deepEqual(await p.evaluate(()=>window.profileSourceUpdates),['gpx-current']);
-  await climb.click();
+  await climb.focus();
+  await climb.press('Enter');
   A.equal(await climb.getAttribute('aria-pressed'),'false');
   if(w<500&&!live){
     await p.locator('.terrain-preset-box summary').click();
@@ -164,10 +163,6 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   const unexpected=testMirror?errors.filter(x=>!x.includes('net::ERR_BLOCKED_BY_CLIENT')):errors;
   console.log(w,h,unexpected);
   A.deepEqual(unexpected,[]);
-  if(!live)await region.selectOption('chunkurchak');
-  await toggle.click();
-  A.equal(await old.isVisible(),true);A.equal(await atlas.isVisible(),false);
-  A.equal(await region.inputValue(),'kegety');
   await p.close();
  }
  if(!process.env.MAP_TEST_URL){
@@ -175,10 +170,13 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   await p.route('https://cdn.jsdelivr.net/**',r=>r.abort());
   await p.route('https://unpkg.com/**',r=>r.abort());
   await p.goto(url+'en/map.html');
-  await p.locator('[data-atlas-toggle]').click();
-  await p.waitForFunction(()=>document.querySelector('[data-atlas-status]').textContent.includes('light map is still'));
-  A.equal(await p.locator('.terrain-panel > canvas').first().isVisible(),true);
-  console.log('Both renderer hosts blocked: light map fallback OK');
+  await p.locator('[data-atlas-retry]').waitFor();
+  A(await p.getByRole('status').filter({hasText:'You can still open a GPX file'}).isVisible());
+  A.equal(await p.locator('[data-atlas-map] canvas').count(),0);
+  const track='<gpx><trk><trkseg><trkpt lat="42.55227" lon="75.11234"/><trkpt lat="42.42694" lon="75.0329"/></trkseg></trk></gpx>';
+  await p.locator('[data-general-gpx]').setInputFiles({name:'kegety.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(track)});
+  await p.locator('.elevation-results').waitFor();
+  console.log('Both renderer hosts blocked: GPX profile and retry still available');
  }
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1;});
