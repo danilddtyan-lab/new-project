@@ -170,3 +170,20 @@
 .terrain-height-gradient { height:14px; border-radius:4px; margin:.65rem 0 .25rem; background:linear-gradient(to right,#22104e 0%,#422a9e 8.333%,#2254d5 16.667%,#1da9dc 25%,#24c7aa 33.333%,#a4df52 41.667%,#ffde40 50%,#ff8b28 58.333%,#e63b38 66.667%,#b31c83 75%,#f294d6 83.333%,#fff5ed 100%); }
 .terrain-height-labels { display:flex; justify-content:space-between; gap:0; font-size:clamp(.65rem,2.4vw,.8rem); font-variant-numeric:tabular-nums; }
 .terrain-height-legend .terrain-meta { margin:.5rem 0 0; }
+
+/* Local SVG relief for the GPU-free map, with the regular route palette. */
+.terrain-lite[hidden], .terrain-atlas[hidden] { display:none; }
+.terrain-lite { border:1px solid var(--soft-border); border-radius:var(--panel-radius); padding:.65rem; min-width:0; }
+.terrain-lite-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.45rem; margin-bottom:.5rem; }
+.terrain-lite-header button, [data-lite-toggle] { min-height:44px; }
+.terrain-lite svg { display:block; width:100%; height:clamp(275px,62svh,680px); background:var(--map-land); overflow:hidden; }
+.terrain-lite path, .terrain-lite circle { vector-effect:non-scaling-stroke; }
+.terrain-lite path { fill:none; stroke:#9d3e2d; stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+.terrain-lite [data-lite-climb] { stroke:#183f37; stroke-width:4.5; }
+.terrain-lite circle { fill:#fff6df; stroke:#183f37; stroke-width:2; }
+.terrain-lite [data-lite-marker] { fill:#9d3e2d; stroke:white; }
+.terrain-lite [data-lite-status]:empty { display:none; }
+.terrain-lite { width:var(--map-detail-width); margin-inline:auto; }
+[data-map-mode="lite"] :is(.terrain-atlas-instructions, .terrain-share, .terrain-layer-options,
+  .terrain-atlas-legend, .terrain-place-actions, .terrain-satellite-credit, [data-world-satellite-credit],
+  [data-height-legend], [data-satellite-status]) { display:none; }

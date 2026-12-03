@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <link rel="stylesheet" href="./assets/css/route-guide.css">
-<link rel="stylesheet" href="./assets/css/terrain-map.css?v=18">
+<link rel="stylesheet" href="./assets/css/terrain-map.css?v=19">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
 <script defer src="./assets/js/elevation-profile.js?v=4"></script>
@@ -20,7 +20,8 @@
 <script defer src="./assets/js/terrain-tiles.js"></script>
 <script defer src="./assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=21"></script>
+<script defer src="./assets/js/terrain-lite.js"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=22"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=4">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -56,6 +57,9 @@
       </label>
       <span id="terrain-area-note" hidden>Обзор района не показывает проверенный маршрут.</span>
       <div class="terrain-toolbar">
+      <button class="outline" type="button" data-lite-toggle aria-pressed="false" aria-controls="terrain-lite"
+        data-to-lite="Лёгкая карта"
+        data-to-3d="Вернуться в 3D" hidden>Лёгкая карта</button>
       <a class="outline terrain-weather-link" href="#terrain-weather" data-weather-open>Облака</a>
       <a class="outline terrain-gpx-link" href="#terrain-gpx">Загрузить GPX</a></div>
     </div>
@@ -81,6 +85,22 @@
           aria-label="Показать весь трек">К треку</button>
       </div>
     </div>
+    <section class="terrain-lite" id="terrain-lite" data-terrain-lite hidden aria-label="Лёгкая карта">
+      <div class="terrain-lite-header"><strong data-lite-area></strong>
+        <button class="outline" type="button" data-lite-fit disabled>К треку</button>
+      </div>
+      <svg role="img" aria-label="Обзор рельефа и загруженный трек"
+        viewBox="0 0 720 710">
+        <image width="720" height="710" preserveAspectRatio="none"/>
+        <path data-lite-track/><path data-lite-climb/>
+        <circle data-lite-pin visibility="hidden"/><circle data-lite-marker visibility="hidden"/>
+      </svg>
+      <p class="terrain-meta">Обзор рельефа без слоя дорог. Север сверху. Не для навигации.</p>
+      <p class="terrain-meta" role="status" data-lite-status
+        data-track="Загруженный трек · обзор"
+        data-fallback="3D не загрузилось. Показана лёгкая карта."
+        data-outside="В пределах обзора нет непрерывного участка этого трека."></p>
+    </section>
     <div class="terrain-below">
       <p class="terrain-meta terrain-satellite-credit" data-satellite-credit="kegety-satellite"
         data-satellite-bounds="[74.995,42.407,75.155,42.567]" data-satellite-min-zoom="9" hidden>
@@ -127,7 +147,7 @@
           <button class="outline" data-kegety-flight type="button" disabled>Облёт перевала</button>
         </div>
       </section>
-      <p class="terrain-meta">Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.</p>
+      <p class="terrain-meta terrain-atlas-instructions">Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.</p>
       <div class="terrain-share">
         <button class="outline" type="button" data-camera-share disabled>Скопировать ссылку на ракурс</button>
         <output class="terrain-meta" aria-live="polite" data-camera-status></output>

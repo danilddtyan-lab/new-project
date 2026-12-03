@@ -99,7 +99,7 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=18">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=19">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
@@ -107,7 +107,8 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=21"></script>
+<script defer src="{root}assets/js/terrain-lite.js"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=22"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -132,6 +133,9 @@ for lang, u in TEXT.items():
       </label>
       <span id="terrain-area-note" hidden>{'Обзор района не показывает проверенный маршрут.' if lang=='ru' else 'An area overview is not a verified route.'}</span>
       <div class="terrain-toolbar">
+      <button class="outline" type="button" data-lite-toggle aria-pressed="false" aria-controls="terrain-lite"
+        data-to-lite="{'Лёгкая карта' if lang=='ru' else 'Lightweight map'}"
+        data-to-3d="{'Вернуться в 3D' if lang=='ru' else 'Return to 3D'}" hidden>{'Лёгкая карта' if lang=='ru' else 'Lightweight map'}</button>
       <a class="outline terrain-weather-link" href="#terrain-weather" data-weather-open>{'Облака' if lang=='ru' else 'Clouds'}</a>
       <a class="outline terrain-gpx-link" href="#terrain-gpx">{'Загрузить GPX' if lang=='ru' else 'Load GPX'}</a></div>
     </div>
@@ -157,6 +161,22 @@ for lang, u in TEXT.items():
           aria-label="{'Показать весь трек' if lang=='ru' else 'Fit the whole track'}">{'К треку' if lang=='ru' else 'Fit track'}</button>
       </div>
     </div>
+    <section class="terrain-lite" id="terrain-lite" data-terrain-lite hidden aria-label="{'Лёгкая карта' if lang=='ru' else 'Lightweight map'}">
+      <div class="terrain-lite-header"><strong data-lite-area></strong>
+        <button class="outline" type="button" data-lite-fit disabled>{'К треку' if lang=='ru' else 'Fit track'}</button>
+      </div>
+      <svg role="img" aria-label="{'Обзор рельефа и загруженный трек' if lang=='ru' else 'Relief overview and uploaded track'}"
+        viewBox="0 0 720 710">
+        <image width="720" height="710" preserveAspectRatio="none"/>
+        <path data-lite-track/><path data-lite-climb/>
+        <circle data-lite-pin visibility="hidden"/><circle data-lite-marker visibility="hidden"/>
+      </svg>
+      <p class="terrain-meta">{'Обзор рельефа без слоя дорог. Север сверху. Не для навигации.' if lang=='ru' else 'Relief overview without a road layer. North is up. Not for navigation.'}</p>
+      <p class="terrain-meta" role="status" data-lite-status
+        data-track="{'Загруженный трек · обзор' if lang=='ru' else 'Uploaded track overview'}"
+        data-fallback="{'3D не загрузилось. Показана лёгкая карта.' if lang=='ru' else '3D did not load. Showing the lightweight map.'}"
+        data-outside="{'В пределах обзора нет непрерывного участка этого трека.' if lang=='ru' else 'No continuous part of this track is within the overview.'}"></p>
+    </section>
     <div class="terrain-below">
       {render_satellite_credits(lang)}
       <p class="terrain-meta" data-world-satellite-credit hidden><a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017).</p>
@@ -179,7 +199,7 @@ for lang, u in TEXT.items():
           <button class="outline" data-kegety-flight type="button" disabled>{'Облёт перевала' if lang=='ru' else 'Fly to the pass'}</button>
         </div>
       </section>
-      <p class="terrain-meta">{'Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.' if lang=='ru' else 'Drag the map, or use the arrow keys when it has focus. Pinch or use + and − to zoom. Tap a path for details.'}</p>
+      <p class="terrain-meta terrain-atlas-instructions">{'Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.' if lang=='ru' else 'Drag the map, or use the arrow keys when it has focus. Pinch or use + and − to zoom. Tap a path for details.'}</p>
       <div class="terrain-share">
         <button class="outline" type="button" data-camera-share disabled>{'Скопировать ссылку на ракурс' if lang=='ru' else 'Copy link to this view'}</button>
         <output class="terrain-meta" aria-live="polite" data-camera-status></output>

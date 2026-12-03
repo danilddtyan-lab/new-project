@@ -341,6 +341,7 @@
     if(shareView)shareView.disabled=!loaded;
     for(const button of campButtons)button.disabled=!loaded;
     info.textContent=text;
+    view.dispatchEvent(new CustomEvent('terrain-atlas-state',{detail:state}));
   }
   function updatePilot(){
     const local=pilotAreas.includes(area.value);
@@ -698,5 +699,12 @@
   window.addEventListener('hashchange',syncViewUrl);
   updatePilot();
   if(weather.open)showWeather(true);
-  open();
+  // The lightweight entry can avoid loading the renderer entirely.
+  view.addEventListener('terrain-mode-change',event=>{
+    syncViewUrl();
+    if(event.detail!=='atlas')return;
+    if(loaded)map.resize();
+    else open();
+  });
+  if(view.dataset.mapMode!=='lite')open();
 })();

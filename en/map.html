@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css?v=18">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=19">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
 <script defer src="../assets/js/elevation-profile.js?v=4"></script>
@@ -20,7 +20,8 @@
 <script defer src="../assets/js/terrain-tiles.js"></script>
 <script defer src="../assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="../assets/js/terrain-atlas.js?v=21"></script>
+<script defer src="../assets/js/terrain-lite.js"></script>
+<script defer src="../assets/js/terrain-atlas.js?v=22"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=4">
 <script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
@@ -56,6 +57,9 @@
       </label>
       <span id="terrain-area-note" hidden>An area overview is not a verified route.</span>
       <div class="terrain-toolbar">
+      <button class="outline" type="button" data-lite-toggle aria-pressed="false" aria-controls="terrain-lite"
+        data-to-lite="Lightweight map"
+        data-to-3d="Return to 3D" hidden>Lightweight map</button>
       <a class="outline terrain-weather-link" href="#terrain-weather" data-weather-open>Clouds</a>
       <a class="outline terrain-gpx-link" href="#terrain-gpx">Load GPX</a></div>
     </div>
@@ -81,6 +85,22 @@
           aria-label="Fit the whole track">Fit track</button>
       </div>
     </div>
+    <section class="terrain-lite" id="terrain-lite" data-terrain-lite hidden aria-label="Lightweight map">
+      <div class="terrain-lite-header"><strong data-lite-area></strong>
+        <button class="outline" type="button" data-lite-fit disabled>Fit track</button>
+      </div>
+      <svg role="img" aria-label="Relief overview and uploaded track"
+        viewBox="0 0 720 710">
+        <image width="720" height="710" preserveAspectRatio="none"/>
+        <path data-lite-track/><path data-lite-climb/>
+        <circle data-lite-pin visibility="hidden"/><circle data-lite-marker visibility="hidden"/>
+      </svg>
+      <p class="terrain-meta">Relief overview without a road layer. North is up. Not for navigation.</p>
+      <p class="terrain-meta" role="status" data-lite-status
+        data-track="Uploaded track overview"
+        data-fallback="3D did not load. Showing the lightweight map."
+        data-outside="No continuous part of this track is within the overview."></p>
+    </section>
     <div class="terrain-below">
       <p class="terrain-meta terrain-satellite-credit" data-satellite-credit="kegety-satellite"
         data-satellite-bounds="[74.995,42.407,75.155,42.567]" data-satellite-min-zoom="9" hidden>
@@ -127,7 +147,7 @@
           <button class="outline" data-kegety-flight type="button" disabled>Fly to the pass</button>
         </div>
       </section>
-      <p class="terrain-meta">Drag the map, or use the arrow keys when it has focus. Pinch or use + and − to zoom. Tap a path for details.</p>
+      <p class="terrain-meta terrain-atlas-instructions">Drag the map, or use the arrow keys when it has focus. Pinch or use + and − to zoom. Tap a path for details.</p>
       <div class="terrain-share">
         <button class="outline" type="button" data-camera-share disabled>Copy link to this view</button>
         <output class="terrain-meta" aria-live="polite" data-camera-status></output>
