@@ -114,6 +114,20 @@ if (routeDayContent || (surface && routeQuery.has('day'))) {
     });
 }
 
+// Keep search and ordering independent of the DOM for regression tests.
+const normalizeRideSearch = value => String(value ?? '').toLowerCase()
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[ё]/g,'е').trim();
+function rideMatchesSearch(raw, translated, query) {
+  const haystack = normalizeRideSearch([raw.title,raw.points,translated.title,translated.points].join(' '));
+  return normalizeRideSearch(query).split(/\s+/).every(word => haystack.includes(word));
+}
+function rideOrder(a,b,sort) {
+  if(sort === 'distance') return a.km-b.km;
+  if(sort === 'distance-desc') return b.km-a.km;
+  if(sort === 'climb') return (Number.isFinite(a.climb)?a.climb:Infinity) -
+    (Number.isFinite(b.climb)?b.climb:Infinity) || 0;
+  return 0;
+}
 const routesGrid = document.getElementById('routes-grid');
 if (routesGrid) {
   const providers = {
@@ -139,11 +153,81 @@ if (routesGrid) {
     return `<article id="ride-${index}" class="route-row">
       <p class="ride-kind"><span>${routeWords[ride.category]}</span><span>${days}</span></p>
       <h3>${ride.title}</h3>${facts}${details}
-      <button type="button" class="outline" aria-pressed="false" data-save-ride="${encodeURIComponent(rideId(ride))}" hidden>${routeLang==='en'?'Save':'Сохранить'}</button></article>`;
+      <button type="button" class="outline" aria-pressed="false" data-save-ride="${encodeURIComponent(rideId(ride))}" hidden>${routeLang==='en'?'Save':'Сохранить'}</button>
+      <button type="button" class="outline route-compare-toggle" aria-pressed="false" data-compare-ride="${index}">${routeLang==='en'?'Compare':'Сравнить'}</button></article>`;
   }).join('');
   const filters = document.getElementById('ride-filters');
+  const rows = Array.from(routesGrid.children);
+  const en = routeLang === 'en';
+  const searchControls = document.createElement('div');
+  searchControls.className = 'route-discovery';
+  searchControls.innerHTML = en
+    ? '<label>Find a route<input type="search" name="routeSearch" placeholder="Bishkek, Suusamyr…" autocomplete="off"></label><label>Sort by<select name="routeSort"><option value="">Editorial order</option><option value="distance">Shortest first</option><option value="distance-desc">Longest first</option><option value="climb">Least climbing first</option></select></label>'
+    : '<label>Найти маршрут<input type="search" name="routeSearch" placeholder="Бишкек, Суусамыр…" autocomplete="off"></label><label>Сортировка<select name="routeSort"><option value="">Порядок редакции</option><option value="distance">Сначала короткие</option><option value="distance-desc">Сначала длинные</option><option value="climb">Сначала меньший набор</option></select></label>';
+  filters.prepend(searchControls);
+  filters.addEventListener('submit', event => event.preventDefault());
+
+  const selected = new Set();
+  const comparePanel = document.createElement('section');
+  comparePanel.className = 'route-comparison';
+  comparePanel.setAttribute('aria-labelledby','route-compare-heading');
+  comparePanel.innerHTML = en
+    ? '<div class="route-comparison-head"><h3 id="route-compare-heading">Compare routes</h3><button type="button" class="outline" data-clear-comparison hidden>Clear selection</button></div><p role="status" data-compare-status></p><div class="route-comparison-grid"></div>'
+    : '<div class="route-comparison-head"><h3 id="route-compare-heading">Сравнение маршрутов</h3><button type="button" class="outline" data-clear-comparison hidden>Очистить выбор</button></div><p role="status" data-compare-status></p><div class="route-comparison-grid"></div>';
+  routesGrid.before(comparePanel);
+  const compareGrid = comparePanel.querySelector('.route-comparison-grid');
+  const compareStatus = comparePanel.querySelector('[data-compare-status]');
+  const clearComparison = comparePanel.querySelector('[data-clear-comparison]');
+  const compareButtons = rows.map(row => row.querySelector('[data-compare-ride]'));
+  function addCompareFact(dl,label,value) {
+    const dt = document.createElement('dt');
+    const dd = document.createElement('dd');
+    dt.textContent = label;
+    dd.textContent = value;
+    dl.append(dt,dd);
+  }
+  function renderComparison() {
+    compareStatus.textContent = selected.size
+      ? (en ? 'Selected: ' : 'Выбрано: ')+selected.size+'/3'
+      : (en ? 'Select up to three routes below to compare distance, climbing and surface.' : 'Выберите до трёх маршрутов ниже, чтобы сравнить дистанцию, набор и покрытие.');
+    clearComparison.hidden = !selected.size;
+    compareGrid.replaceChildren();
+    for (const index of selected) {
+      const ride = routeText(rideLibrary[index]);
+      const article = document.createElement('article');
+      const title = document.createElement('h4');
+      title.textContent = ride.title;
+      const dl = document.createElement('dl');
+      addCompareFact(dl,en?'Distance':'Дистанция',ride.km.toLocaleString(routeLang)+' '+routeWords.km);
+      addCompareFact(dl,en?'Climbing':'Набор',Number.isFinite(ride.climb)?ride.climb.toLocaleString(routeLang)+' '+routeWords.m:routeWords.unknown);
+      addCompareFact(dl,en?'Surface':'Покрытие',routeWords[ride.category]);
+      addCompareFact(dl,en?'Duration':'Длительность',ride.days===1?routeWords.day:routeWords.two);
+      addCompareFact(dl,en?'Route type':'Тип',ride.shape==='loop'?(en?'Loop':'Кольцо'):ride.shape==='oneway'?(en?'One way':'В одну сторону'):(en?'Not listed':'Не указан'));
+      const link = document.createElement('a');
+      link.href = ride.guide?'./route-guides/'+ride.guide+'.html':ride.url;
+      link.textContent = routeWords.guide;
+      article.append(title,dl,link);
+      compareGrid.append(article);
+    }
+    compareButtons.forEach((button,index) => {
+      button.setAttribute('aria-pressed',String(selected.has(index)));
+      button.disabled = selected.size===3&&!selected.has(index);
+    });
+  }
+  compareButtons.forEach((button,index) => button.addEventListener('click',() => {
+    if(selected.has(index)) selected.delete(index);
+    else if(selected.size<3) selected.add(index);
+    renderComparison();
+  }));
+  clearComparison.addEventListener('click',() => {
+    selected.clear();
+    renderComparison();
+    filters.elements.routeSearch.focus();
+  });
+  renderComparison();
+
   function filterRides() {
-    const {surface, days, maxKm, maxClimb, shape, savedOnly} = filters.elements;
+    const {surface, days, maxKm, maxClimb, shape, savedOnly, routeSearch, routeSort} = filters.elements;
     let count = 0;
     rideLibrary.forEach((ride,index) => {
       const match = (!surface.value || ride.category === surface.value)
@@ -151,11 +235,18 @@ if (routesGrid) {
         && (!maxKm?.value || ride.km<=Number(maxKm.value))
         && (!maxClimb?.value || (Number.isFinite(ride.climb)&&ride.climb<=Number(maxClimb.value)))
         && (!shape?.value || ride.shape===shape.value)
-        && (!savedOnly?.checked || (typeof WeekendSaved!=='undefined'&&WeekendSaved.has(rideId(ride))));
-      routesGrid.children[index].hidden = !match;
+        && (!savedOnly?.checked || (typeof WeekendSaved!=='undefined'&&WeekendSaved.has(rideId(ride))))
+        && rideMatchesSearch(ride,routeText(ride),routeSearch.value);
+      rows[index].hidden = !match;
       if (match) count++;
     });
-    document.getElementById('ride-count').textContent = count ? routeWords.count+': '+count : routeWords.none;
+    const ordered = rows.map((row,index)=>({row,index})).sort((a,b)=>
+      rideOrder(rideLibrary[a.index],rideLibrary[b.index],routeSort.value)||a.index-b.index);
+    ordered.forEach(({row},position) => {
+      if(routesGrid.children[position]!==row) routesGrid.insertBefore(row,routesGrid.children[position]||null);
+    });
+    document.getElementById('ride-count').textContent = count ? routeWords.count+': '+count :
+      (en?'No matching routes. Change the search or reset filters.':'Маршруты не найдены. Измените запрос или сбросьте фильтры.');
   }
   if(typeof WeekendSaved!=='undefined')WeekendSaved.sync();
   document.addEventListener('veloburo-saved-change',filterRides);
