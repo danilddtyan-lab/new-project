@@ -1,36 +1,57 @@
 'use strict';
 
 const gearRoot = document.getElementById('gear-sections');
+const gearEn = document.documentElement.lang === 'en';
 const gearIds = new Set(gearRoot.dataset.section.split(/\s+/));
 const gearRequested = gearSections.filter(section => gearIds.has(section.id));
+const gearCopy = gearEn ? {
+  more: 'Product details', shop: 'Bags at FreeTour', stock: 'See the shop for prices and availability.',
+  allBags: 'All bags', allModels: 'All models', search: 'Brand or model',
+  filters: {bags: 'Mount', tires: 'Surface'}, use: 'Use',
+  count: (shown, total) => `Showing ${shown} of ${total}`, empty: 'No models match. Try changing the filters.',
+} : {
+  more: 'Подробнее', shop: 'Сумки в FreeTour', stock: 'Цена и наличие указаны в карточке магазина.',
+  allBags: 'Все сумки', allModels: 'Все модели', search: 'Бренд или модель',
+  filters: {bags: 'Крепление', tires: 'Покрытие'}, use: 'Назначение',
+  count: (shown, total) => `Карточек в каталоге: ${shown} из ${total}`, empty: 'Нет подходящих моделей. Измените фильтры.',
+};
+
+const gearUse = use => gearEn ? englishGearUses[use] || use : use;
+const gearName = (brand, name) => gearEn
+  ? englishGearNames[brand+'/'+name] || name.replace(/(\d),(\d)/g, '$1.$2').replace(/ л$/, ' L')
+  : name;
 
 function gearCard([brand,name,use,detail,url], category, shop = false) {
+  const id = brand+'/'+name;
+  const model = gearName(brand,name);
+  const description = gearEn ? englishGearDetails[(shop ? 'shop:' : '')+id] || detail : detail;
   return [
     '<article class="card">',
-    photoPlaceholder(brand+'/'+name,category).outerHTML,
-    '<p class="meta">'+brand+' · '+use+'</p><h3>'+name+'</h3><p>'+detail+'</p>',
-    '<div class="product-links">'+(url ? '<a href="'+url+'">'+'Подробнее'+'</a>' : ''),
-    shop ? '' : renderMarketLink(brand+'/'+name),'</div></article>'
+    photoPlaceholder(id,category).outerHTML,
+    '<p class="meta">'+brand+' · '+gearUse(use)+'</p><h3>'+model+'</h3><p'+(gearEn && description === detail ? ' lang="ru"' : '')+'>'+description+'</p>',
+    '<div class="product-links">'+(url ? '<a href="'+url+'">'+gearCopy.more+'</a>' : ''),
+    shop ? '' : renderMarketLink(id),'</div></article>'
   ].join('');
 }
 
 function renderGearSection({id,title,caption,items}) {
   const isBagCatalog = id === 'bags';
+  const [sectionTitle, sectionCaption] = gearEn ? englishGearSections[id] : [title,caption];
   const shop = isBagCatalog
     ? '<section class="freetour-bags" id="freetour-bags" aria-labelledby="freetour-bags-title">'+
-      '<h3 id="freetour-bags-title">Сумки в FreeTour</h3>'+
-      '<p>Цена и наличие указаны в карточке магазина.</p><div class="grid">'+
+      '<h3 id="freetour-bags-title">'+gearCopy.shop+'</h3>'+
+      '<p>'+gearCopy.stock+'</p><div class="grid">'+
       freeTourBags.map(item => gearCard(item,title,true)).join('')+'</div></section>'
     : '';
-  const label = isBagCatalog ? 'Все сумки' : 'Все модели';
+  const label = isBagCatalog ? gearCopy.allBags : gearCopy.allModels;
   const available = isBagCatalog ? [...freeTourBags,...items] : items;
   const search = id === 'bags' || id === 'tires'
-    ? '<label class="gear-filter">Бренд или модель<input type="search"></label>' : '';
-  const filterLabel = {bags:'Крепление',tires:'Покрытие'}[id] || 'Назначение';
+    ? '<label class="gear-filter">'+gearCopy.search+'<input type="search"></label>' : '';
+  const filterLabel = gearCopy.filters[id] || gearCopy.use;
   return '<section class="gear gear-catalog" id="'+id+'" aria-labelledby="'+id+'-title">'+
-    '<h2 id="'+id+'-title">'+title+'</h2><p class="standfirst">'+caption+'</p>'+search+
+    '<h2 id="'+id+'-title">'+sectionTitle+'</h2><p class="standfirst">'+sectionCaption+'</p>'+search+
     '<label class="gear-filter">'+filterLabel+'<select><option value="">'+label+'</option>'+
-    [...new Set(available.map(item => item[2]))].map(use => '<option>'+use+'</option>').join('')+
+    [...new Set(available.map(item => item[2]))].map(use => '<option value="'+use+'">'+gearUse(use)+'</option>').join('')+
     '</select></label><p class="statusline" role="status"></p>'+shop+
     '<div class="grid">'+items.map(item => gearCard(item,title)).join('')+'</div></section>';
 }
@@ -46,15 +67,16 @@ for (const {id,items} of gearRequested) {
   const status = section.querySelector('[role=status]');
   function filterGear() {
     let count = 0;
-    const query = search?.value.trim().toLocaleLowerCase() || '';
+    const terms = search?.value.trim().toLocaleLowerCase().split(/\s+/) || [];
     cards.forEach((card,index) => {
       const [brand,model,use] = available[index];
+      const product = (brand+' '+model+' '+gearName(brand,model)).toLocaleLowerCase();
       card.hidden = (Boolean(select.value) && use !== select.value) ||
-        !query.split(/\s+/).every(word => (brand+' '+model).toLocaleLowerCase().includes(word));
+        !terms.every(word => product.includes(word));
       if (!card.hidden) count++;
     });
     if (shop) shop.hidden = cards.slice(0,freeTourBags.length).every(card => card.hidden);
-    status.textContent = count ? 'Карточек в каталоге: '+count+' из '+available.length : 'Нет подходящих моделей. Измените фильтры.';
+    status.textContent = count ? gearCopy.count(count,available.length) : gearCopy.empty;
   }
   select.addEventListener('change',filterGear);
   search?.addEventListener('input',filterGear);

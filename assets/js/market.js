@@ -25,5 +25,6 @@ function renderMarketLink(id) {
   if (!query) return '';
   const url = new URL('https://mobile.yangkeduo.com/search_result.html');
   url.searchParams.set('search_key', query);
-  return `<a class="market-link" href="${url.href}" target="_blank" rel="noopener noreferrer">Найти на Pinduoduo</a>`;
+  const label = document.documentElement.lang === 'en' ? 'Find on Pinduoduo' : 'Найти на Pinduoduo';
+  return `<a class="market-link" href="${url.href}" target="_blank" rel="noopener noreferrer">${label}</a>`;
 }
