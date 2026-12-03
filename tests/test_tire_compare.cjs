@@ -32,3 +32,45 @@ test('both published languages use one calculator and link from the tyre catalog
     assert.match(readFileSync(prefix+'tires.html','utf8'),/href="\.\/tire-compare.html"/);
   }
 });
+
+function mount(language, storage) {
+  const vm=require('node:vm');
+  const handlers={};
+  const fields=['current','next','currentWidth','nextWidth','currentDiameter','nextDiameter','sideGap','topGap']
+    .map((name,i)=>({name,maxLength:16,value:['45-622','50-622'][i]||''}));
+  const details={open:false,addEventListener:(name,cb)=>{handlers[name]=cb;}};
+  const form={querySelector:()=>details, querySelectorAll:()=>fields,
+    addEventListener:(name,cb)=>{handlers[name]=cb;}};
+  const nodes={};
+  const root={querySelector:selector=>selector==='[data-tyre-form]'?form:
+    (nodes[selector]??={setAttribute(){}})};
+  vm.runInNewContext(readFileSync(require.resolve('../assets/js/tire-compare.js'),'utf8'),{
+    document:{querySelector:()=>root,documentElement:{lang:language}},
+    FormData:class { [Symbol.iterator]() { return fields.map(f=>[f.name,f.value])[Symbol.iterator](); }},
+    sessionStorage:storage,
+  });
+  return {fields,details,handlers,summary:nodes['[data-tyre-summary]'],clearance:nodes['[data-tyre-clearance]']};
+}
+
+test('RU to EN retains typed tyre and gap values in the same tab',()=>{
+  const state=new Map();
+  const storage={getItem:k=>state.get(k)??null,setItem:(k,v)=>state.set(k,v)};
+  const ru=mount('ru',storage);
+  Object.assign(ru.fields[1],{value:'48-622'});
+  Object.assign(ru.fields[2],{value:'44'});
+  Object.assign(ru.fields[3],{value:'49'});
+  Object.assign(ru.fields[6],{value:'7'});
+  ru.details.open=true;ru.handlers.input();
+  const en=mount('en',storage);
+  assert.equal(en.fields[1].value,'48-622');
+  assert.equal(en.details.open,true);
+  assert.match(en.summary.textContent,/width \+5 mm/);
+  assert.match(en.clearance.textContent,/side 4\.5 mm/);
+});
+
+test('blocked session storage does not prevent the comparison from rendering',()=>{
+  const disabled={getItem(){throw Error('blocked');},setItem(){throw Error('blocked');}};
+  const en=mount('en',disabled);
+  en.fields[1].value='42-622';en.handlers.input();
+  assert.match(en.summary.textContent,/width -3 mm/);
+});

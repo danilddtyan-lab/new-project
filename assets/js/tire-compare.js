@@ -97,7 +97,29 @@
       .map(([key,value])=>copy[key]+' '+fmt.format(value)+' '+copy.unit).join(', ')+'. '+
       (estimates.some(([,v])=>v<=0)?copy.tight:''):copy.need;
   }
+  // Keep values when changing language within this tab, without putting
+  // measurements in the URL or sharing them with other tabs or the server.
+  const storageKey='veloburo:tire-compare:v1';
+  const fields=[...form.querySelectorAll('input[name]')];
+  const details=form.querySelector('details');
+  try {
+    const saved=JSON.parse(sessionStorage.getItem(storageKey));
+    if(saved?.values) {
+      for(const field of fields) {
+        const value=saved.values[field.name];
+        if(typeof value==='string'&&value.length<=field.maxLength) field.value=value;
+      }
+      details.open=saved.expanded===true;
+    }
+  } catch { /* Private browsing may block storage; comparison remains usable. */ }
+  function remember() {
+    try {
+      const values=Object.fromEntries(fields.map(field=>[field.name,field.value]));
+      sessionStorage.setItem(storageKey,JSON.stringify({values,expanded:details.open}));
+    } catch { /* Keep the form functional if storage disappears. */ }
+  }
+  details.addEventListener('toggle',remember);
   form.addEventListener('submit',event=>event.preventDefault());
-  form.addEventListener('input',render);
+  form.addEventListener('input',()=>{render();remember();});
   form.hidden=false;render();
 })();
