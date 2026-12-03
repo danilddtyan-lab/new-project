@@ -11,6 +11,9 @@
   const pilot=view.querySelector('[data-kegety-pilot]');
   const controls=view.querySelector('[data-atlas-view]');
   const flight=view.querySelector('[data-kegety-flight]');
+  const satelliteCredit=view.querySelector('[data-satellite-credit]');
+  const satelliteStatus=view.querySelector('[data-satellite-status]');
+  const satelliteCorners=JSON.parse(controls.dataset.satelliteCorners);
   const campButtons=[...view.querySelectorAll('[data-camp-focus]')];
   const weather=view.querySelector('[data-weather]');
   const weatherFrame=view.querySelector('[data-weather-frame]');
@@ -25,6 +28,7 @@
     flat:'Elevation tiles are unavailable. Roads and your GPX remain available on the flat map.',
     roadsOnly:'Road tiles are unavailable. You can still see terrain and load a GPX.',
     preview:'Relief overview within 300 km of Bishkek',
+    satelliteError:'The satellite image could not load. The terrain map is available.',
     previewKegety:'Relief of Kegety Gorge and the area around Kegety Pass',
     camp:{site:'Tent site in OSM',backcountry:'Backcountry campsite in OSM',unknown:'Access, water and permission to camp are unconfirmed.',source:'OSM edit',unit:'m in OSM'},
     wayInfo:{road:'Road',trails:'Path',tracks:'Track',cycleways:'Cycleway',network:'Cycling route in OSM',mtb:'MTB route in OSM',
@@ -38,6 +42,7 @@
     flat:'Плитки высот недоступны. Дороги и ваш GPX доступны на плоской карте.',
     roadsOnly:'Дороги не загрузились. Рельеф и импорт GPX доступны.',
     preview:'Рельеф в радиусе 300 км от Бишкека',
+    satelliteError:'Спутниковый снимок не загрузился. Доступен рельеф.',
     previewKegety:'Рельеф ущелья и окрестностей перевала Кегеты',
     camp:{site:'Место для палатки в OSM',backcountry:'Дикая стоянка в OSM',unknown:'Доступ, вода и разрешение на ночёвку не подтверждены.',source:'Правка OSM',unit:'м по OSM'},
     wayInfo:{road:'Дорога',trails:'Тропа',tracks:'Полевой или служебный проезд',cycleways:'Велодорожка',network:'Веломаршрут в OSM',mtb:'MTB-маршрут в OSM',
@@ -309,11 +314,23 @@
     preview.src=asset('data/terrain/atlas/'+(local?'kegety':'overview')+'.webp');
     preview.alt=local?copy.previewKegety:copy.preview;
     preview.classList.toggle('is-kegety',local);
-    if(loaded)updateContours();
+    if(loaded)updateSurface();
   }
-  function updateContours(){
+  function updateSurface(){
     if(!loaded)return;
-    const show=pilotAreas.includes(area.value)&&controls.value==='heights';
+    const local=pilotAreas.includes(area.value);
+    const photo=local&&controls.value==='satellite';
+    satelliteCredit.hidden=!photo;
+    if(photo&&!map.getSource('kegety-satellite')){
+      map.addSource('kegety-satellite',{type:'image',url:asset('data/terrain/atlas/kegety-satellite.webp'),coordinates:satelliteCorners});
+      map.addLayer({id:'kegety-satellite',type:'raster',source:'kegety-satellite',
+        paint:{'raster-fade-duration':0,'raster-brightness-min':.04,'raster-brightness-max':.98}},'lakes');
+    }
+    if(map.getLayer('kegety-satellite'))map.setLayoutProperty('kegety-satellite','visibility',photo?'visible':'none');
+    updateContours(local&&controls.value==='heights');
+  }
+  function updateContours(show){
+    if(!loaded)return;
     if(show&&!contours){
       map.addSource('kegety-contours',{type:'geojson',data:asset('data/terrain/atlas/kegety-contours.geojson')});
       map.addLayer({id:'kegety-contours',type:'line',source:'kegety-contours',minzoom:10,paint:{
@@ -331,6 +348,18 @@
   }
   function sourceFailure(event){
     if(!event.sourceId)return;
+    if(event.sourceId==='kegety-satellite'&&loaded){
+      const wasVisible=controls.value==='satellite';
+      if(wasVisible)controls.value='relief';
+      if(map.getLayer('kegety-satellite'))map.removeLayer('kegety-satellite');
+      if(map.getSource('kegety-satellite'))map.removeSource('kegety-satellite');
+      updateSurface();
+      if(wasVisible){
+        satelliteStatus.textContent=copy.satelliteError;
+        satelliteStatus.hidden=false;
+      }
+      return;
+    }
     if(event.sourceId==='base')failedSources.add('roads');
     if(event.sourceId==='terrain'||event.sourceId==='relief')failedSources.add('elevation');
     if(loaded&&failedSources.size)degrade();
@@ -442,7 +471,10 @@
     if(loaded)fail();
     open();
   });
-  controls.addEventListener('change',updateContours);
+  controls.addEventListener('change',()=>{
+    satelliteStatus.hidden=true;
+    updateSurface();
+  });
   for(const button of campButtons){
     button.addEventListener('click',async()=>{
       if(!loaded)return;
@@ -461,11 +493,17 @@
       panel.scrollIntoView({block:'center',behavior:'instant'});
     });
   }
+  function bringMapIntoView(){
+    panel.scrollIntoView({block:'center',behavior:'instant'});
+    map?.getCanvas().focus({preventScroll:true});
+  }
   view.querySelector('[data-kegety-focus]').addEventListener('click',()=>{
-    area.value='kegetyPass';syncAreaUrl();updatePilot();if(loaded)showArea(area.value);
+    area.value='kegetyPass';syncAreaUrl();updatePilot();
+    if(loaded){bringMapIntoView();showArea(area.value);}
   });
   flight.addEventListener('click',()=>{
     if(!loaded||!map.getTerrain())return;
+    bringMapIntoView();
     area.value='kegetyPass';syncAreaUrl();updatePilot();
     const target={center:terrainPlaces.kegetyPass.center,zoom:12.4,bearing:-23,pitch:tiltLite.matches?43:60};
     if(reduce.matches)map.jumpTo(target);

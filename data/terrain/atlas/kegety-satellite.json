@@ -1,0 +1,29 @@
+{
+  "bounds": [
+    74.995,
+    42.407,
+    75.155,
+    42.567
+  ],
+  "crs": "EPSG:3857",
+  "pixels": [
+    1296,
+    1760
+  ],
+  "nativePixelMetres": 10,
+  "licence": "https://dataspace.copernicus.eu/terms-and-conditions",
+  "credit": "Contains modified Copernicus Sentinel data (2026)",
+  "captured": "2026-08-27",
+  "cloudAndShadowPercent": 0.0,
+  "missingPercent": 0.0,
+  "items": [
+    {
+      "id": "S2C_43TDH_20260827_1_L2A",
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/T/DH/2026/8/S2C_43TDH_20260827_1_L2A/TCI.tif"
+    },
+    {
+      "id": "S2C_43TEH_20260827_1_L2A",
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/43/T/EH/2026/8/S2C_43TEH_20260827_1_L2A/TCI.tif"
+    }
+  ]
+}

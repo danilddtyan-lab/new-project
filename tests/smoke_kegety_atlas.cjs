@@ -80,7 +80,14 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     await page.locator('[data-atlas][data-state=ready]').waitFor({timeout: 45000});
     await page.locator('[data-kegety-focus]').evaluate(button => button.click());
     assert.equal(await page.locator('[data-terrain-area]').inputValue(), 'kegetyPass');
+    const imageRequest = page.waitForResponse(response => response.url().endsWith('kegety-satellite.webp'));
+    await page.locator('[data-atlas-view]').selectOption('satellite');
+    assert((await imageRequest).ok());
+    await page.waitForFunction(() => window.mapUnderTest?.isSourceLoaded('kegety-satellite'));
+    assert(await page.locator('[data-satellite-credit]').isVisible());
+    assert.equal(await page.evaluate(() => window.mapUnderTest.getStyle().layers.find(layer=>layer.id==='kegety-satellite').type), 'raster');
     await page.locator('[data-atlas-view]').selectOption('heights');
+    assert.equal(await page.evaluate(() => window.mapUnderTest.getLayoutProperty('kegety-satellite', 'visibility')), 'none');
     await page.waitForFunction(() => window.mapUnderTest?.getSource('kegety-contours')?.loaded());
     assert.equal(await page.evaluate(() => window.mapUnderTest.getLayoutProperty('kegety-contours', 'visibility')), 'visible');
     await page.locator('.terrain-camps summary').press('Enter');
@@ -93,20 +100,22 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     assert(await page.locator('[data-profile-point]').innerText());
     await importTrack(page, false);
     await page.waitForFunction(() => document.querySelector('[data-profile-coverage]').textContent.includes('модели рельефа'));
+    const clouds = page.waitForRequest(request => request.url().startsWith('https://embed.windy.com/'));
+    await page.locator('[data-weather-open]').press('Enter');
+    assert.equal(new URL((await clouds).url()).searchParams.get('overlay'), 'clouds');
+    assert(await page.locator('[data-weather-frame]').isVisible());
+    await page.frameLocator('[data-weather-frame]').getByText('Windy widget').waitFor();
+    await page.locator('[data-weather-layer]').selectOption('satellite');
+    const layerUrl = new URL(await page.locator('[data-weather-frame]').getAttribute('src'));
+    assert.equal(layerUrl.origin, 'https://embed.windy.com');
+    assert.equal(layerUrl.searchParams.get('overlay'), 'satellite');
+    assert.match(await page.locator('[data-weather-link]').getAttribute('href'), /windy\.com\/\?satellite/);
     for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
       await page.setViewportSize({width, height: 800});
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const atlas = await page.locator('[data-atlas-map]').boundingBox();
       assert(atlas.width >= width - 2 && atlas.height >= 325);
     }
-    const clouds = page.waitForRequest(request => request.url().startsWith('https://embed.windy.com/'));
-    await page.locator('[data-weather-open]').press('Enter');
-    assert.equal(new URL((await clouds).url()).searchParams.get('overlay'), 'clouds');
-    assert(await page.locator('[data-weather-frame]').isVisible());
-    const satellite = page.waitForRequest(request => request.url().includes('overlay=satellite'));
-    await page.locator('[data-weather-layer]').selectOption('satellite');
-    assert.equal(new URL((await satellite).url()).origin, 'https://embed.windy.com');
-    assert.match(await page.locator('[data-weather-link]').getAttribute('href'), /windy\.com\/\?satellite/);
     assert.deepEqual(errors, []);
     console.log('RU: delayed renderer, GPX elevations, DEM estimates, camp source and eight map layouts');
     await page.close();
@@ -114,6 +123,10 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     const blocked = await setup(context, {blockElevation: true});
     await blocked.goto(site + 'en/map.html?area=kegety', {waitUntil: 'domcontentloaded'});
     await blocked.locator('[data-atlas][data-state=degraded]').waitFor({timeout: 45000});
+    await blocked.route('**/kegety-satellite.webp', route => route.abort('blockedbyclient'));
+    await blocked.locator('[data-atlas-view]').selectOption('satellite');
+    await blocked.locator('[data-satellite-status]').waitFor();
+    assert.equal(await blocked.locator('[data-atlas-view]').inputValue(), 'relief');
     assert.match(await blocked.locator('[data-atlas-status]').innerText(), /flat map/);
     assert.equal(await blocked.evaluate(() => window.mapUnderTest.getTerrain()), null);
     await importTrack(blocked, true);

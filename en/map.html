@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css?v=14">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=15">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
 <script defer src="../assets/js/elevation-profile.js?v=4"></script>
@@ -20,7 +20,7 @@
 <script defer src="../assets/js/terrain-tiles.js"></script>
 <script defer src="../assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="../assets/js/terrain-atlas.js?v=14"></script>
+<script defer src="../assets/js/terrain-atlas.js?v=15"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=4">
 <script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
@@ -70,15 +70,22 @@
         <noscript>Static relief preview. Interactive controls need JavaScript.</noscript>
       </div>
       <div class="terrain-controls terrain-atlas-actions" data-atlas-actions hidden>
-        <select data-atlas-view hidden aria-label="Terrain styling">
+        <select data-atlas-view data-satellite-corners="[[74.995,42.567],[75.155,42.567],[75.155,42.407],[74.995,42.407]]" hidden aria-label="Terrain styling">
           <option value="relief">Relief</option>
           <option value="heights">Elevations</option>
+          <option value="satellite">Satellite</option>
         </select>
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>Tilt</button>
         <button type="button" class="outline" data-atlas-fit disabled>Fit to track</button>
       </div>
     </div>
     <div class="terrain-below">
+      <p class="terrain-meta terrain-satellite-credit" data-satellite-credit hidden>
+        Sentinel‑2 image · <time datetime="2026-08-27">2026-08-27</time> ·
+        10 m source pixels.
+        <a href="https://dataspace.copernicus.eu/terms-and-conditions">Contains modified Copernicus Sentinel data (2026)</a>.
+      </p>
+      <p class="terrain-meta" role="status" data-satellite-status hidden></p>
       <section class="terrain-place" data-kegety-pilot hidden aria-labelledby="terrain-place-title">
         <div>
           <h2 id="terrain-place-title">Kegety Pass</h2>

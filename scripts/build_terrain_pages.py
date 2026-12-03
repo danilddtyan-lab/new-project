@@ -14,6 +14,10 @@ TEXT={
 CYCLE_DATA=json.loads((ROOT/'data/terrain/cycling-routes.geojson').read_text(encoding='utf-8'))
 CYCLE_COUNT=len(CYCLE_DATA['features'])
 CAMPS=json.loads((ROOT/'data/terrain/kegety-camps.geojson').read_text(encoding='utf-8'))
+SATELLITE=json.loads((ROOT/'data/terrain/atlas/kegety-satellite.json').read_text(encoding='utf-8'))
+WEST,SOUTH,EAST,NORTH=SATELLITE['bounds']
+SATELLITE_CORNERS=json.dumps([[WEST,NORTH],[EAST,NORTH],[EAST,SOUTH],[WEST,SOUTH]],separators=(',',':'))
+
 
 
 def render_camps(lang):
@@ -68,7 +72,7 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=14">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=15">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
@@ -76,7 +80,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=14"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=15"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -115,15 +119,22 @@ for lang, u in TEXT.items():
         <noscript>{'Показан статичный рельеф. Для интерактивной карты нужен JavaScript.' if lang=='ru' else 'Static relief preview. Interactive controls need JavaScript.'}</noscript>
       </div>
       <div class="terrain-controls terrain-atlas-actions" data-atlas-actions hidden>
-        <select data-atlas-view hidden aria-label="{'Оформление рельефа' if lang=='ru' else 'Terrain styling'}">
+        <select data-atlas-view data-satellite-corners="{SATELLITE_CORNERS}" hidden aria-label="{'Оформление рельефа' if lang=='ru' else 'Terrain styling'}">
           <option value="relief">{'Рельеф' if lang=='ru' else 'Relief'}</option>
           <option value="heights">{'Высоты' if lang=='ru' else 'Elevations'}</option>
+          <option value="satellite">{'Спутник' if lang=='ru' else 'Satellite'}</option>
         </select>
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>{'Наклон' if lang=='ru' else 'Tilt'}</button>
         <button type="button" class="outline" data-atlas-fit disabled>{'Показать трек' if lang=='ru' else 'Fit to track'}</button>
       </div>
     </div>
     <div class="terrain-below">
+      <p class="terrain-meta terrain-satellite-credit" data-satellite-credit hidden>
+        {'Снимок Sentinel‑2' if lang=='ru' else 'Sentinel‑2 image'} · <time datetime="{SATELLITE['captured']}">{SATELLITE['captured']}</time> ·
+        {'10 м на пиксель в исходных данных' if lang=='ru' else '10 m source pixels'}.
+        <a href="{SATELLITE['licence']}">Contains modified Copernicus Sentinel data ({SATELLITE['captured'][:4]})</a>.
+      </p>
+      <p class="terrain-meta" role="status" data-satellite-status hidden></p>
       <section class="terrain-place" data-kegety-pilot hidden aria-labelledby="terrain-place-title">
         <div>
           <h2 id="terrain-place-title">{'Перевал Кегеты' if lang=='ru' else 'Kegety Pass'}</h2>

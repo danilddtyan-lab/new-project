@@ -152,3 +152,9 @@
   .terrain-weather-link { font-size:.88rem; padding-inline:.55rem; }
   .terrain-atlas-map { height:clamp(325px, calc(100svh - 380px), 640px); }
 }
+
+.terrain-satellite-credit { margin:0; }
+.terrain-satellite-credit a { text-decoration:underline; text-underline-offset:.17em; }
+@media(max-width:420px) {
+  .terrain-atlas-actions select { max-width:92px; }
+}
