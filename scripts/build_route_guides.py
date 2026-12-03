@@ -59,7 +59,8 @@ def render(raw, language):
     target = root + (english if language == 'ru' else russian)
     target_lang, target_aria = ('en', 'English version') if language == 'ru' else ('ru', 'Русская версия')
     homepage = '../'
-    link = r.get('track', r['url'])
+    link = r.get('gpx') or r.get('track', r['url'])
+    button = r['button'] if 'gpx' in r else r['button'] + ' ↗'
     return f'''<!doctype html>
 <html lang="{language}">
 <head>
@@ -97,7 +98,7 @@ def render(raw, language):
       <div><dt>{loc["climb"]}</dt><dd>{r["climb"]}</dd></div>
       <div><dt>{loc["surface"]}</dt><dd>{r["surface"]}</dd></div>
     </dl>
-    <a class="solid" href="{link}">{r["button"]} ↗</a>
+    <a class="solid" href="{link}">{button}</a>
     <p><a class="terrain-map-link" href="../map.html">{'Обзор рельефа Кыргызстана в 3D' if language == 'ru' else 'Explore Kyrgyzstan in 3D'} →</a></p>
   </header>
   <section class="route-guide-notes" aria-labelledby="notes-title">
@@ -128,7 +129,7 @@ def main():
             raise ValueError('Invalid route slug')
         if ENGLISH[slug].keys() != TEXT_KEYS or any(not value.strip() for value in ENGLISH[slug].values()):
             raise ValueError(f'Incomplete English text: {slug}')
-        for key in ('url', 'track'):
+        for key in ('url', 'track', 'gpx'):
             if key in raw and (urlparse(raw[key]).scheme != 'https' or not urlparse(raw[key]).netloc):
                 raise ValueError(f'Expected HTTPS source: {slug}')
         for language, parent in (('ru', 'route-guides'), ('en', 'en/route-guides')):
