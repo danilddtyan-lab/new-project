@@ -34,6 +34,9 @@ body .route-row [data-save-ride][aria-pressed="true"],body .weekend-card [data-s
 
 /* Separate the editorial story from the main routes CTA. */
 .home-cover-story { margin-block-start:1rem; }
+.ride-cover-photo .cover-workshop { display:flex; align-items:center; column-gap:12px; flex-wrap:wrap; margin-top:8px; }
+.ride-cover-photo .cover-workshop span { color:var(--header-ink); }
+.ride-cover-photo .cover-workshop a { min-height:44px; margin-inline-end:0; text-decoration:underline; text-underline-offset:.2em; }
 .ride-cover-photo .cover-action { display:inline-flex; align-items:center; min-height:44px; }
 .ride-cover-photo .cover-copy h1 { overflow-wrap:anywhere; }
 
