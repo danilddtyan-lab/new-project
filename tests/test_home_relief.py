@@ -27,8 +27,8 @@ class HomeReliefTests(unittest.TestCase):
 
     def test_both_published_entries_distinguish_terrain_from_schematic_lines(self):
         for file, warning in (
-            ('index.html', 'Рельеф из атласа. Линии условные, не для навигации.'),
-            ('en/index.html', 'Atlas terrain. Illustrative lines, not for navigation.'),
+            ('index.html', 'Рельеф из атласа. Линии и точки условные, не для навигации.'),
+            ('en/index.html', 'Atlas terrain. Illustrative lines and points, not for navigation.'),
         ):
             with self.subTest(file=file):
                 html = (ROOT / file).read_text(encoding='utf-8')

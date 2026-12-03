@@ -84,6 +84,7 @@
 .vb-dots button[aria-current=step]::after{background:var(--vb-hot);border-color:var(--vb-hot);opacity:1;inset:15px}
 .vb-copy h2{font-size:clamp(1.3rem,4.6vw,4rem)}
 @media(max-width:600px){.vb-dots{right:0}.vb-inspect{right:47px;width:min(260px,calc(100vw - 60px))}}
+.vb-labels span.poi{background:#fff6dc;border-color:#a34c34;font-weight:650}
 </style>
 <section class="vb-story" aria-labelledby="vb-title">
   <div class="vb-scene">
@@ -180,6 +181,9 @@
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.03;
+    // One desktop shadow pass for the campsite. Phones keep the baked lighting.
+    renderer.shadowMap.enabled=!mobile;
+    renderer.shadowMap.type=T.PCFSoftShadowMap;
 
     // A small generated studio environment, no downloaded maps or models.
     const environment = document.createElement('canvas'); environment.width=256; environment.height=128;
@@ -246,7 +250,7 @@
     relief.texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     const atlas=new T.Group(); scene.add(atlas);
 %%JOURNEY%%
-    const journey=buildJourney(T,scene,atlas,mobile);
+    const journey=buildJourney(T,scene,atlas,mobile,bikeTexture);
     const plane=mesh(atlas,relief.geometry,new T.MeshBasicMaterial({
       map:relief.texture,transparent:true,depthWrite:false,toneMapped:false
     }));
@@ -284,6 +288,19 @@
     const nodeNames=[...words.nodes,...words.pins].map(value=>{
       const el=document.createElement('span'); el.textContent=value; el.hidden=true; labels.append(el); return el;
     });
+    // Section markers show real DEM elevations on illustrative traces.
+    // Do not label them as verified water, crossings or other landmarks.
+    const poiDefs=[[.12,.45,.78],[.15,.50,.80],[.20,.55,.85]];
+    const pois=[];
+    rides.forEach((ride,ri)=>poiDefs[ri].forEach((t,i)=>{
+      const p=ride.curve.getPointAt(t), mt=Math.round(relief.metresAt(p.x,p.z)/10)*10;
+      const g=new T.Group(); g.name='Editorial route point'; g.position.copy(p); atlas.add(g); g.visible=false;
+      mesh(g,new T.CylinderGeometry(.014,.014,.36,6),new T.MeshBasicMaterial({color:'#5c4a3a'}),0,.18);
+      mesh(g,new T.OctahedronGeometry(.1),new T.MeshBasicMaterial({color:'#f6e7c4'}),0,.42).scale.y=1.3;
+      mesh(g,new T.OctahedronGeometry(.055),new T.MeshBasicMaterial({color:ride.color}),0,.42).scale.y=1.3;
+      const el=document.createElement('span'); el.className='poi'; el.textContent=(en?'Point ':'Точка ')+(i+1)+' · ≈ '+mt.toLocaleString(en?'en':'ru')+words.m; el.hidden=true; labels.append(el);
+      pois.push({ride,t,g,el});
+    }));
     const profile=q('.vb-profile'), dot=profile.querySelector('circle'), path=profile.querySelector('path');
     let active=0, lastPhase=-1, lastHeight=-1;
     const elevationReadout=q('[data-terrain-alt]');
@@ -427,8 +444,8 @@
       sky.style.opacity=finale.toFixed(3); fx.style.setProperty('--v',(.22+.5*finale).toFixed(3));
       sceneEl.style.color=finale>.63?'#faf2e2':'#172630'; q('.vb-wordmark').style.opacity=String(1-mapIn);
       // Move from the chase view into dusk. Widen only as needed on portrait displays
-      // so the tent and the fire remain in frame together.
-      const campDist=Math.max(6.1,1.87/(halfAngle*camera.aspect));
+      // so the bike, tent and fire remain in frame together.
+      const campDist=Math.max(6.1,2.24/(halfAngle*camera.aspect));
       const chaseX=mix(.5+pointer.x*.48+Math.sin(p*8)*1.12,routeWorld.x+3.1,mapIn);
       const chaseY=mix(2.07+pointer.y*.24,routeWorld.y+8.7,mapIn);
       const chaseZ=mix(dist,routeWorld.z+6.6,mapIn);
@@ -438,6 +455,8 @@
       camera.lookAt(target); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
       [V(-.17,1.70,0),V(-.53,.61,0),V(-1.49,.62,0),V(.79,2.03,0)].forEach((v,i)=>placeLabel(nodeNames[i],bike.localToWorld(v),boom>.64));
       pins.forEach((pin,i)=>placeLabel(nodeNames[4+i],atlas.localToWorld(pin.position.clone().add(V(0,.42))),onMap>.8&&pin.visible));
+      pois.forEach(o=>{const seen=o.ride===route&&travel>=o.t;o.g.visible=seen&&onMap>.13;o.g.rotation.y=time*1.1;
+        placeLabel(o.el,atlas.localToWorld(o.g.position.clone().add(V(0,.75))),seen&&onMap>.8);});
       renderer.render(scene,camera);
     }
     function showFallback() {

@@ -129,6 +129,7 @@
 .vb-dots button[aria-current=step]::after{background:var(--vb-hot);border-color:var(--vb-hot);opacity:1;inset:15px}
 .vb-copy h2{font-size:clamp(1.3rem,4.6vw,4rem)}
 @media(max-width:600px){.vb-dots{right:0}.vb-inspect{right:47px;width:min(260px,calc(100vw - 60px))}}
+.vb-labels span.poi{background:#fff6dc;border-color:#a34c34;font-weight:650}
 </style>
 <section class="vb-story" aria-labelledby="vb-title">
   <div class="vb-scene">
@@ -159,7 +160,7 @@
     <div class="vb-bottom">
       <a class="vb-cta" href="#route-day">Weekend rides</a>
       <div class="vb-choices" hidden>
-        <small>Atlas terrain. Illustrative lines, not for navigation.</small>
+        <small>Atlas terrain. Illustrative lines and points, not for navigation.</small>
         <div role="group" aria-label="Routes"><button type="button" aria-pressed="true" data-ride="0">Valley</button><button type="button" aria-pressed="false" data-ride="1">Foothills</button><button type="button" aria-pressed="false" data-ride="2">Mountains</button></div>
         <div class="vb-metrics">Terrain elevation: <span data-terrain-alt></span></div>
         <details class="vb-credit"><summary>Terrain data source</summary><p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30. <a href="https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf">Copernicus WorldDEM-30</a> · <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>.</p></details>
@@ -227,6 +228,9 @@
     renderer.outputEncoding = T.sRGBEncoding;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.03;
+    // One desktop shadow pass for the campsite. Phones keep the baked lighting.
+    renderer.shadowMap.enabled=!mobile;
+    renderer.shadowMap.type=T.PCFSoftShadowMap;
 
     // A small generated studio environment, no downloaded maps or models.
     const environment = document.createElement('canvas'); environment.width=256; environment.height=128;
@@ -393,7 +397,7 @@
     relief.texture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     const atlas=new T.Group(); scene.add(atlas);
     // Scene 3–5: the studio photo gives way to atlas notation and a clearing.
-    function buildJourney(T, scene, atlas, mobile) {
+    function buildJourney(T, scene, atlas, mobile, bikeTexture) {
       const group = (parent, name) => { const g=new T.Group(); g.name=name; parent.add(g); return g; };
       const vector = (x,y,z=0)=>new T.Vector3(x,y,z);
       const basic = color=>new T.MeshBasicMaterial({color,toneMapped:false});
@@ -402,6 +406,14 @@
         const o=new T.Mesh(geo,mat); o.position.set(x,y,z); parent.add(o); return o;
       };
       const up=vector(0,1), axis=vector(0,0);
+      // Small repeatable textures are generated once, without image requests.
+      const noiseTex=(base,speck,rep)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,128,128);
+        for(let i=0;i<1500;i++){x.fillStyle=speck[i%speck.length];x.globalAlpha=.25+.35*((i*7)%10)/10;x.fillRect((i*53)%128,(i*97)%128,1+(i%3),1+(i%2));}
+        x.globalAlpha=1;const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rep,rep);t.encoding=T.sRGBEncoding;t.anisotropy=4;return t;};
+      const grassTex=noiseTex('#dcdcd2',['#ffffff','#b9beb1','#9aa08e','#ebe8c9'],3);
+      const ripTex=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.strokeStyle='#cdd2c6';
+        for(let i=0;i<=64;i+=8){x.beginPath();x.moveTo(i,0);x.lineTo(i,64);x.moveTo(0,i);x.lineTo(64,i);x.stroke();}
+        const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2.5,2.5);t.encoding=T.sRGBEncoding;return t;})();
       // A shared unit tube makes poles and guy lines reversible without reallocating.
       const unitRod=new Map();
       function rodPose(mesh,a,b) {
@@ -447,8 +459,8 @@
       }
       const soil=new T.BufferGeometry();
       soil.setAttribute('position',new T.Float32BufferAttribute(polygons,3));
-      soil.setAttribute('color',new T.Float32BufferAttribute(colors,3)); soil.computeVertexNormals();
-      add(meadow,soil,surface('#ffffff',{vertexColors:true,side:T.DoubleSide}));
+      soil.setAttribute('color',new T.Float32BufferAttribute(colors,3)); soil.setAttribute('uv',new T.Float32BufferAttribute(Array.from({length:polygons.length/3},(_,k)=>[polygons[k*3]*.4,polygons[k*3+2]*.4]).flat(),2)); soil.computeVertexNormals();
+      add(meadow,soil,surface('#ffffff',{vertexColors:true,map:grassTex,side:T.DoubleSide}));
 
       // One batched mesh for grass and seed heads, arranged away from the camp equipment.
       const grass=[], grassColors=[];
@@ -490,14 +502,14 @@
         shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=vLightFade*vLightFade;');
       };
       const tent=group(camp,'Pitching tent'); tent.position.set(-.70,.015,-.24); tent.rotation.y=-.20;
-      const cloth=surface('#d97b43',{side:T.DoubleSide}), clothShade=surface('#9e4735',{side:T.DoubleSide});
-      const border=surface('#f3ba79'), interior=basic('#583d34'), doorway=basic('#edc17a');
+      const cloth=surface('#a3b596',{side:T.DoubleSide,map:ripTex,roughness:.55}), clothShade=surface('#74907c',{side:T.DoubleSide,map:ripTex,roughness:.55});
+      const border=surface('#efe3c0'), interior=basic('#583d34'), doorway=basic('#edc17a');
       const L=vector(-.87,0,.62), R=vector(.87,0,.62), peak=vector(0,1.14,.62);
       const LL=vector(-.73,0,-.75), RR=vector(.73,0,-.75), back=vector(0,.91,-.75);
       function panel(parent,mat,...vertices) {
         const geo=new T.BufferGeometry();
         geo.setAttribute('position',new T.Float32BufferAttribute(vertices.flatMap(v=>[v.x,v.y,v.z]),3));
-        geo.computeVertexNormals(); return add(parent,geo,mat);
+        const uv=[];for(const v of vertices)uv.push((v.x+v.z*.7)*1.3,v.y*1.6+v.z*.4);geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.computeVertexNormals(); return add(parent,geo,mat);
       }
       const A=vector(-.37,.012,.629), B=vector(.36,.012,.629), tip=vector(.015,.79,.629);
       const fabric=[], poles=[], cords=[];
@@ -510,7 +522,7 @@
       fabricPanel('Rear panel',clothShade,LL,back,RR);
       fabricPanel('Tent entry',interior,L,R,peak);
       fabricPanel('Lit mesh door',doorway,A,B,tip);
-      fabricPanel('Door flap',basic('#bc663d'),A,vector(-.05,.02,.633),tip);
+      fabricPanel('Door flap',basic('#6f8a73'),A,vector(-.05,.02,.633),tip);
       const footprint=add(tent,new T.PlaneGeometry(1.75,1.50),surface('#514038',{side:T.DoubleSide}),0,-.007,-.045);
       footprint.rotation.x=-Math.PI/2;
       const rolled=add(tent,new T.CylinderGeometry(.065,.065,.75,12),cloth,0,.076,.02);
@@ -558,7 +570,7 @@
       }
 
       const fire=group(camp,'Campfire'); fire.position.set(.66,0,.58);
-      const stone=surface('#819397'), wood=surface('#553122');
+      const stone=surface('#819397',{map:noiseTex('#cfd3d2',['#9aa3a6','#ffffff'],1)}), wood=surface('#8a5a3c',{map:noiseTex('#b0906f',['#6b4a30','#cfb08e'],2)});
       const pebble=new T.IcosahedronGeometry(.075,0);
       for(let i=0;i<8;i++){
         const a=i/8*2*Math.PI;
@@ -614,69 +626,75 @@
       }
       const sit=rod(camp,vector(.40,.14,1.36),vector(1.12,.14,1.22),.12,wood);
       sit.name='Fallen log beside the fire';
-      // Stylised camping bike from v3. The opening still uses the original
-      // photograph; local attachment points below place the unpacking arcs.
-      const M={wine:surface('#6c2230'),wineLt:surface('#8c3043'),tire:surface('#14171b'),alu:surface('#b3b9bd',{metalness:.6,roughness:.4}),pink:surface('#e57d9d'),
-        iron:surface('#2a2e33',{metalness:.5,roughness:.5}),leather:surface('#5a3a24'),strap:surface('#d0b592')};
-      const rig=group(camp,'Loaded bicycle'); rig.position.set(1.2,0,-.45); rig.rotation.y=-.55;
-      const P=(x,y,z=0)=>vector(x,y,z);
-      for(const x of [-.52,.52]){add(rig,new T.TorusGeometry(.34,.017,6,32),M.tire,x,.34,0); add(rig,new T.CylinderGeometry(.03,.03,.07,8),M.alu,x,.34,0).rotation.x=Math.PI/2;}
-      for(const [p,q] of [[P(-.52,.34),P(-.04,.27)],[P(-.52,.34),P(-.2,.68)],[P(-.2,.68),P(-.04,.27)],[P(-.2,.68),P(.38,.65)],[P(.38,.65),P(-.04,.27)],[P(.38,.65),P(.52,.34)],[P(.38,.65),P(.36,.78)]])rod(rig,p,q,.015,M.wine);
-      rod(rig,P(.36,.78,-.21),P(.36,.78,.21),.012,M.alu); add(rig,new T.BoxGeometry(.22,.035,.09),M.leather,-.2,.71);
-      add(rig,new T.CylinderGeometry(.065,.065,.34,12),M.wineLt,.36,.88).rotation.x=Math.PI/2;
-      add(rig,new T.CylinderGeometry(.03,.03,.2,10),M.pink,.14,.5,.07);
-      rod(rig,P(-.52,.60,-.2),P(-.52,.60,.2),.012,M.alu);
-      const flaps=[];
-      for(const sd of [1,-1]){
-        add(rig,new T.BoxGeometry(.30,.34,.13),M.wine,-.52,.40,sd*.18); add(rig,new T.BoxGeometry(.02,.30,.14),M.strap,-.40,.40,sd*.18);
-        const fl=group(rig,'Pannier flap'); fl.position.set(-.52,.57,sd*.245);
-        add(fl,new T.BoxGeometry(.30,.02,.14),M.wineLt,0,0,-sd*.07); flaps.push([fl,sd]);
-      }
-      const toCamp=v=>v.clone().applyAxisAngle(up,rig.rotation.y).add(rig.position);
-      const mouthA=toCamp(P(-.52,.64,.18)), mouthB=toCamp(P(.36,.98,0));
+      // Reuse the opening cutout, not a second bicycle model. The known tyre
+      // baseline is at 91% of the shared 1x/2x artwork, including transparent padding.
+      const bw=2.0, bh=bw*bikeTexture.image.naturalHeight/bikeTexture.image.naturalWidth, bpos=vector(1.05,.012-.09*bh,-.55), brot=-.16;
+      const bikeMat=new T.MeshStandardMaterial({map:bikeTexture,emissive:new T.Color(0x262626),emissiveMap:bikeTexture,transparent:true,alphaTest:.35,roughness:.85,metalness:.05,side:T.DoubleSide,envMapIntensity:.3});
+      const campBike=add(camp,new T.PlaneGeometry(bw,bh),bikeMat,bpos.x,bpos.y+bh/2,bpos.z); campBike.rotation.y=brot; campBike.name='Original bike at camp';
+      campBike.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,map:bikeTexture,alphaTest:.35});
+      const bagAt=(u,v)=>vector((u-.5)*bw,(1-v)*bh,.06).applyAxisAngle(up,brot).add(bpos);
+      const saddleBag=bagAt(.22,.16), topBag=bagAt(.52,.17), forkBag=bagAt(.73,.46);
+      const moon=new T.DirectionalLight(0x9db8ff,0); moon.name='Camp moonlight'; moon.castShadow=!mobile; moon.shadow.mapSize.set(768,768);
+      Object.assign(moon.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:14}); moon.shadow.bias=-.0004; moon.shadow.normalBias=.02; scene.add(moon,moon.target);
 
+      const M={iron:surface('#2a2e33',{metalness:.5,roughness:.5}),ti:surface('#c9ccd0',{metalness:.7,roughness:.35}),paper:surface('#e6dab4'),brass:surface('#caa24e',{metalness:.6,roughness:.4})};
       const lantern=group(camp,'Lantern'), lamp=basic('#ffe2a8');
       add(lantern,new T.CylinderGeometry(.06,.06,.16,10),lamp,0,.11); add(lantern,new T.CylinderGeometry(.07,.075,.025,10),M.iron,0,.02); add(lantern,new T.ConeGeometry(.08,.05,10),M.iron,0,.215);
       const lampLight=new T.PointLight(0xffb560,0,1.6,2); lampLight.position.set(0,.14,0); lantern.add(lampLight);
       const mug=group(camp,'Enamel mug'); add(mug,new T.CylinderGeometry(.045,.04,.07,12),surface('#e9e3d0'),0,.035); add(mug,new T.TorusGeometry(.026,.007,6,10),surface('#e9e3d0'),.05,.037,0);
+      const stove=group(camp,'Backpacking stove');
+      add(stove,new T.CylinderGeometry(.13,.15,.025,14),stone,0,.012); add(stove,new T.CylinderGeometry(.045,.045,.11,12),surface('#d9d4c4'),0,.08);
+      add(stove,new T.CylinderGeometry(.03,.04,.03,10),M.iron,0,.15); add(stove,new T.CylinderGeometry(.062,.056,.08,14),M.ti,0,.21);
+      const sflame=add(stove,new T.ConeGeometry(.034,.07,8),basic('#78b8ff'),0,.17); sflame.name='Stove flame'; sflame.visible=false;
+      const stoveLight=new T.PointLight(0x7fb4ff,0,.9,2); stoveLight.position.set(0,.17,0); stove.add(stoveLight);
       const soft=(stops)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);stops.forEach(([o,col])=>g.addColorStop(o,col));x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c);};
       const glowTex=soft([[0,'#fff0c8ff'],[.3,'#ff9a40aa'],[1,'#ff6a2000']]), smokeTex=soft([[0,'#ffffffaa'],[1,'#ffffff00']]);
       const glowSprite=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:0}));
       glowSprite.position.set(0,.42,0); fire.add(glowSprite);
-      // camp details: tripod with a hanging pot, smoke, boots by the door, fireflies
-      for(const an of [0,2.09,4.19])rod(fire,vector(Math.cos(an)*.36,0,Math.sin(an)*.36),vector(0,.95,0),.012,wood);
-      rod(fire,vector(0,.95,0),vector(0,.70,0),.006,M.iron);
-      add(fire,new T.CylinderGeometry(.095,.078,.105,12),M.iron,0,.64,0);
       const smokeCount=mobile?3:6;
       const smoke=Array.from({length:smokeCount},()=>{
         const plume=new T.Sprite(new T.SpriteMaterial({map:smokeTex,color:'#8d939c',transparent:true,depthWrite:false,opacity:0}));
         plume.name='Campfire smoke'; fire.add(plume); return plume;
       });
-      for(const [x,r] of [[.30,.2],[.46,-.1]]){const bt=add(tent,new T.BoxGeometry(.085,.075,.17),M.leather,x,.04,.98); bt.rotation.y=r;}
+
+      for(const [x,r] of [[.30,.2],[.46,-.1]]){const bt=add(tent,new T.BoxGeometry(.085,.075,.17),surface('#5a3a24'),x,.04,.98); bt.rotation.y=r;}
+      // small things lying around: map and compass, helmet on the log, cairn, wildflowers, moon
+      add(camp,new T.BoxGeometry(.16,.012,.11),M.paper,.58,.268,1.31).rotation.y=.4;
+      add(camp,new T.CylinderGeometry(.03,.03,.012,12),M.brass,.86,.268,1.27);
+      add(camp,new T.SphereGeometry(.09,14,8,0,Math.PI*2,0,Math.PI/2),surface('#c24a2c'),1.0,.262,1.25);
+      for(let i=0;i<4;i++){const r=.15-.025*i;const c=add(camp,new T.IcosahedronGeometry(r,0),stone,-2.1+.02*i,.07+i*.15,.9);c.scale.y=.6;c.rotation.y=i*1.3;}
+      const fl=[],flc=[],pal=['#f2d14a','#c58be0','#ffffff','#f08a5d'].map(c=>new T.Color(c));
+      for(let i=0;i<(mobile?36:90);i++){const a=i*2.399963,r=.45+.55*((i*37)%100)/100,p=ground(a/(2*Math.PI)*slice,r),c=pal[i%4];fl.push(p.x*.97,p.y+.07+.03*(i%3),p.z*.97);flc.push(c.r,c.g,c.b);}
+      const flg=new T.BufferGeometry(); flg.setAttribute('position',new T.Float32BufferAttribute(fl,3)); flg.setAttribute('color',new T.Float32BufferAttribute(flc,3));
+      camp.add(new T.Points(flg,new T.PointsMaterial({size:.05,vertexColors:true,toneMapped:false})));
+      const moonS=new T.Sprite(new T.SpriteMaterial({map:soft([[0,'#ffffff'],[.28,'#eef3ff'],[.33,'#9fb6ff44'],[1,'#9fb6ff00']]),transparent:true,depthWrite:false,toneMapped:false}));
+      moonS.position.set(3.4,3.5,-5.1); moonS.scale.setScalar(1.5); backdrop.add(moonS);
       const fireflyCount=mobile?9:20;
       const ffPos=new Float32Array(fireflyCount*3), ffGeo=new T.BufferGeometry(); ffGeo.setAttribute('position',new T.BufferAttribute(ffPos,3));
       const fireflies=new T.Points(ffGeo,new T.PointsMaterial({color:'#e6ff9c',size:.05,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})); fireflies.frustumCulled=false; fireflies.name='Camp fireflies'; camp.add(fireflies);
 
-      const goal={tent:tent.position.clone(),kit:kit.position.clone(),fire:fire.position.clone(),lantern:vector(1.0,0,.30),mug:vector(.98,0,1.0)};
+      camp.traverse(o=>{if(o.isMesh){o.castShadow=!mobile&&o.geometry!==soil&&o.geometry!==blades&&o!==groundGlow;o.receiveShadow=!mobile&&!!o.material.isMeshStandardMaterial;}});
+      backdrop.traverse(o=>{o.castShadow=false;o.receiveShadow=false;}); flames.traverse(o=>{o.castShadow=false;});
+
+      const goal={tent:tent.position.clone(),kit:kit.position.clone(),fire:fire.position.clone(),stove:vector(-.2,0,1.12),lantern:vector(1.0,0,.34),mug:vector(.42,0,1.02)};
       const tentTurn=tent.rotation.y;
-      // Arc from a bag to a fixed point on the clearing.
       function fly(o,to,t,h,from){
         const e=easing(clamp(t)); o.visible=t>.003;
         o.position.set(from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e+Math.sin(Math.PI*e)*h,from.z+(to.z-from.z)*e);
         return e;
       }
       function unpack(u,time){
-        const open=easing(spread(u,.0,.1)); for(const [f,sd] of flaps)f.rotation.x=sd*open*1.9;
-        let e=fly(tent,goal.tent,spread(u,.06,.28),1.15,mouthA); tent.scale.setScalar(.4+.6*e); tent.rotation.y=tentTurn+(1-e)*5.2;
+        let e=fly(tent,goal.tent,spread(u,.06,.28),1.15,saddleBag); tent.scale.setScalar((.4+.6*e)*.84); tent.rotation.y=tentTurn+(1-e)*5.2;
         pitch(spread(u,.30,.80));
-        e=fly(kit,goal.kit,spread(u,.16,.36),.95,mouthA); kit.scale.setScalar(Math.max(.01,.45+.55*e)); kit.rotation.y=(1-e)*-4;
-        e=fly(fire,goal.fire,spread(u,.30,.48),1.0,mouthB); fire.scale.setScalar(.35+.65*e);
-        e=fly(lantern,goal.lantern,spread(u,.44,.62),.8,mouthB); lantern.rotation.z=(1-e)*1.3;
-        e=fly(mug,goal.mug,spread(u,.50,.66),.6,mouthB); mug.rotation.y=(1-e)*6;
+        e=fly(kit,goal.kit,spread(u,.16,.36),.95,saddleBag); kit.scale.setScalar(Math.max(.01,.45+.55*e)); kit.rotation.y=(1-e)*-4;
+        e=fly(fire,goal.fire,spread(u,.30,.48),1.0,forkBag); fire.scale.setScalar(.3+.5*e);
+        e=fly(stove,goal.stove,spread(u,.38,.54),.8,topBag); stove.rotation.y=(1-e)*5;
+        e=fly(lantern,goal.lantern,spread(u,.46,.62),.8,topBag); lantern.rotation.z=(1-e)*1.3;
+        e=fly(mug,goal.mug,spread(u,.52,.68),.6,topBag); mug.rotation.y=(1-e)*6;
+        const sf=easing(spread(u,.70,.78)); sflame.visible=sf>.02; sflame.scale.set(1,sf*(1+.2*Math.sin(time*25)),1); stoveLight.intensity=.55*sf;
         lampLight.intensity=.95*easing(spread(u,.62,.8))*(.93+.07*Math.sin(time*13));
-        // Particles appear after packing ends; buffers are reused every frame.
         const ign=easing(spread(u,.63,.985));
-        smoke.forEach((m,i)=>{const v=(time*.12+i/smokeCount)%1;m.position.set(.05*Math.sin(v*6+i)+v*.28,.78+v*1.1,.02*i);m.scale.setScalar(.18+v*.55);m.material.opacity=.2*ign*Math.sin(Math.PI*v);});
+        smoke.forEach((m,i)=>{const v=(time*.12+i/smokeCount)%1;m.position.set(.05*Math.sin(v*6+i)+v*.28,.5+v*1.1,.02*i);m.scale.setScalar(.18+v*.55);m.material.opacity=.2*ign*Math.sin(Math.PI*v);});
         for(let i=0;i<fireflyCount;i++){ffPos[i*3]=Math.sin(i*2.3+time*.3+i)*2.6;ffPos[i*3+1]=.35+.35*Math.sin(time*.9+i*1.7)+(i%5)*.1;ffPos[i*3+2]=Math.cos(i*1.9+time*.25)*2;}
         ffGeo.getAttribute('position').needsUpdate=true; fireflies.material.opacity=.85*easing(spread(u,.8,1));
       }
@@ -697,10 +715,15 @@
         },
         updateCamp(ride,progress,time) {
           starMat.opacity=.6+.25*Math.sin(time*2.1);
-          camp.visible=progress>.010; if(!camp.visible)return;
+          camp.visible=progress>.010;
+          moon.visible=camp.visible;
+          if(!camp.visible)return;
           ride.curve.getPointAt(1,endpoint);
           ride.curve.getPointAt(.94,approach).sub(endpoint);
           camp.position.set(endpoint.x,ride.campHeight+.001,endpoint.z);
+          moon.intensity=.9;
+          moon.target.position.copy(camp.position);
+          moon.position.set(camp.position.x-3.2,camp.position.y+5.6,camp.position.z+2.4);
           trail.rotation.y=Math.atan2(approach.x,approach.z);
           unpack(progress,time);
           const ignite=easing(spread(progress,.63,.985));
@@ -725,7 +748,7 @@
         }
       };
     }
-    const journey=buildJourney(T,scene,atlas,mobile);
+    const journey=buildJourney(T,scene,atlas,mobile,bikeTexture);
     const plane=mesh(atlas,relief.geometry,new T.MeshBasicMaterial({
       map:relief.texture,transparent:true,depthWrite:false,toneMapped:false
     }));
@@ -763,6 +786,19 @@
     const nodeNames=[...words.nodes,...words.pins].map(value=>{
       const el=document.createElement('span'); el.textContent=value; el.hidden=true; labels.append(el); return el;
     });
+    // Section markers show real DEM elevations on illustrative traces.
+    // Do not label them as verified water, crossings or other landmarks.
+    const poiDefs=[[.12,.45,.78],[.15,.50,.80],[.20,.55,.85]];
+    const pois=[];
+    rides.forEach((ride,ri)=>poiDefs[ri].forEach((t,i)=>{
+      const p=ride.curve.getPointAt(t), mt=Math.round(relief.metresAt(p.x,p.z)/10)*10;
+      const g=new T.Group(); g.name='Editorial route point'; g.position.copy(p); atlas.add(g); g.visible=false;
+      mesh(g,new T.CylinderGeometry(.014,.014,.36,6),new T.MeshBasicMaterial({color:'#5c4a3a'}),0,.18);
+      mesh(g,new T.OctahedronGeometry(.1),new T.MeshBasicMaterial({color:'#f6e7c4'}),0,.42).scale.y=1.3;
+      mesh(g,new T.OctahedronGeometry(.055),new T.MeshBasicMaterial({color:ride.color}),0,.42).scale.y=1.3;
+      const el=document.createElement('span'); el.className='poi'; el.textContent=(en?'Point ':'Точка ')+(i+1)+' · ≈ '+mt.toLocaleString(en?'en':'ru')+words.m; el.hidden=true; labels.append(el);
+      pois.push({ride,t,g,el});
+    }));
     const profile=q('.vb-profile'), dot=profile.querySelector('circle'), path=profile.querySelector('path');
     let active=0, lastPhase=-1, lastHeight=-1;
     const elevationReadout=q('[data-terrain-alt]');
@@ -906,8 +942,8 @@
       sky.style.opacity=finale.toFixed(3); fx.style.setProperty('--v',(.22+.5*finale).toFixed(3));
       sceneEl.style.color=finale>.63?'#faf2e2':'#172630'; q('.vb-wordmark').style.opacity=String(1-mapIn);
       // Move from the chase view into dusk. Widen only as needed on portrait displays
-      // so the tent and the fire remain in frame together.
-      const campDist=Math.max(6.1,1.87/(halfAngle*camera.aspect));
+      // so the bike, tent and fire remain in frame together.
+      const campDist=Math.max(6.1,2.24/(halfAngle*camera.aspect));
       const chaseX=mix(.5+pointer.x*.48+Math.sin(p*8)*1.12,routeWorld.x+3.1,mapIn);
       const chaseY=mix(2.07+pointer.y*.24,routeWorld.y+8.7,mapIn);
       const chaseZ=mix(dist,routeWorld.z+6.6,mapIn);
@@ -917,6 +953,8 @@
       camera.lookAt(target); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
       [V(-.17,1.70,0),V(-.53,.61,0),V(-1.49,.62,0),V(.79,2.03,0)].forEach((v,i)=>placeLabel(nodeNames[i],bike.localToWorld(v),boom>.64));
       pins.forEach((pin,i)=>placeLabel(nodeNames[4+i],atlas.localToWorld(pin.position.clone().add(V(0,.42))),onMap>.8&&pin.visible));
+      pois.forEach(o=>{const seen=o.ride===route&&travel>=o.t;o.g.visible=seen&&onMap>.13;o.g.rotation.y=time*1.1;
+        placeLabel(o.el,atlas.localToWorld(o.g.position.clone().add(V(0,.75))),seen&&onMap>.8);});
       renderer.render(scene,camera);
     }
     function showFallback() {

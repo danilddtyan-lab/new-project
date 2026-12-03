@@ -39,7 +39,7 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   const warnings=[];
   let ticker, animator, renderer, scroll, drawCalls=0, intersection, now=0;
   class Renderer {
-    constructor(){if(failedRenderer)throw Error('GPU unavailable');renderer=this;this.domElement=element();}
+    constructor(){if(failedRenderer)throw Error('GPU unavailable');renderer=this;this.domElement=element();this.shadowMap={};}
     capabilities={getMaxAnisotropy:()=>1};
     setPixelRatio(){}
     setSize(){}
@@ -104,6 +104,14 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   assert.equal(renderer.scene.getObjectByName('Rolling wheel 0'),undefined,'not a second bike');
   const point=marker.position.clone();
   step(.70); step(.745); assertAboveSurface();
+  const poi=renderer.scene.getObjectsByProperty
+    ? renderer.scene.getObjectsByProperty('name','Editorial route point')
+    : (()=>{const nodes=[];renderer.scene.traverse(o=>{if(o.name==='Editorial route point')nodes.push(o);});return nodes;})();
+  assert.equal(poi.length,9);
+  assert(poi.filter(node=>node.visible).length>0&&poi.filter(node=>node.visible).length<=3);
+  const labels=root.querySelector('.vb-labels').appended.filter(label=>label.className==='poi');
+  assert.equal(labels.length,9);
+  assert.match(labels[0].textContent,lang==='ru'?/^Точка 1 · ≈ /:/^Point 1 · ≈ /);
   assert(marker.position.distanceTo(point)>.2);
   assert.equal(buttons[0].getAttribute('aria-pressed'),'true','the ride does not switch by itself');
   buttons[2].listeners.get('click')();
@@ -117,22 +125,30 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   assert(finish.y>camp.position.y&&finish.y-camp.position.y<.22,'the camp keeps end-of-route altitude');
   assert.equal(flame.visible,false,'fire does not precede the pitching sequence');
   step(.925);
-  const rig=renderer.scene.getObjectByName('Loaded bicycle');
-  const flaps=rig.children.filter(part=>part.name==='Pannier flap');
+  const rig=renderer.scene.getObjectByName('Original bike at camp');
+  const stove=renderer.scene.getObjectByName('Backpacking stove');
+  const stoveFlame=renderer.scene.getObjectByName('Stove flame');
+  const moon=renderer.scene.getObjectByName('Camp moonlight');
   const lamp=renderer.scene.getObjectByName('Lantern');
   assert(camp.visible && rig.visible);
-  assert.equal(flaps.length,2);
-  assert(flaps.every(flap=>Math.abs(flap.rotation.x)<.2));
+  assert.equal(rig.material.map.image,artwork,'finale uses the exact opening texture');
+  assert(Math.abs(rig.position.y-.41*rig.geometry.parameters.height)<.02,'tyres reach the clearing');
+  assert.equal(moon.castShadow,width>=600);
+  assert(!stove.visible && !stoveFlame.visible);
   assert(!tent.visible && !lamp.visible);
   assert.equal(chapters[4].getAttribute('aria-current'),'step');
   assert.equal(chapters[3].getAttribute('aria-current'),undefined);
   for(let i=0;i<86;i++)step(.95);
-  assert(rainfly.visible && flaps.every(flap=>Math.abs(flap.rotation.x)>1.3));
+  assert(rainfly.visible && stove.visible && !stoveFlame.visible);
   const raised=rainfly.geometry.getAttribute('position').getY(1);
   assert(raised>.01&&raised<1.10,'the fly fabric is only partly raised');
   for(let i=0;i<85;i++)step(.99);
   assert(!marker.visible); assert(camp.visible); assert(flame.visible);
   assert(lamp.visible && renderer.scene.getObjectByName('Enamel mug').visible);
+  assert(stove.visible && stoveFlame.visible);
+  assert.equal(moon.target.position.distanceTo(camp.position),0);
+  assert.equal(rainfly.geometry.getAttribute('uv').count,rainfly.geometry.getAttribute('position').count);
+  assert(rainfly.material.map.isTexture);
   const fireflies=renderer.scene.getObjectByName('Camp fireflies');
   assert(fireflies.material.opacity>.75);
   assert.equal(fireflies.geometry.getAttribute('position').count,width<600?9:20);
@@ -142,7 +158,7 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   assert.match(root.querySelector('.vb-copy').querySelector('h2').textContent,lang==='ru'?/Ставим лагерь/:/Camp goes up/);
   assert.equal(root.querySelector('.vb-cta').getAttribute('href'),'#vb-contacts');
   // Verify shared camera framing and that route choice moves the clearing and its trail.
-  for(const [object,x,y,z] of [[tent,-.87,0,.62],[tent,.87,0,.62],[tent,0,1.14,.62],[flame,0,.42,0],[rig,.52,.67,0]]){
+  for(const [object,x,y,z] of [[tent,-.87,0,.62],[tent,.87,0,.62],[tent,0,1.14,.62],[flame,0,.42,0],[rig,.78,.40,0]]){
     const p=object.localToWorld(new T.Vector3(x,y,z)).project(renderer.camera);
     assert(Math.abs(p.x)<.94&&Math.abs(p.y)<.81,`framing at ${width}×${height}: ${p.toArray()}`);
   }
@@ -173,5 +189,5 @@ async function run(width,height,lang,reduce,failedRenderer=false){
     await run(390,844,lang,true);
     await run(390,844,lang,false,true);
   }
-  console.log('Three.js r128 geometry: RU/EN, four camera sizes, DEM geometry, draped dot, campsite altitude, panniers, smoke and pitching, reverse scroll, fallback and paused rendering');
+  console.log('Three.js r128 geometry: RU/EN, four camera sizes, DEM geometry, draped dot, campsite altitude, shared photo, stove, route points and pitching, reverse scroll, fallback and paused rendering');
 })().catch(err=>{console.error(err);process.exitCode=1;});
