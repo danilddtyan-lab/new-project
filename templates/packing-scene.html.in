@@ -73,11 +73,25 @@
   .vb-labels span { font-size:.62rem; }
 }
 @media (prefers-reduced-motion:reduce) { .vb-story.vb-ready { height:auto; } .vb-ready .vb-scene { position:relative; } .vb-story .vb-cta { transition:none; } }
+.vb-sky{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,#0a1424 0%,#17304a 42%,#4d4658 74%,#b8643a 100%)}
+.vb-fx{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 52%,rgba(9,14,24,var(--v,.25)) 125%)}
+.vb-ready .vb-fx{display:block}
+.vb-fx::after{content:"";position:absolute;inset:0;opacity:.10;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vb-dots{display:none;position:absolute;z-index:3;right:clamp(6px,1.6vw,24px);top:50%;transform:translateY(-50%);gap:0}
+.vb-ready .vb-dots{display:grid}
+.vb-dots button{width:44px;height:44px;border:0;padding:0;background:transparent;cursor:pointer;position:relative}
+.vb-dots button::after{content:"";position:absolute;inset:17px;border-radius:50%;border:1.5px solid currentColor;color:inherit;opacity:.55;transition:all .3s}
+.vb-dots button[aria-current=step]::after{background:var(--vb-hot);border-color:var(--vb-hot);opacity:1;inset:15px}
+.vb-copy h2{font-size:clamp(1.3rem,4.6vw,4rem)}
+@media(max-width:600px){.vb-dots{right:0}.vb-inspect{right:47px;width:min(260px,calc(100vw - 60px))}}
 </style>
 <section class="vb-story" aria-labelledby="vb-title">
   <div class="vb-scene">
     <h1 class="vb-wordmark" id="vb-title">%%BRAND%%</h1>
+    <div class="vb-sky" aria-hidden="true"></div>
     <div class="vb-stage" aria-hidden="true"></div>
+    <div class="vb-fx" aria-hidden="true"></div>
+    <div class="vb-dots" role="group" aria-label="%%CHAPTERS%%"></div>
     <div class="vb-progress" aria-hidden="true"></div>
     <!-- The same original photo pixels back the static view and the WebGL texture. -->
     <picture class="vb-fallback">
@@ -124,6 +138,7 @@
     const inspect=q('.vb-inspect'), detailImg=inspect.querySelector('img');
     const artImage=q('.vb-fallback img'), loading=q('.vb-loading'), bar=q('.vb-loading progress');
     const T = window.THREE, G = window.gsap, S = window.ScrollTrigger;
+    const sky=q('.vb-sky'),fx=q('.vb-fx'),dots=q('.vb-dots');
     const mobile = matchMedia('(pointer:coarse)').matches;
     let renderer;
     const complete = value => { bar.value=value; };
@@ -290,7 +305,7 @@
     G.registerPlugin(S);
     const state={progress:0}, pointer={x:0,y:0};
     let changedAt=-Infinity, visible=true, width=1,height=1, dirty=true, lastCampFrame=-Infinity;
-    let activeNode=-1, manualNode=false;
+    let activeNode=-1, manualNode=false,unpackT=0,lastUnpackTick=0;
     const cropCenters=[[.55,.43],[.37,.68],[.25,.62],[.74,.22]];
     function cropNode(index) {
       if(activeNode===index)return;
@@ -305,6 +320,19 @@
       manualNode=true;cropNode(Number(button.dataset.node));dirty=true;
     }));
     const originalCTA=cta.textContent;
+    // Each button jumps into a useful shot, not the transition before it.
+    const chapterStops=[.035,.235,.55,.71,.955];
+    const chapterButtons=words.tags.map((title,i)=>{
+      const button=document.createElement('button');
+      button.type='button';button.setAttribute('aria-label',title);
+      button.addEventListener('click',()=>{
+        const top=root.getBoundingClientRect().top+window.scrollY;
+        const span=Math.max(0,root.offsetHeight-window.innerHeight);
+        window.scrollTo({top:top+span*chapterStops[i],behavior:media.matches?'instant':'smooth'});
+      });
+      dots.append(button);
+      return button;
+    });
     const labelPosition=V(0,0), routePos=V(0,0), routeWorld=V(0,0);
     function placeLabel(element,position,show) {
       labelPosition.copy(position).project(camera);
@@ -314,16 +342,20 @@
     }
     function resize() {
       width=sceneEl.clientWidth; height=Math.max(1,sceneEl.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.15:1.55));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.15:1.75));
       renderer.setSize(width,height,false); camera.aspect=width/height; camera.updateProjectionMatrix(); dirty=true;
     }
     function paintFrame(time) {
-      // A settled shot is static, except the small campfire at up to 24 fps.
-      // No rendering while the scene is outside the viewport.
+      // Pause while offscreen. Chapter five unpacks over time; scrolling back
+      // resets it so the chest, tent and fire start in order on the next visit.
       const p=state.progress;
       const redrawing=performance.now()-changedAt<410;
-      const fireTick=p>.925&&time-lastCampFrame>=1/24;
-      if(!visible||(!dirty&&!redrawing&&!fireTick))return;
+      const dt=Math.min(.05,Math.max(0,time-lastUnpackTick)); lastUnpackTick=time;
+      if(!visible)return;
+      if(p<.90)unpackT=0;
+      else unpackT=Math.min(1,unpackT+dt/7.5);
+      const fireTick=p>=.90&&time-lastCampFrame>=1/30;
+      if(!dirty&&!redrawing&&!fireTick)return;
       if(fireTick)lastCampFrame=time;
       dirty=false;
       scrollLine.style.transform='scaleX('+p.toFixed(3)+')';
@@ -335,7 +367,11 @@
         sceneEl.dataset.vbPhase=next===4?'camp':next>=2?'route':'workshop';
         lastPhase=next; copy.querySelector('p').textContent='0'+(next+1)+' / '+words.tags[next];
         copy.querySelector('h2').textContent=words.titles[next];
-        G.fromTo(copy,{opacity:.35,y:9},{opacity:1,y:0,duration:.32,overwrite:true});
+        G.fromTo(copy,{opacity:.35,y:14,filter:'blur(5px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.6,ease:'power3.out',overwrite:true});
+        chapterButtons.forEach((button,i)=>{
+          if(i===next)button.setAttribute('aria-current','step');
+          else button.removeAttribute('aria-current');
+        });
         cta.textContent=next===4?words.book:originalCTA; cta.setAttribute('href',next===4?'#vb-contacts':'#route-day');
       }
       choices.hidden=(p<.49||p>.895)&&!choices.contains(document.activeElement);
@@ -358,7 +394,7 @@
       atlas.updateMatrix();
       routeWorld.copy(routePos).applyMatrix4(atlas.matrix);
       journey.updateRide(route,travel,smooth(ramp(p,.47,.525))*(1-finale)*(.68+.32*redraw));
-      journey.updateCamp(route,finale,time);
+      journey.updateCamp(route,finale>.011?Math.max(unpackT,.011):0,time);
       // The original studio lights recede as the campfire takes over.
       skyLight.intensity=mix(1.35,.67,finale);
       key.intensity=mix(1.5,.51,finale); edge.intensity=mix(1.35,.96,finale);
@@ -387,6 +423,7 @@
       const fit=Math.min(1,2*dist*halfAngle*camera.aspect/3.95);
       bike.scale.setScalar(fit);
       flash.copy(paper).lerp(atlasPaper,mapIn).lerp(dusk,finale); sceneEl.style.backgroundColor='#'+flash.getHexString();
+      sky.style.opacity=finale.toFixed(3); fx.style.setProperty('--v',(.22+.5*finale).toFixed(3));
       sceneEl.style.color=finale>.63?'#faf2e2':'#172630'; q('.vb-wordmark').style.opacity=String(1-mapIn);
       // Move from the chase view into dusk. Widen only as needed on portrait displays
       // so the tent and the fire remain in frame together.
@@ -409,6 +446,7 @@
       labels.replaceChildren(); follower.style.opacity='0'; stage.replaceChildren(); scrollLine.style.transform='scaleX(0)';
       sceneEl.style.removeProperty('background-color'); sceneEl.style.removeProperty('color');
       q('.vb-wordmark').style.opacity='1'; copy.querySelector('h2').textContent=words.titles[0];
+      sky.style.opacity='0'; copy.style.removeProperty('filter');
       cta.textContent=originalCTA; cta.setAttribute('href','#route-day');
     }
     root.classList.add('vb-ready'); stage.append(renderer.domElement);

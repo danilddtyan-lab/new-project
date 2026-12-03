@@ -11,20 +11,21 @@ assert.equal(T.REVISION,'128');
 const rootPath=path.join(__dirname,'..');
 const noop=()=>{};
 function element(){
-  const children=new Map(), listeners=new Map(), attrs=new Map(), classes=new Set();
+  const children=new Map(), appended=[], listeners=new Map(), attrs=new Map(), classes=new Set();
   return {
-    children, listeners, dataset:{}, textContent:'', hidden:false, style:{setProperty:noop,removeProperty:noop},
+    children, appended, listeners, dataset:{}, textContent:'', hidden:false, style:{setProperty:noop,removeProperty:noop},
     classList:{add:x=>classes.add(x),remove:x=>classes.delete(x),has:x=>classes.has(x)},
-    contains:()=>false, append:noop, replaceChildren:noop,
+    contains:()=>false, append:(...items)=>appended.push(...items), replaceChildren:()=>{appended.length=0;},
     querySelector(s){if(!children.has(s))children.set(s,element());return children.get(s);},
     querySelectorAll:()=>[],
-    setAttribute:(a,v)=>attrs.set(a,v), getAttribute:a=>attrs.get(a),
+    setAttribute:(a,v)=>attrs.set(a,v), getAttribute:a=>attrs.get(a), removeAttribute:a=>attrs.delete(a),
     addEventListener:(event,handler)=>listeners.set(event,handler)
   };
 }
 async function run(width,height,lang,reduce,failedRenderer=false){
   const root=element(), artwork=root.querySelector('.vb-fallback img'), view=root.querySelector('.vb-scene');
   view.clientWidth=width; view.clientHeight=height;
+  root.offsetHeight=height*5.4; root.getBoundingClientRect=()=>({top:20});
   artwork.naturalWidth=1200; artwork.naturalHeight=800; artwork.decode=async()=>{};
   const buttons=Array.from({length:3},(_,i)=>{const b=element(); b.dataset.ride=i; return b;});
   root.querySelector('.vb-choices').querySelectorAll=()=>buttons;
@@ -36,7 +37,7 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   }});
   const media={matches:reduce,addEventListener:noop};
   const warnings=[];
-  let ticker, animator, renderer, drawCalls=0, intersection, now=0;
+  let ticker, animator, renderer, scroll, drawCalls=0, intersection, now=0;
   class Renderer {
     constructor(){if(failedRenderer)throw Error('GPU unavailable');renderer=this;this.domElement=element();}
     capabilities={getMaxAnisotropy:()=>1};
@@ -57,7 +58,7 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   vm.runInNewContext(script,{
     document:doc,window:{THREE:{...T,WebGLRenderer:Renderer,
       PMREMGenerator:class{fromEquirectangular(){return {texture:new T.Texture()};} dispose(){}}},
-    gsap:G,ScrollTrigger:{},devicePixelRatio:2},
+    gsap:G,ScrollTrigger:{},devicePixelRatio:2,innerHeight:height,scrollY:15,scrollTo:options=>{scroll=options;}},
     performance:{now:()=>now},getComputedStyle:()=>({getPropertyValue:k=>({
       '--vb-hot':'#ff3b1f','--vb-paper':'#f2f1e9','--vb-atlas-accent':'#a34c34'
     })[k]}), matchMedia:q=>q.includes('coarse')?{matches:width<600}:media,
@@ -73,6 +74,12 @@ async function run(width,height,lang,reduce,failedRenderer=false){
     return;
   }
   assert(root.classList.has('vb-ready'));
+  const chapters=root.querySelector('.vb-dots').appended;
+  assert.equal(chapters.length,5);
+  assert.equal(chapters[0].getAttribute('aria-current'),'step');
+  assert.equal(chapters[4].getAttribute('aria-label'),lang==='ru'?'ПРИВАЛ':'CAMP');
+  chapters[4].listeners.get('click')();
+  assert(Math.abs(scroll.top - (35 + (root.offsetHeight-height)*.955)) < 1e-6);
   const step=p=>{now+=50;animator(p);ticker(now/1000);};
   const marker=renderer.scene.getObjectByName('Route progress dot');
   const camp=renderer.scene.getObjectByName('Camp at dusk'), tent=renderer.scene.getObjectByName('Pitching tent'), flame=renderer.scene.getObjectByName('Wind-shaped flame');
@@ -110,11 +117,20 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   assert(finish.y>camp.position.y&&finish.y-camp.position.y<.22,'the camp keeps end-of-route altitude');
   assert.equal(flame.visible,false,'fire does not precede the pitching sequence');
   step(.925);
-  assert(camp.visible); assert(rainfly.visible);
+  const chest=renderer.scene.getObjectByName('Packing chest');
+  const lid=renderer.scene.getObjectByName('Packing chest lid');
+  const lamp=renderer.scene.getObjectByName('Lantern');
+  assert(camp.visible && chest.visible);
+  assert(!tent.visible && !lamp.visible);
+  assert.equal(chapters[4].getAttribute('aria-current'),'step');
+  assert.equal(chapters[3].getAttribute('aria-current'),undefined);
+  for(let i=0;i<86;i++)step(.95);
+  assert(rainfly.visible && lid.rotation.x < -1.3);
   const raised=rainfly.geometry.getAttribute('position').getY(1);
   assert(raised>.01&&raised<1.10,'the fly fabric is only partly raised');
-  step(.99);
+  for(let i=0;i<85;i++)step(.99);
   assert(!marker.visible); assert(camp.visible); assert(flame.visible);
+  assert(lamp.visible && renderer.scene.getObjectByName('Enamel mug').visible);
   assert(rainfly.geometry.getAttribute('position').getY(1)>1.10,'the fly reaches the pitched height');
   assert.equal(view.dataset.vbPhase,'camp');
   assert.match(root.querySelector('.vb-copy').querySelector('h2').textContent,lang==='ru'?/Ставим лагерь/:/Camp goes up/);
@@ -136,6 +152,8 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   now+=100;ticker(now/1000);assert.equal(drawCalls,before);
   intersection([{isIntersecting:true}]);step(.63);
   assert(marker.visible); assert(!camp.visible);
+  step(.95); assert(!tent.visible && !lamp.visible);
+  step(.63);
   let frame=drawCalls;
   now+=800;ticker(now/1000);assert.equal(drawCalls,frame,'map stops drawing while idle');
   renderer.domElement.listeners.get('webglcontextlost')();

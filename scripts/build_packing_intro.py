@@ -22,7 +22,7 @@ CDN = (
 )
 COPY = {
     'ru': dict(BRAND='Велобюро', NAV='Путеводитель Велобюро', BIKES='Велосипеды',
-               RIDES='Маршруты', SERVICE='Сервис', CONTACT='Контакты', SKIP='Пропустить вступление',
+               CHAPTERS='Главы анимации', RIDES='Маршруты', SERVICE='Сервис', CONTACT='Контакты', SKIP='Пропустить вступление',
                TAG='Мастерская', INTRO='Велосипед готов к поездке.', CTA='Поездки на выходные',
                BIKE_ALT='Бордовый велосипед с сумками и розовой флягой', LOADING='Подготовка 3D-сцены',
                DETAILS='Крупные планы велосипеда', FRAME='Рама', DRIVE='Трансмиссия', WHEELS='Колёса', BARS='Руль',
@@ -31,7 +31,7 @@ COPY = {
                METRICS='Высота рельефа', PROFILE='Высота рельефа вдоль условной линии',
                list_title='Что лежит в сумках'),
     'en': dict(BRAND='Veloburo', NAV='Veloburo guide', BIKES='Bikes',
-               RIDES='Routes', SERVICE='Service', CONTACT='Contact', SKIP='Skip intro',
+               CHAPTERS='Animation chapters', RIDES='Routes', SERVICE='Service', CONTACT='Contact', SKIP='Skip intro',
                TAG='Workshop', INTRO='Packed for the ride.', CTA='Weekend rides',
                BIKE_ALT='Burgundy bike with black bags and a pink bottle', LOADING='Preparing the 3D scene',
                DETAILS='Bike close-ups', FRAME='Frame', DRIVE='Drivetrain', WHEELS='Wheels', BARS='Handlebar',

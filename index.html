@@ -118,11 +118,25 @@
   .vb-labels span { font-size:.62rem; }
 }
 @media (prefers-reduced-motion:reduce) { .vb-story.vb-ready { height:auto; } .vb-ready .vb-scene { position:relative; } .vb-story .vb-cta { transition:none; } }
+.vb-sky{position:absolute;inset:0;z-index:0;opacity:0;pointer-events:none;background:linear-gradient(180deg,#0a1424 0%,#17304a 42%,#4d4658 74%,#b8643a 100%)}
+.vb-fx{display:none;position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 52%,rgba(9,14,24,var(--v,.25)) 125%)}
+.vb-ready .vb-fx{display:block}
+.vb-fx::after{content:"";position:absolute;inset:0;opacity:.10;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.vb-dots{display:none;position:absolute;z-index:3;right:clamp(6px,1.6vw,24px);top:50%;transform:translateY(-50%);gap:0}
+.vb-ready .vb-dots{display:grid}
+.vb-dots button{width:44px;height:44px;border:0;padding:0;background:transparent;cursor:pointer;position:relative}
+.vb-dots button::after{content:"";position:absolute;inset:17px;border-radius:50%;border:1.5px solid currentColor;color:inherit;opacity:.55;transition:all .3s}
+.vb-dots button[aria-current=step]::after{background:var(--vb-hot);border-color:var(--vb-hot);opacity:1;inset:15px}
+.vb-copy h2{font-size:clamp(1.3rem,4.6vw,4rem)}
+@media(max-width:600px){.vb-dots{right:0}.vb-inspect{right:47px;width:min(260px,calc(100vw - 60px))}}
 </style>
 <section class="vb-story" aria-labelledby="vb-title">
   <div class="vb-scene">
     <h1 class="vb-wordmark" id="vb-title">Велобюро</h1>
+    <div class="vb-sky" aria-hidden="true"></div>
     <div class="vb-stage" aria-hidden="true"></div>
+    <div class="vb-fx" aria-hidden="true"></div>
+    <div class="vb-dots" role="group" aria-label="Главы анимации"></div>
     <div class="vb-progress" aria-hidden="true"></div>
     <!-- The same original photo pixels back the static view and the WebGL texture. -->
     <picture class="vb-fallback">
@@ -171,6 +185,7 @@
     const inspect=q('.vb-inspect'), detailImg=inspect.querySelector('img');
     const artImage=q('.vb-fallback img'), loading=q('.vb-loading'), bar=q('.vb-loading progress');
     const T = window.THREE, G = window.gsap, S = window.ScrollTrigger;
+    const sky=q('.vb-sky'),fx=q('.vb-fx'),dots=q('.vb-dots');
     const mobile = matchMedia('(pointer:coarse)').matches;
     let renderer;
     const complete = value => { bar.value=value; };
@@ -516,12 +531,12 @@
       let lastPitch=-1;
       const moving=vector(0,0), other=vector(0,0);
       // The footprint unrolls, both ridges rise from different ends, then the
-      // lines tension from the pegs. All are driven by scroll, including reverse.
+      // lines tension from the pegs. The chapter supplies the unpacking progress.
       function pitch(progress){
         if(progress===lastPitch)return; lastPitch=progress;
         const spreadX=easing(spread(progress,.075,.36)), spreadZ=easing(spread(progress,.04,.30));
         const lift=easing(spread(progress,.20,.63)), rearLift=easing(spread(progress,.29,.72));
-        const guy=easing(spread(progress,.62,.86)), kitIn=easing(spread(progress,.56,.81));
+        const guy=easing(spread(progress,.62,.86));
         function pose(v,dest){
           const h=v.z<0?rearLift:lift;
           return dest.set(v.x*(.12+.88*spreadX)+(1-h)*v.y*.09,v.y*h,v.z*(.13+.87*spreadZ));
@@ -540,7 +555,6 @@
           o.visible=guy>.02; stake.visible=progress>.57;
           pose(a,moving); other.copy(b).lerp(moving,1-guy); rodPose(o,moving,other);
         }
-        kit.visible=kitIn>.04; kit.scale.setScalar(Math.max(.01,kitIn));
       }
 
       const fire=group(camp,'Campfire'); fire.position.set(.66,0,.58);
@@ -562,9 +576,9 @@
         add(flames,flameGeo,basic('#fff1aa'),.015,.095,.075)
       ];
       const warmth=new T.PointLight(0xff891f,0,2.7,2); warmth.position.set(.65,.39,.56); camp.add(warmth);
-      const sparkGeo=new T.BufferGeometry(), sparkPos=new Float32Array((mobile?8:14)*3);
+      const sparkGeo=new T.BufferGeometry(), sparkPos=new Float32Array((mobile?24:64)*3);
       sparkGeo.setAttribute('position',new T.BufferAttribute(sparkPos,3));
-      const sparks=new T.Points(sparkGeo,new T.PointsMaterial({color:'#ffca72',size:.034,transparent:true,depthWrite:false,opacity:.86,toneMapped:false}));
+      const sparks=new T.Points(sparkGeo,new T.PointsMaterial({color:'#ffca72',size:.042,transparent:true,depthWrite:false,opacity:.95,toneMapped:false,blending:T.AdditiveBlending}));
       sparks.frustumCulled=false; fire.add(sparks);
 
       // Silhouettes sit behind the focal objects, not across the path to the buttons.
@@ -581,9 +595,9 @@
       ridge(-7,-.38,-4.5,'#273445',[[0,0],[1.3,1.42],[2.65,.91],[4,2.05],[5.2,.96],[6.4,1.66],[7.3,1.32],[8.65,2.6],[9.6,1.64],[10.8,2.10],[12.95,.30],[15,0]]);
       ridge(-7,-.60,-3.9,'#171f2c',[[0,0],[1.9,.78],[3.1,1.34],[4.4,.51],[6.4,1.2],[7.7,.98],[10.15,1.45],[11.3,.77],[13,1.05],[15,0]]);
       const starGeo=new T.BufferGeometry(), stars=[];
-      for(let i=0;i<(mobile?18:32);i++)stars.push(-9+((i*3.822)%18),1.6+((i*1.127)%3.8),-5.3);
+      for(let i=0;i<(mobile?40:90);i++)stars.push(-9+((i*3.822)%18),1.6+((i*1.127)%3.8),-5.3);
       starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));
-      backdrop.add(new T.Points(starGeo,new T.PointsMaterial({color:'#e4cba3',size:.024,transparent:true,opacity:.73,toneMapped:false})));
+      const starMat=new T.PointsMaterial({color:'#f1dcb4',size:.028,transparent:true,opacity:.7,toneMapped:false});backdrop.add(new T.Points(starGeo,starMat));
 
       // Natural landmarks use shared low-poly meshes with varied placements.
       const boulder=new T.IcosahedronGeometry(1,0), bark=surface('#483e37'), needles=surface('#263f3a');
@@ -600,6 +614,52 @@
       }
       const sit=rod(camp,vector(.40,.14,1.36),vector(1.12,.14,1.22),.12,wood);
       sit.name='Fallen log beside the fire';
+      // The uploaded sequence starts at an open chest. Add its visible body
+      // and hinged lid so the shared origin for flying objects makes sense.
+      const chest=group(camp,'Packing chest'); chest.position.set(1.02,0,-.39);
+      const iron=surface('#37414a'),chestWood=surface('#825140');
+      const wallWide=new T.BoxGeometry(.57,.29,.055),wallDeep=new T.BoxGeometry(.055,.29,.37);
+      for(const z of [-.172,.172])add(chest,wallWide,chestWood,0,.16,z);
+      for(const x of [-.26,.26])add(chest,wallDeep,chestWood,x,.16,0);
+      add(chest,new T.BoxGeometry(.56,.043,.37),chestWood,0,.03,0);
+      const lid=group(chest,'Packing chest lid'); lid.position.set(0,.305,-.19);
+      add(lid,new T.BoxGeometry(.60,.049,.4),chestWood,0,0,.20);
+      for(const x of [-.19,.19])add(lid,new T.BoxGeometry(.042,.053,.40),iron,x,0,.2);
+      add(chest,new T.BoxGeometry(.08,.09,.035),iron,0,.23,.21);
+
+      // The lantern and mug come out last; the fire lights after it lands.
+      const lantern=group(camp,'Lantern'); const lamp=basic('#ffe2a8');
+      add(lantern,new T.CylinderGeometry(.06,.06,.16,10),lamp,0,.11); add(lantern,new T.CylinderGeometry(.07,.075,.025,10),iron,0,.02); add(lantern,new T.ConeGeometry(.08,.05,10),iron,0,.215);
+      const lampLight=new T.PointLight(0xffb560,0,1.6,2); lampLight.position.set(0,.14,0); lantern.add(lampLight);
+      const mug=group(camp,'Enamel mug'); add(mug,new T.CylinderGeometry(.045,.04,.07,12),surface('#e9e3d0'),0,.035); add(mug,new T.TorusGeometry(.026,.007,6,10),surface('#e9e3d0'),.05,.037,0);
+
+      const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
+        g.addColorStop(0,'#fff0c8ff');g.addColorStop(.3,'#ff9a40aa');g.addColorStop(1,'#ff6a2000');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c);})();
+      const glowSprite=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:0}));
+      glowSprite.position.set(0,.42,0); fire.add(glowSprite);
+      const puff=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:0})); puff.position.set(1.02,.43,-.39); puff.visible=false; camp.add(puff);
+
+      const mouth=vector(1.02,.43,-.39), goal={tent:tent.position.clone(),kit:kit.position.clone(),fire:fire.position.clone(),log:sit.position.clone(),lantern:vector(1.18,.0,.22),mug:vector(.98,.0,1.0)};
+      const tentTurn=tent.rotation.y;
+      // item leaves the chest along an arc (h = height of the arc) and lands at its spot
+      function fly(o,to,t,h){
+        const e=easing(clamp(t)); o.visible=t>.003;
+        o.position.set(mouth.x+(to.x-mouth.x)*e,mouth.y+(to.y-mouth.y)*e+Math.sin(Math.PI*e)*h,mouth.z+(to.z-mouth.z)*e);
+        return e;
+      }
+      function unpack(u,time){
+        lid.rotation.x=-1.72*easing(spread(u,.015,.19));
+        const puffA=Math.sin(Math.PI*spread(u,.02,.88)); puff.visible=puffA>.01; puff.material.opacity=.55*puffA; puff.scale.setScalar(.6+.5*puffA);
+        let e=fly(tent,goal.tent,spread(u,.13,.32),1.15); tent.scale.setScalar(.4+.6*e); tent.rotation.y=tentTurn+(1-e)*5.2;
+        pitch(spread(u,.30,.80));
+        e=fly(kit,goal.kit,spread(u,.36,.54),.95); kit.scale.setScalar(Math.max(.01,.45+.55*e)); kit.rotation.y=(1-e)*-4;
+        e=fly(fire,goal.fire,spread(u,.46,.64),1.0); fire.scale.setScalar(.35+.65*e);
+        e=fly(sit,goal.log,spread(u,.56,.74),.7);
+        e=fly(lantern,goal.lantern,spread(u,.66,.82),.8); lantern.rotation.z=(1-e)*1.3;
+        e=fly(mug,goal.mug,spread(u,.72,.86),.6); mug.rotation.y=(1-e)*6;
+        lampLight.intensity=.95*easing(spread(u,.82,.96))*(.93+.07*Math.sin(time*13));
+      }
+
       const endpoint=vector(0,0), approach=vector(0,0);
       const clamp=x=>Math.min(1,Math.max(0,x));
       const spread=(value,a,b)=>clamp((value-a)/(b-a));
@@ -616,12 +676,13 @@
           haloMat.opacity=.65*opacity; halo.scale.setScalar(1+.17*Math.sin(t*35));
         },
         updateCamp(ride,progress,time) {
+          starMat.opacity=.6+.25*Math.sin(time*2.1);
           camp.visible=progress>.010; if(!camp.visible)return;
           ride.curve.getPointAt(1,endpoint);
           ride.curve.getPointAt(.94,approach).sub(endpoint);
           camp.position.set(endpoint.x,ride.campHeight+.001,endpoint.z);
           trail.rotation.y=Math.atan2(approach.x,approach.z);
-          pitch(progress);
+          unpack(progress,time);
           const ignite=easing(spread(progress,.63,.985));
           flames.visible=ignite>.025; sparks.visible=flames.visible;
           const pulse=1+.07*Math.sin(time*9)+.055*Math.sin(time*14+1);
@@ -629,7 +690,8 @@
           tongues[0].scale.set(.127,.40*breath,.13); tongues[0].rotation.z=.15+.11*Math.sin(time*5);
           tongues[1].scale.set(.10,.31*breath,.10); tongues[1].rotation.z=-.22+.13*Math.cos(time*7);
           tongues[2].scale.set(.066,.19*breath,.066);
-          warmth.intensity=2.35*breath;
+          warmth.intensity=2.35*breath*(.94+.06*Math.sin(time*31));
+          glowSprite.material.opacity=.6*breath; glowSprite.scale.setScalar(1.7+.3*pulse);
           groundGlow.material.opacity=.56*ignite*pulse;
           if(sparks.visible){
             for(let i=0;i<sparkPos.length;i+=3){
@@ -702,7 +764,7 @@
     G.registerPlugin(S);
     const state={progress:0}, pointer={x:0,y:0};
     let changedAt=-Infinity, visible=true, width=1,height=1, dirty=true, lastCampFrame=-Infinity;
-    let activeNode=-1, manualNode=false;
+    let activeNode=-1, manualNode=false,unpackT=0,lastUnpackTick=0;
     const cropCenters=[[.55,.43],[.37,.68],[.25,.62],[.74,.22]];
     function cropNode(index) {
       if(activeNode===index)return;
@@ -717,6 +779,19 @@
       manualNode=true;cropNode(Number(button.dataset.node));dirty=true;
     }));
     const originalCTA=cta.textContent;
+    // Each button jumps into a useful shot, not the transition before it.
+    const chapterStops=[.035,.235,.55,.71,.955];
+    const chapterButtons=words.tags.map((title,i)=>{
+      const button=document.createElement('button');
+      button.type='button';button.setAttribute('aria-label',title);
+      button.addEventListener('click',()=>{
+        const top=root.getBoundingClientRect().top+window.scrollY;
+        const span=Math.max(0,root.offsetHeight-window.innerHeight);
+        window.scrollTo({top:top+span*chapterStops[i],behavior:media.matches?'instant':'smooth'});
+      });
+      dots.append(button);
+      return button;
+    });
     const labelPosition=V(0,0), routePos=V(0,0), routeWorld=V(0,0);
     function placeLabel(element,position,show) {
       labelPosition.copy(position).project(camera);
@@ -726,16 +801,20 @@
     }
     function resize() {
       width=sceneEl.clientWidth; height=Math.max(1,sceneEl.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.15:1.55));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.15:1.75));
       renderer.setSize(width,height,false); camera.aspect=width/height; camera.updateProjectionMatrix(); dirty=true;
     }
     function paintFrame(time) {
-      // A settled shot is static, except the small campfire at up to 24 fps.
-      // No rendering while the scene is outside the viewport.
+      // Pause while offscreen. Chapter five unpacks over time; scrolling back
+      // resets it so the chest, tent and fire start in order on the next visit.
       const p=state.progress;
       const redrawing=performance.now()-changedAt<410;
-      const fireTick=p>.925&&time-lastCampFrame>=1/24;
-      if(!visible||(!dirty&&!redrawing&&!fireTick))return;
+      const dt=Math.min(.05,Math.max(0,time-lastUnpackTick)); lastUnpackTick=time;
+      if(!visible)return;
+      if(p<.90)unpackT=0;
+      else unpackT=Math.min(1,unpackT+dt/7.5);
+      const fireTick=p>=.90&&time-lastCampFrame>=1/30;
+      if(!dirty&&!redrawing&&!fireTick)return;
       if(fireTick)lastCampFrame=time;
       dirty=false;
       scrollLine.style.transform='scaleX('+p.toFixed(3)+')';
@@ -747,7 +826,11 @@
         sceneEl.dataset.vbPhase=next===4?'camp':next>=2?'route':'workshop';
         lastPhase=next; copy.querySelector('p').textContent='0'+(next+1)+' / '+words.tags[next];
         copy.querySelector('h2').textContent=words.titles[next];
-        G.fromTo(copy,{opacity:.35,y:9},{opacity:1,y:0,duration:.32,overwrite:true});
+        G.fromTo(copy,{opacity:.35,y:14,filter:'blur(5px)'},{opacity:1,y:0,filter:'blur(0px)',duration:.6,ease:'power3.out',overwrite:true});
+        chapterButtons.forEach((button,i)=>{
+          if(i===next)button.setAttribute('aria-current','step');
+          else button.removeAttribute('aria-current');
+        });
         cta.textContent=next===4?words.book:originalCTA; cta.setAttribute('href',next===4?'#vb-contacts':'#route-day');
       }
       choices.hidden=(p<.49||p>.895)&&!choices.contains(document.activeElement);
@@ -770,7 +853,7 @@
       atlas.updateMatrix();
       routeWorld.copy(routePos).applyMatrix4(atlas.matrix);
       journey.updateRide(route,travel,smooth(ramp(p,.47,.525))*(1-finale)*(.68+.32*redraw));
-      journey.updateCamp(route,finale,time);
+      journey.updateCamp(route,finale>.011?Math.max(unpackT,.011):0,time);
       // The original studio lights recede as the campfire takes over.
       skyLight.intensity=mix(1.35,.67,finale);
       key.intensity=mix(1.5,.51,finale); edge.intensity=mix(1.35,.96,finale);
@@ -799,6 +882,7 @@
       const fit=Math.min(1,2*dist*halfAngle*camera.aspect/3.95);
       bike.scale.setScalar(fit);
       flash.copy(paper).lerp(atlasPaper,mapIn).lerp(dusk,finale); sceneEl.style.backgroundColor='#'+flash.getHexString();
+      sky.style.opacity=finale.toFixed(3); fx.style.setProperty('--v',(.22+.5*finale).toFixed(3));
       sceneEl.style.color=finale>.63?'#faf2e2':'#172630'; q('.vb-wordmark').style.opacity=String(1-mapIn);
       // Move from the chase view into dusk. Widen only as needed on portrait displays
       // so the tent and the fire remain in frame together.
@@ -821,6 +905,7 @@
       labels.replaceChildren(); follower.style.opacity='0'; stage.replaceChildren(); scrollLine.style.transform='scaleX(0)';
       sceneEl.style.removeProperty('background-color'); sceneEl.style.removeProperty('color');
       q('.vb-wordmark').style.opacity='1'; copy.querySelector('h2').textContent=words.titles[0];
+      sky.style.opacity='0'; copy.style.removeProperty('filter');
       cta.textContent=originalCTA; cta.setAttribute('href','#route-day');
     }
     root.classList.add('vb-ready'); stage.append(renderer.domElement);
