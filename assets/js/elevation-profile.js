@@ -34,6 +34,15 @@ function routeSamples(track) {
   });
   return {segments,total};
 }
+// Keep recorded gaps explicitly, including those shorter than the terrain sampling step.
+function recordedElevationSegments(track) {
+  let km=0;
+  return track.map(segment=>segment.map((point,i)=>{
+    if(i)km+=kmBetween(segment[i-1],point);
+    return {point:point.slice(0,2),km,elevation:Number.isFinite(point[2])&&
+      kmBetween(bishkekCenter,point)<=terrainRadiusKm+.001?point[2]:null};
+  }));
+}
 function elevationGain(values,band=5) {
   if(values.length<2)return 0;
   const f=values.map((_,i)=>{
@@ -192,4 +201,4 @@ function plotElevation(canvas, sections, dimensions, km, chosen, suffix) {
   }
   if(chosen){ctx.beginPath();ctx.arc(x(chosen.km),y(chosen.elevation),5,0,Math.PI*2);ctx.fillStyle='#aa4b30';ctx.fill();}
 }
-if(typeof module!=='undefined')module.exports={kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs};
+if(typeof module!=='undefined')module.exports={kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs,recordedElevationSegments};

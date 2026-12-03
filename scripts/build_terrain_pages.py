@@ -51,10 +51,10 @@ for lang, u in TEXT.items():
 <link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=11">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
-<script defer src="{root}assets/js/elevation-profile.js?v=3"></script>
+<script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
 <script defer src="{root}assets/js/terrain-places.js"></script>
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
-<script defer src="{root}assets/js/terrain-profile.js?v=1"></script>
+<script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script defer src="{root}assets/js/terrain-atlas.js?v=11"></script>
 </head><body>
