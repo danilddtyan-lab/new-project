@@ -138,3 +138,17 @@
 .terrain-camps li .outline { text-align:left; justify-content:flex-start; white-space:normal; }
 .terrain-camps > p .terrain-meta { margin:0; }
 .terrain-way-info > a { display:inline-flex; min-height:44px; align-items:center; }
+
+.terrain-toolbar { display:flex; align-items:stretch; flex-wrap:wrap; gap:.35rem; }
+.terrain-weather-link { align-items:center; }
+.terrain-weather { scroll-margin-top:1rem; }
+.terrain-weather-controls { display:flex; flex-wrap:wrap; align-items:end; gap:.4rem .75rem; margin:.4rem 0 .7rem; }
+.terrain-weather-controls select { min-height:44px; max-width:100%; padding-inline:.4rem; }
+.terrain-weather-controls a { display:inline-flex; align-items:center; min-height:44px; }
+.terrain-weather iframe { display:block; width:100%; height:clamp(320px,48vw,480px); border:0; border-radius:8px; }
+@media(max-width:560px) {
+  .terrain-mode { grid-template-columns:minmax(0,1fr); }
+  .terrain-toolbar { justify-content:space-between; }
+  .terrain-weather-link { font-size:.88rem; padding-inline:.55rem; }
+  .terrain-atlas-map { height:clamp(325px, calc(100svh - 380px), 640px); }
+}

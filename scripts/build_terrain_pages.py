@@ -68,7 +68,7 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=13">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=14">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
@@ -76,7 +76,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=13"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=14"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -100,7 +100,9 @@ for lang, u in TEXT.items():
         </select>
       </label>
       <span id="terrain-area-note" hidden>{'Обзор района не показывает проверенный маршрут.' if lang=='ru' else 'An area overview is not a verified route.'}</span>
-      <a class="outline terrain-gpx-link" href="#terrain-gpx">{'Загрузить GPX' if lang=='ru' else 'Load GPX'}</a>
+      <div class="terrain-toolbar">
+      <a class="outline terrain-weather-link" href="#terrain-weather" data-weather-open>{'Облака' if lang=='ru' else 'Clouds'}</a>
+      <a class="outline terrain-gpx-link" href="#terrain-gpx">{'Загрузить GPX' if lang=='ru' else 'Load GPX'}</a></div>
     </div>
     <div class="terrain-atlas" id="terrain-atlas" data-atlas data-state="loading">
       <img class="terrain-atlas-preview" data-atlas-preview
@@ -164,6 +166,21 @@ for lang, u in TEXT.items():
         <a href="https://www.openstreetmap.org/fixthemap">{'Исправить карту' if lang=='ru' else 'Report a map issue'}</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
       </p>
+      <details class="terrain-guide-list terrain-weather" id="terrain-weather" data-weather>
+        <summary>{'Облачность Windy' if lang=='ru' else 'Cloud cover on Windy'}</summary>
+        <div class="terrain-weather-controls">
+          <label><span>{'Слой' if lang=='ru' else 'Layer'}</span>
+            <select data-weather-layer>
+              <option value="clouds">{'Прогноз облачности' if lang=='ru' else 'Cloud cover forecast'}</option>
+              <option value="satellite">{'Спутник' if lang=='ru' else 'Satellite'}</option>
+            </select>
+          </label>
+          <button class="outline" type="button" data-weather-refresh>{'Текущий район карты' if lang=='ru' else 'Current map area'}</button>
+          <a data-weather-link href="https://www.windy.com/?clouds,42.8746,74.5698,8" target="_blank" rel="noopener">{'Открыть в Windy' if lang=='ru' else 'Open in Windy'}</a>
+        </div>
+        <iframe data-weather-frame title="{'Карта облачности Windy' if lang=='ru' else 'Windy cloud cover map'}"
+          width="1000" height="420" referrerpolicy="no-referrer" hidden></iframe>
+      </details>
       <details class="terrain-guide-list terrain-camps">
         <summary>{'Места для палатки в Кегеты' if lang=='ru' else 'Tent sites in Kegety'}</summary>
         <p class="terrain-meta">{'Источник — OpenStreetMap. Для указанных мест доступ, вода и разрешение на ночёвку не подтверждены. Проверено по карте 3 декабря 2026.' if lang=='ru' else 'Source: OpenStreetMap. Access, water and permission to camp are unconfirmed. Map checked 3 December 2026.'}</p>

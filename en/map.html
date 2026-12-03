@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css?v=13">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=14">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
 <script defer src="../assets/js/elevation-profile.js?v=4"></script>
@@ -20,7 +20,7 @@
 <script defer src="../assets/js/terrain-tiles.js"></script>
 <script defer src="../assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="../assets/js/terrain-atlas.js?v=13"></script>
+<script defer src="../assets/js/terrain-atlas.js?v=14"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=3">
 <script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
@@ -55,7 +55,9 @@
         </select>
       </label>
       <span id="terrain-area-note" hidden>An area overview is not a verified route.</span>
-      <a class="outline terrain-gpx-link" href="#terrain-gpx">Load GPX</a>
+      <div class="terrain-toolbar">
+      <a class="outline terrain-weather-link" href="#terrain-weather" data-weather-open>Clouds</a>
+      <a class="outline terrain-gpx-link" href="#terrain-gpx">Load GPX</a></div>
     </div>
     <div class="terrain-atlas" id="terrain-atlas" data-atlas data-state="loading">
       <img class="terrain-atlas-preview" data-atlas-preview
@@ -119,6 +121,21 @@
         <a href="https://www.openstreetmap.org/fixthemap">Report a map issue</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
       </p>
+      <details class="terrain-guide-list terrain-weather" id="terrain-weather" data-weather>
+        <summary>Cloud cover on Windy</summary>
+        <div class="terrain-weather-controls">
+          <label><span>Layer</span>
+            <select data-weather-layer>
+              <option value="clouds">Cloud cover forecast</option>
+              <option value="satellite">Satellite</option>
+            </select>
+          </label>
+          <button class="outline" type="button" data-weather-refresh>Current map area</button>
+          <a data-weather-link href="https://www.windy.com/?clouds,42.8746,74.5698,8" target="_blank" rel="noopener">Open in Windy</a>
+        </div>
+        <iframe data-weather-frame title="Windy cloud cover map"
+          width="1000" height="420" referrerpolicy="no-referrer" hidden></iframe>
+      </details>
       <details class="terrain-guide-list terrain-camps">
         <summary>Tent sites in Kegety</summary>
         <p class="terrain-meta">Source: OpenStreetMap. Access, water and permission to camp are unconfirmed. Map checked 3 December 2026.</p>

@@ -41,6 +41,7 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
       },
     });
   });
+  await page.route('https://embed.windy.com/**', route => route.fulfill({body: 'Windy widget', contentType: 'text/html'}));
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({body: '', contentType: 'text/css'}));
   await page.route('**/maplibre-gl@5.24.1/dist/maplibre-gl.*', async route => {
     if (rendererGate) await rendererGate;
@@ -72,6 +73,7 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await page.goto(site + 'map.html?area=kegety', {waitUntil: 'domcontentloaded'});
     assert(await page.locator('[data-atlas-preview]').isVisible());
+    assert.equal(await page.locator('[data-weather-frame]').getAttribute('src'), null);
     await importTrack(page, true);
     assert.match(await page.locator('[data-profile-coverage]').innerText(), /Высоты из GPX/);
     releaseRenderer();
@@ -97,6 +99,14 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
       const atlas = await page.locator('[data-atlas-map]').boundingBox();
       assert(atlas.width >= width - 2 && atlas.height >= 325);
     }
+    const clouds = page.waitForRequest(request => request.url().startsWith('https://embed.windy.com/'));
+    await page.locator('[data-weather-open]').press('Enter');
+    assert.equal(new URL((await clouds).url()).searchParams.get('overlay'), 'clouds');
+    assert(await page.locator('[data-weather-frame]').isVisible());
+    const satellite = page.waitForRequest(request => request.url().includes('overlay=satellite'));
+    await page.locator('[data-weather-layer]').selectOption('satellite');
+    assert.equal(new URL((await satellite).url()).origin, 'https://embed.windy.com');
+    assert.match(await page.locator('[data-weather-link]').getAttribute('href'), /windy\.com\/\?satellite/);
     assert.deepEqual(errors, []);
     console.log('RU: delayed renderer, GPX elevations, DEM estimates, camp source and eight map layouts');
     await page.close();
