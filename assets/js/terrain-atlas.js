@@ -77,9 +77,19 @@
   const coll=features=>({type:'FeatureCollection',features});
   const asset=path=>new URL(path,new URL(root,document.baseURI)).href;
   const area=view.querySelector('[data-terrain-area]');
-  const areaFromUrl=new URLSearchParams(location.search).get('area');
-  if ([...area.options].some(option=>option.value===areaFromUrl)) area.value=areaFromUrl;
+  const sharedView=new URLSearchParams(location.search);
+  const areaFromUrl=sharedView.get('area');
+  const styleFromUrl=sharedView.get('view');
+  area.value=[...area.options].some(option=>option.value===areaFromUrl)?areaFromUrl:'overview';
+  controls.value=[...controls.options].some(option=>option.value===styleFromUrl)?styleFromUrl:'relief';
   const layerControls=[...view.querySelectorAll('[data-map-layer]')];
+  const visibleLayerNames=layerControls.map(input=>input.dataset.mapLayer);
+  const layersFromUrl=sharedView.get('layers');
+  const sharedLayers=layersFromUrl?.split(',').filter(Boolean);
+  const validLayers=sharedLayers?.every(name=>visibleLayerNames.includes(name));
+  for(const input of layerControls){
+    input.checked=validLayers?sharedLayers.includes(input.dataset.mapLayer):input.defaultChecked;
+  }
   const layersFor={trails:['trails','tracks'],cycle:['cycleways','bike-route-base','bike-route','mtb-route'],
     camps:['camps-icon'],labels:['city-names','village-names','lake-names','river-names','road-numbers','street-names']};
   const inspected=['bike-route','mtb-route','cycleways','trails','tracks','roads-local','roads-main'];
@@ -308,7 +318,7 @@
     }
     popup=new maplibregl.Popup({maxWidth:'265px'}).setLngLat(event.lngLat).setDOMContent(box).addTo(map);
   }
-  layerControls.forEach(input=>input.addEventListener('change',applyLayers));
+  layerControls.forEach(input=>input.addEventListener('change',()=>{applyLayers();syncViewUrl();}));
   function showOverview(first=false){
     map.fitBounds(outerBounds,{padding:24,duration:first||reduce.matches?0:680,pitch:first?43:map.getPitch(),bearing:0});
   }
@@ -330,6 +340,7 @@
     preview.src=asset('data/terrain/atlas/'+(local?'kegety':'overview')+'.webp');
     preview.alt=local?copy.previewKegety:copy.preview;
     preview.classList.toggle('is-kegety',local);
+    syncViewUrl();
     if(loaded)updateSurface();
   }
   function updateSatelliteImages(){
@@ -416,7 +427,7 @@
     if(flat){
       heatLegend.hidden=true;
       controls.querySelector('option[value="thermal"]').disabled=true;
-      if(controls.value==='thermal'){controls.value='relief';updateSurface();}
+      if(controls.value==='thermal'){controls.value='relief';updateSurface();syncViewUrl();}
     }
     if(flat&&map.getTerrain()){
       map.setTerrain(null);
@@ -529,6 +540,7 @@
   });
   controls.addEventListener('change',()=>{
     worldSatelliteGap=false;
+    syncViewUrl();
     updateSurface();
   });
   for(const button of campButtons){
@@ -543,7 +555,7 @@
       layer.checked=true;
       applyLayers();
       area.value='kegety';
-      syncAreaUrl();updatePilot();
+      updatePilot();
       map.easeTo({center:site.geometry.coordinates,zoom:13,duration:reduce.matches?0:620});
       showCamp(site);
       panel.scrollIntoView({block:'center',behavior:'instant'});
@@ -554,13 +566,13 @@
     map?.getCanvas().focus({preventScroll:true});
   }
   view.querySelector('[data-kegety-focus]').addEventListener('click',()=>{
-    area.value='kegetyPass';syncAreaUrl();updatePilot();
+    area.value='kegetyPass';updatePilot();
     if(loaded){bringMapIntoView();showArea(area.value);}
   });
   flight.addEventListener('click',()=>{
     if(!loaded||!map.getTerrain())return;
     bringMapIntoView();
-    area.value='kegetyPass';syncAreaUrl();updatePilot();
+    area.value='kegetyPass';updatePilot();
     const target={center:terrainPlaces.kegetyPass.center,zoom:12.4,bearing:-23,pitch:tiltLite.matches?43:60};
     if(reduce.matches)map.jumpTo(target);
     else map.flyTo({...target,duration:2300,curve:1.2});
@@ -609,20 +621,24 @@
       else camera(preset.center,preset.zoom);
     }
   }
-  function syncAreaUrl(){
+  function syncViewUrl(){
     const url=new URL(location.href);
     if(area.value==='overview')url.searchParams.delete('area');
     else url.searchParams.set('area',area.value);
-    history.replaceState(history.state,'',url);
+    if(controls.value==='relief')url.searchParams.delete('view');
+    else url.searchParams.set('view',controls.value);
+    if(layerControls.some(input=>input.checked!==input.defaultChecked)){
+      url.searchParams.set('layers',layerControls.filter(input=>input.checked).map(input=>input.dataset.mapLayer).join(','));
+    }else url.searchParams.delete('layers');
+    if(url.href!==location.href)history.replaceState(history.state,'',url);
     const language=document.querySelector('.language-link');
     if(language){
       const destination=new URL(language.href);
       destination.search=url.search;destination.hash=url.hash;language.href=destination.href;
     }
   }
-  area.addEventListener('change',()=>{syncAreaUrl();updatePilot();if(loaded)showArea(area.value);if(weather.open)showWeather(true);});
-  window.addEventListener('hashchange',syncAreaUrl);
-  syncAreaUrl();
+  area.addEventListener('change',()=>{updatePilot();if(loaded)showArea(area.value);if(weather.open)showWeather(true);});
+  window.addEventListener('hashchange',syncViewUrl);
   updatePilot();
   if(weather.open)showWeather(true);
   open();

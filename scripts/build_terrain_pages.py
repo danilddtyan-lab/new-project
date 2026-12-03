@@ -107,7 +107,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=19"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=20"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -180,6 +180,7 @@ for lang, u in TEXT.items():
         </div>
       </section>
       <p class="terrain-meta">{'Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.' if lang=='ru' else 'Drag the map, or use the arrow keys when it has focus. Pinch or use + and − to zoom. Tap a path for details.'}</p>
+      <p class="terrain-meta">{'Ссылка из адресной строки сохраняет район, режим карты и видимые слои.' if lang=='ru' else 'The address bar link keeps the area, map style and visible layers.'}</p>
       <details class="terrain-layer-options">
         <summary>{'Слои, обозначения и проезд' if lang=='ru' else 'Layers, legend and access'}</summary>
         <ul class="terrain-key" aria-label="{'Условные обозначения' if lang=='ru' else 'Map legend'}">

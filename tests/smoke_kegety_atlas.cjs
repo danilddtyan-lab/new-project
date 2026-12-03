@@ -23,6 +23,14 @@ async function importTrack(page, withElevation, geometry) {
   await page.locator('.elevation-results').waitFor();
 }
 
+async function checkSatelliteLanguageLink(page, area) {
+  const href = await page.locator('.language-link').getAttribute('href');
+  const {pathname, searchParams} = new URL(href, page.url());
+  assert.match(pathname, /\/en\/map\.html$/);
+  assert.equal(searchParams.get('area'), area);
+  assert.equal(searchParams.get('view'), 'satellite');
+}
+
 async function setup(context, {blockElevation = false, rendererGate} = {}) {
   const page = await context.newPage();
   const cors = {'access-control-allow-origin': '*'};
@@ -141,7 +149,7 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     await page.locator('[data-terrain-area]').selectOption('alaarcha');
     await alaArchaRequest;
     assert.equal(await page.locator('[data-profile-coverage]').innerText(), recordedCoverage);
-    assert.match(await page.locator('.language-link').getAttribute('href'), /en\/map\.html\?area=alaarcha$/);
+    await checkSatelliteLanguageLink(page, 'alaarcha');
     releaseImage();
     await page.waitForFunction(() => window.mapUnderTest.isSourceLoaded('alaarcha-satellite'));
     assert(await chunkurchakCredit.isHidden());
@@ -183,7 +191,7 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     }, null, {timeout: 60000, polling: 150});
     assert.match(await hills.locator('[data-satellite-credit="ortosai-satellite"]').innerText(), /Ортосайские холмы.*2026-09-14/);
     assert.equal(await hills.locator('[data-profile-coverage]').innerText(), hillsCoverage);
-    assert.match(await hills.locator('.language-link').getAttribute('href'), /en\/map\.html\?area=ortosai$/);
+    await checkSatelliteLanguageLink(hills, 'ortosai');
     await hills.close();
     console.log('RU: Orto-Sai guide opens the local scene, and its satellite layer keeps the GPX profile');
 
@@ -200,12 +208,25 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
       return map.getSource('songkul-satellite') && map.isSourceLoaded('songkul-satellite');
     }, null, {timeout: 60000, polling: 150});
     assert.match(await lakeCredit.innerText(), /Сон-Куль.*2026-09-11.*23 м/);
-    assert.match(await lake.locator('.language-link').getAttribute('href'), /en\/map\.html\?area=songkul$/);
+    await checkSatelliteLanguageLink(lake, 'songkul');
     await importTrack(lake, true, {start: [75.15, 41.79], step: [.004, .001]});
     assert.match(await lake.locator('[data-profile-coverage]').innerText(), /Высоты из GPX/);
     assert(await lakeCredit.isVisible());
+    await lake.locator('.terrain-layer-options summary').press('Enter');
+    await lake.locator('[data-map-layer="labels"]').press('Space');
+    const sharedLayers = 'trails,camps,cycle';
+    assert.equal(new URL(lake.url()).searchParams.get('layers'), sharedLayers);
+    await lake.locator('.language-link').press('Enter');
+    await lake.waitForURL(url => url.pathname.endsWith('/en/map.html') && url.searchParams.get('layers') === sharedLayers);
+    await lake.locator('[data-atlas][data-state=ready]').waitFor({timeout: 45000});
+    assert.equal(await lake.locator('[data-terrain-area]').inputValue(), 'songkul');
+    assert.equal(await lake.locator('[data-atlas-view]').inputValue(), 'satellite');
+    assert(!(await lake.locator('[data-map-layer="labels"]').isChecked()));
+    assert(await lake.locator('[data-map-layer="cycle"]').isChecked());
+    assert.equal(await lake.evaluate(() => window.mapUnderTest.getLayoutProperty('lake-names','visibility')), 'none');
+    assert(!(await lake.locator('.elevation-results').isVisible()));
     await lake.close();
-    console.log('RU: Song-Kul satellite is available at the whole-lake scale on 320px and keeps the GPX profile');
+    console.log('RU/EN: Song-Kul satellite is available on 320px and area, styling and layers survive a language switch');
 
     const blocked = await setup(context, {blockElevation: true});
     await blocked.goto(site + 'en/route-guides/ortosai-hills.html', {waitUntil: 'domcontentloaded'});
