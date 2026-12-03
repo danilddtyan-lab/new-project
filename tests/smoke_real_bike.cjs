@@ -13,7 +13,9 @@ async function main(){
       const page=await ctx.newPage(), errors=[];
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(new URL(lang==='en'?'en/':'./',target).href);
-      await page.locator('.vb-fallback img').evaluate(image=>image.decode());
+      const photo=page.locator('.vb-fallback img');
+      await photo.evaluate(image=>image.decode());
+      assert.match(await photo.evaluate(image=>image.currentSrc),/bike-cutout(?:-1x)?\.(?:webp|png)\?v=2$/);
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
       assert.equal(await page.locator('[data-shared-header]').count(),1);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
@@ -23,6 +25,13 @@ async function main(){
       }else{
         await page.locator('.vb-ready .vb-stage canvas').waitFor();
         const scene=page.locator('.vb-story');
+        await scene.evaluate(section=>window.scrollTo({top:section.offsetTop+(section.clientHeight-innerHeight)*.245,behavior:'instant'}));
+        await page.locator('.vb-inspect').waitFor();
+        await page.locator('[data-node="3"]').click();
+        assert.equal(await page.locator('[data-node="3"]').getAttribute('aria-pressed'),'true');
+        await page.locator('.vb-inspect img').evaluate(image=>image.decode());
+        assert.match(await page.locator('.vb-inspect img').getAttribute('src'),/bike-original\.jpg$/);
+        await page.locator('[data-node="3"]').press('Tab');
         await scene.evaluate(section=>window.scrollTo({top:section.offsetTop+(section.clientHeight-innerHeight)*.56,behavior:'instant'}));
         await page.locator('.vb-choices').waitFor();
         const mountain=page.locator('[data-ride="2"]');

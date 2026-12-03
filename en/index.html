@@ -84,12 +84,27 @@
 .vb-labels span { position:absolute; top:0; left:0; white-space:nowrap; padding:4px 8px; background:#101a26; color:white; border-radius:6px; font-size:.75rem; }
 .vb-story a:focus-visible,.vb-story button:focus-visible { outline:3px solid #0785ac; outline-offset:3px; }
 .vb-contacts { scroll-margin-top:70px; }
+.vb-inspect { z-index:3; position:absolute; inset:auto clamp(12px,4vw,70px) clamp(60px,10vh,110px) auto;
+  width:min(32vw,390px); padding:10px; border:1px solid #29314350; border-radius:12px; background:#f7f5ef; color:#152132; box-shadow:0 12px 30px #15213219; }
+.vb-inspect figure { margin:0; }
+.vb-inspect-view { position:relative; overflow:hidden; aspect-ratio:1.55; border-radius:7px; background:#e2e2d7; }
+.vb-inspect-view img { position:absolute; left:50%; top:50%; width:240%; max-width:none; height:auto;
+  transform:translate(calc(-1 * var(--vb-cx,54%)),calc(-1 * var(--vb-cy,43%))); }
+.vb-inspect figcaption { display:flex; align-items:center; gap:8px; padding:6px 0 0; font-size:.84rem; font-weight:700; }
+.vb-inspect figcaption::before { content:""; width:28px; height:1px; background:var(--vb-hot); }
+.vb-inspect button { min-height:44px; margin:0; padding:4px 6px; border:0; background:transparent; color:inherit; font-size:.78rem; }
+.vb-inspect button[aria-pressed=true] { text-decoration:underline; text-underline-offset:.2em; }
+.vb-photo-credit { margin:0; font-size:.7rem; }
+
 @media(max-width:600px) {
   .vb-copy { top:max(96px,16%); }
   .vb-bottom { gap:3px 10px; align-items:start; }
   .vb-choices { order:-1; width:100%; }
   .vb-wordmark { inset-block-start:36%; }
   .vb-fallback { width:93%; inset-block-start:38%; }
+  .vb-inspect { width:min(260px,calc(100vw - 24px)); bottom:65px; }
+  .vb-inspect-view { aspect-ratio:2.05; }
+  .vb-inspect button { padding-inline:5px; }
   .vb-nav ul { gap:0 11px; }
   .vb-nav a,.vb-skip { font-size:.82rem; }
   .vb-labels span { font-size:.62rem; }
@@ -100,10 +115,10 @@
   <div class="vb-scene">
     <h1 class="vb-wordmark" id="vb-title">Veloburo</h1>
     <div class="vb-stage" aria-hidden="true"></div>
-    <!-- The same illustration is the static fallback and the decoded WebGL texture. -->
+    <!-- The same original photo pixels back the static view and the WebGL texture. -->
     <picture class="vb-fallback">
-      <source srcset="../assets/bike-cutout.webp" type="image/webp">
-      <img src="../assets/bike-cutout.png" alt="Illustration of a touring bike with bags attached" width="900" height="600" decoding="async" fetchpriority="high">
+      <source srcset="../assets/bike-cutout-1x.webp?v=2 600w, ../assets/bike-cutout.webp?v=2 1200w" sizes="(max-width: 600px) 94vw, 610px" type="image/webp">
+      <img src="../assets/bike-cutout.png?v=2" alt="Burgundy bike with black bags and a pink bottle" width="1200" height="800" decoding="async" fetchpriority="high">
     </picture>
     <div class="vb-loading" hidden role="status"><span>Preparing the 3D scene</span><progress max="100" value="0" aria-label="Preparing the 3D scene"></progress></div>
     <nav class="vb-nav" aria-label="Veloburo guide">
@@ -112,6 +127,12 @@
     </nav>
     <div class="vb-copy"><p class="vb-kicker">01 / Workshop</p><h2>Packed for the ride.</h2></div>
     <div class="vb-labels" aria-hidden="true"></div>
+    <aside class="vb-inspect" aria-label="Bike close-ups" hidden>
+      <figure><div class="vb-inspect-view"><img data-inspect-photo="../assets/bike-original.jpg" width="1200" height="800" alt="" loading="lazy" decoding="async"></div><figcaption></figcaption></figure>
+      <div role="group" aria-label="Bike close-ups">
+        <button type="button" data-node="0" aria-pressed="true">Frame</button><button type="button" data-node="1" aria-pressed="false">Drivetrain</button><button type="button" data-node="2" aria-pressed="false">Wheels</button><button type="button" data-node="3" aria-pressed="false">Handlebar</button>
+      </div>
+    </aside>
     <div class="vb-bottom">
       <a class="vb-cta" href="#route-day">Weekend rides</a>
       <div class="vb-choices" hidden>
@@ -137,6 +158,7 @@
     const q = s => root.querySelector(s);
     const stage = q('.vb-stage'), sceneEl = q('.vb-scene'), copy = q('.vb-copy'), cta = q('.vb-cta');
     const choices = q('.vb-choices'), labels = q('.vb-labels'), follower = q('.vb-cursor');
+    const inspect=q('.vb-inspect'), detailImg=inspect.querySelector('img');
     const artImage=q('.vb-fallback img'), loading=q('.vb-loading'), bar=q('.vb-loading progress');
     const T = window.THREE, G = window.gsap, S = window.ScrollTrigger;
     const mobile = matchMedia('(pointer:coarse)').matches;
@@ -155,12 +177,12 @@
     const words = en ? {
       tags:['WORKSHOP','DETAILS','ATLAS','THREE RIDES','VELOBURO'],
       titles:['Packed for the ride.','A closer look at the bike.','Follow the line.','Pick a different ride.','Your bike. Your route.'],
-      nodes:['Frame','Drivetrain','Wheels','Fit'], pins:['Start','Viewpoint','Coffee stop','Finish'],
+      nodes:['Frame','Drivetrain','Wheels','Handlebar'], pins:['Start','Viewpoint','Coffee stop','Finish'],
       areas:['CENTRE','RIVER DISTRICT','FOOTHILLS','HIGH RIDGE'], book:'Contact Veloburo', km:' km', m:' m', min:' min'
     } : {
       tags:['МАСТЕРСКАЯ','ДЕТАЛИ','АТЛАС','ТРИ МАРШРУТА','ВЕЛОБЮРО'],
       titles:['Велосипед готов к поездке.','Снаряжение и детали крупным планом.','Следуй за линией.','Выбери свой рельеф.','Твой велосипед. Твой маршрут.'],
-      nodes:['Рама','Трансмиссия','Колёса','Фиттинг'], pins:['Старт','Смотровая','Кофе-пауза','Финиш'],
+      nodes:['Рама','Трансмиссия','Колёса','Руль'], pins:['Старт','Смотровая','Кофе-пауза','Финиш'],
       areas:['ЦЕНТР','ЗАРЕЧЬЕ','ПРЕДГОРЬЯ','ВЫСОКИЙ ГРЕБЕНЬ'], book:'Записаться в бюро', km:' км', m:' м', min:' мин'
     };
     const clamp = x => Math.max(0,Math.min(1,x));
@@ -194,8 +216,8 @@
     const key = new T.DirectionalLight(0xfff1de,1.5); key.position.set(1,7,5); scene.add(key);
     const edge = new T.DirectionalLight(0x71d9ff,1.35); edge.position.set(-5,3,-4); scene.add(edge);
 
-    // No model exists in assets. Preserve the actual artwork on one alpha plane:
-    // isolating wheels would otherwise delete original spokes and occluded frame pixels.
+    // Keep the original photo pixels on one alpha plane. Detached annuli
+    // animate only the wheel rims; the frame, bags and spokes are not rebuilt.
     function mesh(parent,g,m,x=0,y=0,z=0) { const o=new T.Mesh(g,m); o.position.set(x,y,z); parent.add(o); return o; }
     function torus(parent,r,t,m,x=0,y=0,z=0) { return mesh(parent,new T.TorusGeometry(r,t,8,48),m,x,y,z); }
     const bikeTexture=new T.Texture(artImage);
@@ -216,7 +238,33 @@
     const depthTexture=new T.CanvasTexture(heightMap);
     const reliefMat=new T.MeshStandardMaterial({map:bikeTexture,displacementMap:depthTexture,displacementScale:.045,
       transparent:true,alphaTest:.12,roughness:.65,metalness:.06,envMapIntensity:.22,side:T.DoubleSide});
+    const glint={value:0};
+    reliefMat.onBeforeCompile=shader=>{
+      shader.uniforms.vbGlint=glint;
+      shader.fragmentShader='uniform float vbGlint;\n'+shader.fragmentShader;
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+      #ifdef USE_MAP
+      float warm = smoothstep(0.030, 0.13, diffuseColor.r - diffuseColor.g);
+      float streak = 1.0 - smoothstep(0.018, 0.17, abs(vUv.x + vUv.y * 0.27 - vbGlint));
+      diffuseColor.rgb += vec3(0.21, 0.28, 0.32) * warm * streak * 0.55;
+      #endif`);
+    };
     const artwork=mesh(bike,new T.PlaneGeometry(bikeWidth,bikeHeight,mobile?24:40,mobile?16:27),reliefMat,0,bikeHeight/2-.055);
+
+    // Copy only the original sidewall band into two alpha textures. The inner
+    // spokes, derailleur and fork remain on the stationary photo layer.
+    const rims=[[.248,.618,.181],[.782,.630,.183]].map(([x,y,r])=>{
+      const n=192, layer=document.createElement('canvas'); layer.width=layer.height=n;
+      const lc=layer.getContext('2d'), fullX=artImage.naturalWidth, fullY=artImage.naturalHeight, pixelRadius=fullX*r;
+      lc.drawImage(artImage,fullX*x-pixelRadius,fullY*y-pixelRadius,2*pixelRadius,2*pixelRadius,0,0,n,n);
+      const alpha=lc.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);
+      [[0,0],[.80,0],[.85,1],[.94,1],[.98,0],[1,0]].forEach(([spot,op])=>alpha.addColorStop(spot,'rgba(0,0,0,'+op+')'));
+      lc.globalCompositeOperation='destination-in'; lc.fillStyle=alpha; lc.fillRect(0,0,n,n);
+      const tex=new T.CanvasTexture(layer); tex.encoding=T.sRGBEncoding;
+      return mesh(artwork,new T.PlaneGeometry(2*bikeWidth*r,2*bikeWidth*r),new T.MeshBasicMaterial({
+        map:tex,transparent:true,opacity:.67,depthWrite:false,alphaTest:.1,toneMapped:false
+      }),(x-.5)*bikeWidth,(.5-y)*bikeHeight,.048);
+    });
     complete(74);
 
     // Grounding shadows and pedestal are cheap procedural meshes, with no shadow-map passes.
@@ -225,6 +273,10 @@
     shade.addColorStop(0,'#0a111c99'); shade.addColorStop(1,'#0a111c00'); sc.fillStyle=shade; sc.fillRect(0,0,128,128);
     const shadow = mesh(scene,new T.PlaneGeometry(4.4,2.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}),0,-.01,0);
     shadow.rotation.x=-Math.PI/2;
+    const mirror=mesh(scene,new T.PlaneGeometry(bikeWidth,1.22),new T.MeshBasicMaterial({
+      map:bikeTexture,transparent:true,opacity:.08,depthWrite:false,toneMapped:false
+    }),0,.005,.63);
+    mirror.rotation.x=-Math.PI/2; mirror.scale.y=-1;
     const plinth=mesh(scene,new T.CylinderGeometry(1.91,2.08,.38,56),material(0x211c28,.51,.28),0,-.19,0);
     const ring=torus(scene,1.91,.023,new T.MeshBasicMaterial({color:neon}),0,.01,0); ring.rotation.x=-Math.PI/2;
 
@@ -307,6 +359,20 @@
     G.registerPlugin(S);
     const state={progress:0}, pointer={x:0,y:0};
     let changedAt=-Infinity, visible=true, width=1,height=1, dirty=true;
+    let activeNode=-1, manualNode=false;
+    const cropCenters=[[.55,.43],[.37,.68],[.25,.62],[.74,.22]];
+    function cropNode(index) {
+      if(activeNode===index)return;
+      activeNode=index;
+      const [x,y]=cropCenters[index];
+      inspect.style.setProperty('--vb-cx',(x*100)+'%');
+      inspect.style.setProperty('--vb-cy',(y*100)+'%');
+      inspect.querySelector('figcaption').textContent=words.nodes[index];
+      inspect.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.node)===index)));
+    }
+    inspect.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+      manualNode=true;cropNode(Number(button.dataset.node));dirty=true;
+    }));
     const originalCTA=cta.textContent;
     const labelPosition=V(0,0), tangent=V(0,0);
     function placeLabel(element,position,show) {
@@ -338,6 +404,11 @@
         cta.textContent=next===4?words.book:originalCTA; cta.setAttribute('href',next===4?'#vb-contacts':'#route-day');
       }
       choices.hidden=p<.49||p>.91;
+      inspect.hidden=(p<.18||p>.345)&&!inspect.contains(document.activeElement);
+      if(!inspect.hidden) {
+        if(!detailImg.getAttribute('src')) detailImg.src=detailImg.dataset.inspectPhoto;
+        if(!manualNode||activeNode<0)cropNode(Math.min(3,Math.floor(ramp(p,.18,.345)*4)));
+      } else manualNode=false;
       if (!choices.hidden && !statsShown) {
         statsShown=true;
         G.set(stats,{km:0,gain:0,min:0});
@@ -351,6 +422,7 @@
       if(p<.49&&!choices.contains(document.activeElement)) manualRide=false;
       const route=rides[active];
       const redraw=ramp(performance.now()-changedAt,0,720);
+      glint.value=-.21+1.94*ramp(p,.045,.36);
       const automatic= p<.67 ? ramp(p,.48,.67) : ramp(p,.67,.88);
       const travel=Math.min(1,(manualRide?Math.max(.5,automatic):automatic)*redraw);
       const onMap=mapIn*(1-finale); atlas.visible=onMap>.015;
@@ -370,6 +442,8 @@
       const turntable=.26*Math.sin((mobile?p*18:time*.75));
       bike.rotation.set(-.05*boom,mix(yaw,turntable,finale),-.08*boom-.045*Math.sin(travel*24)*onMap);
       artwork.position.y=bikeHeight*.5-.055+.11*boom+.028*Math.sin(travel*31)*onMap;
+      rims.forEach(rim=>{rim.visible=onMap>.47;rim.rotation.z=-travel*29;});
+      mirror.visible=onMap<.05;mirror.material.opacity=.09*(1-finale);
       const dist=width<600?8.2:7.3;
       const fit=Math.min(1,2*dist*Math.tan(39*Math.PI/360)*camera.aspect/3.95);
       bike.scale.setScalar(mix(fit,.29,onMap));
@@ -387,7 +461,7 @@
     function showFallback() {
       G.ticker.remove(paintFrame);
       tl.scrollTrigger.kill(); tl.kill();
-      root.classList.remove('vb-ready'); choices.hidden=true;
+      root.classList.remove('vb-ready'); choices.hidden=true; inspect.hidden=true;
       labels.replaceChildren(); follower.style.opacity='0'; stage.replaceChildren();
       sceneEl.style.removeProperty('background-color'); sceneEl.style.removeProperty('color');
       q('.vb-wordmark').style.opacity='1'; copy.querySelector('h2').textContent=words.titles[0];
