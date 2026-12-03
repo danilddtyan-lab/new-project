@@ -11,3 +11,13 @@
 /* Highlight the actionable summary without making the whole article a grid of cards. */
 .field-note-quick { margin-block:1.65rem; border-inline-start:3px solid var(--red); padding:.4rem 1rem; }
 .field-note .outline,.field-note-sources a { display:inline-flex; min-height:44px; align-items:center; }
+
+/* Compare actual models in a list; keep names, fit limits and sources easy to scan. */
+.field-models ul { list-style:none; padding:0; margin:16px 0; }
+.field-models li { border-block-start:1px solid var(--soft-border); padding-block:16px; }
+.field-models h3 { font-size:1.12rem; line-height:1.25; overflow-wrap:break-word; }
+.field-models .field-model-spec { color:var(--green); font-weight:750; font-variant-numeric:tabular-nums; }
+.field-models dl { display:grid; gap:8px; margin-block:8px; }
+.field-models dt { color:var(--muted); font-size:.875rem; font-weight:700; }
+.field-models dd { margin:0; }
+.field-models li a { display:inline-flex; align-items:center; min-height:44px; text-underline-offset:.2em; }
