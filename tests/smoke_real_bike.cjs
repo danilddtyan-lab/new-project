@@ -8,10 +8,21 @@ const target=process.env.BIKE_TEST_URL||'http://127.0.0.1:8762/new-project/';
 async function main(){
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
   try {
-    for(const [width,height,lang,reduce] of [[360,800,'ru',false],[768,1024,'en',false],[1440,900,'ru',false],[360,800,'ru',true]]){
-      const ctx=await browser.newContext({viewport:{width,height},reducedMotion:reduce?'reduce':'no-preference',hasTouch:width<800});
+    // Test the non-WebGL path independently of GPU support in the test browser.
+    const fallbackOnly=process.env.BIKE_FALLBACK_ONLY==='1';
+    const scenarios=[
+      ...(!fallbackOnly?[[360,800,'ru','animated'],[768,1024,'en','animated'],[1440,900,'ru','animated']]:[]),
+      [360,800,'ru','reduced'],[390,844,'en','reduced'],
+      [320,680,'ru','no-cdn'],[390,844,'en','no-cdn'],
+    ];
+    for(const [width,height,lang,mode] of scenarios){
+      const reduce=mode==='reduced';
+      const phone=width<=390;
+      const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:phone?2:1,
+        isMobile:phone,hasTouch:width<800,reducedMotion:reduce?'reduce':'no-preference'});
       const page=await ctx.newPage(), errors=[];
       page.on('pageerror',error=>errors.push(error.message));
+      if(mode==='no-cdn')await page.route('https://cdnjs.cloudflare.com/**',route=>route.abort());
       await page.goto(new URL(lang==='en'?'en/':'./',target).href);
       const photo=page.locator('.vb-fallback img');
       await photo.evaluate(image=>image.decode());
@@ -19,9 +30,17 @@ async function main(){
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
       assert.equal(await page.locator('[data-shared-header]').count(),1);
       assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
-      if(reduce){
+      if(mode!=='animated'){
         assert.equal(await page.locator('.vb-stage canvas').count(),0);
-        assert.equal(await page.locator('.vb-fallback img').isVisible(),true);
+        assert.equal(await photo.isVisible(),true);
+        const skip=page.getByRole('link',{name:lang==='en'?'Skip intro':'Пропустить вступление',exact:true});
+        const cta=page.getByRole('link',{name:lang==='en'?'Weekend rides':'Поездки на выходные',exact:true});
+        for(const link of [skip,cta])assert.equal(await link.getAttribute('href'),'#route-day');
+        await (reduce?skip.press('Enter'):cta.click());
+        await page.waitForFunction(()=>{
+          const heading=document.querySelector('#route-day h2').getBoundingClientRect();
+          return location.hash==='#route-day'&&heading.bottom>0&&heading.top<innerHeight*.75;
+        });
       }else{
         await page.locator('.vb-ready .vb-stage canvas').waitFor();
         const scene=page.locator('.vb-story');
