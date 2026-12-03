@@ -85,3 +85,34 @@ body {
     clip-path:polygon(0 70%,20% 70%,32% 14%,51% 14%,66% 56%,84% 42%,100% 42%,100% 63%,85% 63%,65% 80%,49% 35%,33% 35%,21% 91%,0 91%);
   }
 }
+
+/* Hallmark v2 / atlas ornament. Keep the independent homepage and actual map layers unchanged. */
+body:is([data-page="routes"],[data-page="training"],[data-page="catalog"],[data-page="gear"],[data-page="news"],[data-page="gallery"],:has(main .route-guide-intro)) {
+  --hall-contour-rule: color-mix(in srgb,var(--red) 56%,var(--paper));
+  --hall-contour-image: url('../ui/terracotta-contours.svg');
+  background-image:var(--hall-contour-image);
+  background-repeat:no-repeat;
+  background-size:clamp(260px,33vw,520px) auto;
+  background-position:right 80px;
+}
+body:is([data-page="routes"],[data-page="training"],[data-page="catalog"],[data-page="gear"],[data-page="news"],[data-page="gallery"],:has(main .route-guide-intro)) main :is(.page-intro,.route-catalog,.route-guide-intro,.ig-intro)::after {
+  content:"";
+  display:block;
+  width:clamp(40px,8vw,92px);
+  height:2px;
+  margin-top:1rem;
+  background:var(--hall-contour-rule);
+  clip-path:none;
+  opacity:1;
+  pointer-events:none;
+}
+body[data-page="routes"] main .route-catalog::after { margin-block:.8rem 0; }
+@media(max-width:760px) {
+  body:is([data-page="routes"],[data-page="training"],[data-page="catalog"],[data-page="gear"],[data-page="news"],[data-page="gallery"],:has(main .route-guide-intro)) {
+    background-size:210px auto;
+    background-position:right -64px top 100px;
+  }
+}
+@media(forced-colors:active) {
+  body:is([data-page="routes"],[data-page="training"],[data-page="catalog"],[data-page="gear"],[data-page="news"],[data-page="gallery"],:has(main .route-guide-intro)) { background-image:none; }
+}
