@@ -1,10 +1,31 @@
 'use strict';
 
+// The average is weighted by interval duration; work is mechanical energy, not dietary calories.
+function workoutMetrics(blocks, ftpWatts) {
+  const minutes = blocks.reduce((sum, [, duration]) => sum + duration, 0);
+  const weighted = blocks.reduce((sum, [, duration, percent]) => sum + duration * percent, 0);
+  const averagePercent = minutes > 0 ? weighted / minutes : 0;
+  const hasFtp = Number.isFinite(ftpWatts) && ftpWatts > 0;
+  return {
+    minutes,
+    averagePercent,
+    averageWatts: hasFtp ? ftpWatts * averagePercent / 100 : null,
+    workKj: hasFtp ? ftpWatts * weighted * 60 / 100000 : null,
+  };
+}
+
 const trainingForm = document.getElementById('training-form');
 const workoutSelect = document.getElementById('workout-select');
 const ftp = document.getElementById('training-ftp');
 const detail = document.getElementById('workout-detail');
 const trainingEn = document.documentElement.lang === 'en';
+// Persist FTP locally only; private browsing or blocked storage must not disable workouts.
+const ftpStorageKey = 'veloburo.training.ftp.v1';
+try {
+  const saved = Number(localStorage.getItem(ftpStorageKey));
+  if (Number.isInteger(saved) && saved >= 1 && saved <= 1000) ftp.value = String(saved);
+} catch (_) { /* Storage is optional. */ }
+
 const formatPower = new Intl.NumberFormat(trainingEn?'en':'ru',{maximumFractionDigits:0});
 const trainingText = trainingEn ? {
   minute:'min', power:'W', stage:'Stage', time:'Time', custom:'custom',
@@ -45,12 +66,27 @@ function renderWorkout() {
   const workout = currentWorkout();
   const watts = ftp.validity.valid && ftp.value !== '' ? ftp.valueAsNumber : null;
   const totalMinutes = workout.blocks.reduce((total,[,minutes]) => total+minutes,0);
+  const metrics = workoutMetrics(workout.blocks, watts);
+  const summary = trainingEn ? {
+    duration:'Duration', average:'Average target', energy:'Mechanical work',
+    missing:'Enter FTP', note:'Planned values, not measured ride data. Mechanical work is not dietary energy.'
+  } : {
+    duration:'Длительность', average:'Средняя цель', energy:'Механическая работа',
+    missing:'Укажите FTP', note:'Расчётные показатели, не данные заезда. Механическая работа не равна расходу калорий.'
+  };
+  const average = formatPower.format(metrics.averagePercent) + '% FTP';
   const chart = workout.blocks.map(([,minutes,percent]) =>
     `<span style="flex-grow:${minutes};height:${percent}%"></span>`).join('');
   const rows = workout.blocks.map(([label,minutes,percent]) =>
     `<tr><th scope="row">${trainingEn?englishBlocks[label]:label}</th><td>${minutes} ${trainingText.minute}</td><td>${percent}%</td>
       ${watts === null ? '' : `<td>${formatPower.format(watts*percent/100)} ${trainingText.power}</td>`}</tr>`).join('');
   detail.innerHTML = `<h3>${workoutName(workout,totalMinutes)}</h3><p>${trainingEn?workout.en.description:workout.description}</p>
+    <dl class="training-summary">
+      <div><dt>${summary.duration}</dt><dd>${metrics.minutes} ${trainingText.minute}</dd></div>
+      <div><dt>${summary.average}</dt><dd>${metrics.averageWatts === null ? average : formatPower.format(metrics.averageWatts) + ' ' + trainingText.power}<small>${metrics.averageWatts === null ? '' : average}</small></dd></div>
+      <div><dt>${summary.energy}</dt><dd>${metrics.workKj === null ? summary.missing : formatPower.format(metrics.workKj) + (trainingEn ? ' kJ' : ' кДж')}</dd></div>
+    </dl>
+    <p class="training-estimate-note">${summary.note}</p>
     <div class="workout-profile" aria-hidden="true">${chart}</div>
     <table><thead><tr><th scope="col">${trainingText.stage}</th><th scope="col">${trainingText.time}</th><th scope="col">% FTP</th>
       ${watts === null ? '' : `<th scope="col">${trainingText.power}</th>`}</tr></thead><tbody>${rows}</tbody></table>`;
@@ -58,6 +94,13 @@ function renderWorkout() {
 
 trainingForm.addEventListener('submit',event => event.preventDefault());
 trainingForm.addEventListener('input',renderWorkout);
+// Clearing the field also clears the locally saved FTP.
+ftp.addEventListener('input', () => {
+  try {
+    if (ftp.value === '') localStorage.removeItem(ftpStorageKey);
+    else if (ftp.validity.valid) localStorage.setItem(ftpStorageKey, ftp.value);
+  } catch (_) { /* Storage is optional. */ }
+});
 workoutSelect.addEventListener('change',renderWorkout);
 document.getElementById('download-zwo').addEventListener('click',() => {
   const workout = currentWorkout();
