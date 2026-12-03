@@ -7,7 +7,7 @@
 <title>$title · $site</title>
 <link rel="icon" href="$root/favicon.png">
 <link rel="stylesheet" href="$root/assets/css/style.css?v=29">
-<link rel="stylesheet" href="$root/assets/css/field-notes.css?v=1">
+<link rel="stylesheet" href="$root/assets/css/field-notes.css?v=2">
 </head>
 <body data-root="$root/">
 <a class="skip" href="#main-content">$skip</a>
@@ -19,6 +19,7 @@
     <p class="standfirst">$description</p>
   </header>
   <p class="field-note-quick">$quick</p>
+  $models
   $sections
   <section class="field-note-sources" aria-labelledby="sources">
     <h2 id="sources">$source_heading</h2>
