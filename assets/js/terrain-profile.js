@@ -135,24 +135,33 @@
     const xml = new DOMParser().parseFromString(text,'application/xml');
     if(xml.querySelector('parsererror') || xml.documentElement.localName!=='gpx') return [];
     const groups=[...xml.getElementsByTagNameNS('*','trkseg'),...xml.getElementsByTagNameNS('*','rte')].slice(0,100);
-    return groups.map(group=>{
-      const coords=[];
-      const all=[...group.children].filter(n=>n.localName==='trkpt'||n.localName==='rtept');
-      const stride=Math.max(1,Math.ceil(all.length/6000));
-      const elevations=all.map(point=>{
+    return groups.flatMap(group=>{
+      const segments=[];
+      let coords=[];
+      const finishSegment=()=>{
+        if(coords.length>1) segments.push(coords);
+        coords=[];
+      };
+      const points=[...group.children].filter(n=>n.localName==='trkpt'||n.localName==='rtept').map(point=>{
+        const lat=point.getAttribute('lat'),lon=point.getAttribute('lon');
+        if(!lat?.trim()||!lon?.trim()||!Number.isFinite(+lat)||!Number.isFinite(+lon)||Math.abs(+lat)>90||Math.abs(+lon)>180) return null;
         const raw=[...point.children].find(node=>node.localName==='ele')?.textContent.trim();
-        return raw && Number.isFinite(Number(raw)) && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : null;
+        const elevation=raw && Number.isFinite(Number(raw)) && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : null;
+        return [+lon,+lat,elevation];
       });
-      for (let n=0;n<all.length;n++) {
-        const elevation=elevations[n], hasHeight=Number.isFinite(elevation);
-        const boundary=n>0&&Number.isFinite(elevations[n-1])!==hasHeight||
-          n+1<all.length&&Number.isFinite(elevations[n+1])!==hasHeight;
-        if(n%stride && n!==all.length-1 && !boundary) continue;
-        const lat=all[n].getAttribute('lat'),lon=all[n].getAttribute('lon');
-        if(lat!==null&&lon!==null&&lat.trim()&&lon.trim()&&Number.isFinite(+lat)&&Number.isFinite(+lon)&&Math.abs(+lat)<=90&&Math.abs(+lon)<=180) coords.push([+lon,+lat,elevation]);
+      const stride=Math.max(1,Math.ceil(points.length/6000));
+      // A broken coordinate ends the line before thinning. Preserve the valid
+      // points on each side of breaks and of missing elevation data.
+      for (let n=0;n<points.length;n++) {
+        const point=points[n];
+        if(!point){finishSegment();continue;}
+        const before=points[n-1],after=points[n+1],hasHeight=Number.isFinite(point[2]);
+        const boundary=!before||!after||Number.isFinite(before[2])!==hasHeight||Number.isFinite(after[2])!==hasHeight;
+        if(n%stride===0||boundary) coords.push(point);
       }
-      return coords;
-    }).filter(segment=>segment.length>1);
+      finishSegment();
+      return segments;
+    });
   }
 
   chart.addEventListener('pointerdown',chartPointer);
