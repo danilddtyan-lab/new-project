@@ -1,3 +1,5 @@
+/* Hallmark · Veloburo · editorial index · refresh · brand locked */
+/* Lead with headlines; keep real covers whole and subordinate to the story. */
 .headline-news {
   background: var(--cream);
   border: 1px solid var(--soft-border);
@@ -66,23 +68,18 @@
 .headline-card h3, .feed-card h2 { overflow-wrap: anywhere; }
 .headline-dots { width: auto; }
 .headline-controls .headline-arrow { min-width: 44px; }
-.headline-news > a, .feed-card > a, #news-more {
+.headline-news > a, .feed-copy > a, #news-more {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
 }
-.feed-card { grid-template-rows: auto auto 1fr; }
-.feed-card > a { font-weight: 700; justify-self: start; }
+.feed-copy > a { font-weight: 700; justify-self: start; }
 .feed-unverified {
   justify-self: start;
   padding: .25rem .5rem;
   border: 1px solid currentColor;
   color: var(--darkred);
   font: 500 .8rem/1.4 var(--mono);
-}
-#news-filters { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 650px) {
-  #news-filters { grid-template-columns: 2fr 1fr 1fr; }
 }
 #news-more { margin-top: 1rem; }
 .home-quick-links { display: flex; flex-wrap: wrap; gap: .75rem; }
@@ -124,13 +121,6 @@
   font-size: .7rem;
 }
 
-.feed-card {
-  grid-template-rows: auto auto auto 1fr;
-}
-
-.feed-card .news-illustration {
-  align-self: start;
-}
 
 .article-photos {
   grid-template-columns: minmax(0, 21rem);
@@ -156,4 +146,81 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
+}
+
+
+/* A reading index, not a wall of equally prominent tiles. */
+body[data-page=news] .page-intro {
+  padding-block: clamp(24px, 4vw, 48px) 12px;
+}
+body[data-page=news] .page-intro a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+body[data-page=news] .routes-library { padding-block-start: 10px; }
+#news-filters {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-block: 0 12px;
+}
+#news-filters label:first-child { grid-column: 1 / -1; }
+#news-filters :is(label, input, select) { min-width: 0; }
+@media (max-width: 359px) {
+  #news-filters select { font-size: .9rem; padding-inline: .5rem; }
+}
+#feed-status { color: var(--muted); font-size: .9rem; font-variant-numeric: tabular-nums; }
+#news-list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin-block-start: 8px;
+  border-block-end: 1px solid var(--soft-border);
+}
+#news-list:empty { border: 0; }
+#news-list .feed-card {
+  grid-template-columns: minmax(0, 1fr) minmax(0, clamp(76px, 19vw, 184px));
+  align-items: start;
+  gap: clamp(12px, 3vw, 36px);
+  padding: clamp(16px, 2.5vw, 32px) 0;
+  border: 0;
+  border-block-start: 1px solid var(--soft-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.feed-copy {
+  display: grid;
+  min-width: 0;
+  max-width: 72ch;
+  justify-items: start;
+  gap: .45rem;
+  overflow-wrap: anywhere;
+}
+#news-list .feed-copy h2 {
+  min-width: 0;
+  font-size: clamp(1.12rem, 3.05vw, 2.05rem);
+  line-height: 1.17;
+  text-wrap: balance;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+#news-list .feed-copy .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .15rem .75rem;
+  color: var(--muted);
+  font: .78rem/1.45 var(--body-font);
+  letter-spacing: normal;
+}
+#news-list .news-illustration {
+  border-radius: var(--control-radius);
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+}
+#news-list .product-photo.news-illustration { aspect-ratio: 1; }
+#news-list .product-photo figcaption { overflow-wrap: anywhere; font-size: .7rem; }
+#news-list .feed-card:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+
+@media (min-width: 700px) {
+  #news-filters { grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 1fr)); }
+  #news-filters label:first-child { grid-column: auto; }
 }

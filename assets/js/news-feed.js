@@ -55,7 +55,19 @@ function createNewsCard(item,headline = false) {
   const time = document.createElement('time');
   time.dateTime = item.date;
   time.textContent = formatter.format(new Date(item.date+'T00:00:00Z'));
-  meta.append(time,' · '+(newsCopy.category[item.category] || item.category)+' · '+(newsCopy.region[item.region] || item.region));
+  const category = newsCopy.category[item.category] || item.category;
+  const region = newsCopy.region[item.region] || item.region;
+  if (headline) {
+    meta.append(time,' · '+category+' · '+region);
+  } else {
+    // Metadata wraps as complete labels in a narrow news column.
+    const facet = label => {
+      const field = document.createElement('span');
+      field.textContent = label;
+      return field;
+    };
+    meta.append(time,facet(category),facet(region));
+  }
   const title = document.createElement(headline ? 'h3' : 'h2');
   title.textContent = newsTitle(item);
   const summary = document.createElement('p');
@@ -80,12 +92,15 @@ function createNewsCard(item,headline = false) {
     }[item.category] || 'bike';
     if (item.id === 'lev-broken-brakes-hype-67') illustration.dataset.illustration = 'wheel';
   }
-  card.append(illustration,meta,title,summary);
+  // Keep the home carousel unchanged; the index gives text its own reading column.
+  const content = headline ? card : document.createElement('div');
+  if (!headline) content.className = 'feed-copy';
+  content.append(meta,title,summary);
   if (!item.verified) {
     const badge = document.createElement('span');
     badge.className = 'feed-unverified';
     badge.textContent = newsCopy.unverified;
-    card.append(badge);
+    content.append(badge);
   }
   const sourceName = newsCopy.source[item.source_name] || item.source_name;
   const articleRu = newsEn && !item.en?.article;
@@ -101,12 +116,14 @@ function createNewsCard(item,headline = false) {
     const source = document.createElement('p');
     source.className = 'meta';
     source.textContent = sourceName;
-    card.append(source);
+    content.append(source);
   }
   if (link) {
     if (headline) link.className = 'solid';
-    card.append(link);
+    content.append(link);
   }
+  if (headline) card.prepend(illustration);
+  else card.append(content,illustration);
   return card;
 }
 

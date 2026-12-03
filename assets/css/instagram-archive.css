@@ -1,13 +1,74 @@
-.ig-nav{display:flex;justify-content:space-between;padding:1rem max(1rem,calc((100% - 70rem)/2));gap:1rem;border-bottom:1px solid var(--line)}
-.ig-archive{width:min(70rem,calc(100% - 2rem));margin:clamp(1.75rem,5vw,4rem) auto}
-.ig-intro h1{font-size:clamp(2.3rem,7vw,5rem);letter-spacing:-.06em;line-height:1}
-.ig-intro>p:last-child{margin:1rem 0 1.7rem}
-.ig-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));gap:1rem;align-items:start}
-.ig-card{gap:.75rem;padding:1rem}
-.ig-card h2{font-size:1.3rem;letter-spacing:-.025em;overflow-wrap:anywhere}
-.ig-card img{display:block;aspect-ratio:16/10;object-fit:contain;object-position:center;width:100%;height:auto;background:var(--panel)}
-.ig-card summary{cursor:pointer;font-weight:700;min-height:44px;align-content:center}
-.ig-card summary:focus-visible{outline:3px solid var(--green);outline-offset:3px}
-.ig-caption{display:grid;gap:.65rem;overflow-wrap:anywhere}
-.ig-links{display:flex;flex-wrap:wrap;gap:.5rem 1.15rem;font-size:.88rem;align-items:center}
-.ig-links a{display:inline-flex;align-items:center;min-height:44px}
+/* Hallmark · Veloburo · editorial archive · refresh · brand locked */
+/* The original Instagram cover is the visual record; leave the whole frame visible. */
+.ig-archive {
+  width: min(1120px, calc(100% - 2 * clamp(16px, 3vw, 36px)));
+  margin: clamp(24px, 4vw, 48px) auto clamp(32px, 6vw, 72px);
+}
+.ig-intro {
+  padding-block-end: clamp(16px, 3vw, 32px);
+  border-block-end: 1px solid var(--soft-border);
+}
+.ig-intro .eyebrow {
+  color: var(--muted);
+  font: .9rem/1.4 var(--body-font);
+  letter-spacing: normal;
+}
+.ig-intro h1 {
+  min-width: 0;
+  font-size: clamp(2.2rem, 6vw, 4.3rem);
+  line-height: 1.04;
+  letter-spacing: -.04em;
+  overflow-wrap: anywhere;
+}
+.ig-intro > p:last-child { max-width: 60ch; margin-block-start: .7rem; }
+.ig-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: clamp(24px, 4vw, 56px);
+  align-items: start;
+}
+.ig-grid .ig-card {
+  min-width: 0;
+  gap: .55rem;
+  padding: clamp(16px, 3vw, 32px) 0;
+  border: 0;
+  border-block-end: 1px solid var(--soft-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.ig-card h2 {
+  min-width: 0;
+  font-size: clamp(1.16rem, 3vw, 1.7rem);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.ig-card time {
+  color: var(--muted);
+  font: .8rem/1.4 var(--body-font);
+  letter-spacing: normal;
+}
+.ig-card img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  background: var(--panel);
+}
+.ig-card summary {
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  align-content: center;
+}
+.ig-card summary:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.ig-caption { display: grid; gap: .65rem; overflow-wrap: anywhere; }
+.ig-links { display: flex; flex-wrap: wrap; gap: .5rem 1.15rem; font-size: .88rem; align-items: center; }
+.ig-links a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (min-width: 560px) {
+  .ig-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1100px) {
+  .ig-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
