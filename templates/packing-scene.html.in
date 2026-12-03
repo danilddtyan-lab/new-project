@@ -1,6 +1,6 @@
 <!-- One bilingual WebGL story. It does not replace the real map or route catalog. -->
 <style>
-.vb-story { --vb-hot:#ff3b1f; --vb-neon:#19d3ff; --vb-paper:#f2f1e9; --vb-ink:#111923; font-family:"Golos Text",system-ui,sans-serif; }
+.vb-story { --vb-hot:#ff3b1f; --vb-atlas-accent:#a34c34; --vb-paper:#f2f1e9; --vb-ink:#111923; font-family:"Golos Text",system-ui,sans-serif; }
 .vb-story.vb-ready { height:540svh; }
 .vb-scene { position:relative; isolation:isolate; display:grid; overflow:hidden; min-height: min(660px,100svh); background:var(--vb-paper); color:var(--vb-ink); }
 .vb-ready .vb-scene { position:sticky; top:0; height:100svh; min-height:0; }
@@ -19,17 +19,19 @@
 .vb-bottom { bottom:clamp(14px,4.5vh,48px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:12px; pointer-events:none; }
 .vb-bottom a,.vb-bottom button { pointer-events:auto; }
 .vb-cta { min-height:44px; display:inline-flex; align-items:center; padding:9px 16px; background:var(--vb-hot); color:#131821!important; text-decoration:none; font-weight:800; border-radius:999px; }
-.vb-choices { max-width:min(100%,366px); display:grid; gap:5px; background:#0b1524eb; color:#f7fafc; border:1px solid #6c849666; border-radius:14px; padding:8px 12px; pointer-events:auto; }
+.vb-choices { max-width:min(100%,366px); display:grid; gap:5px; background:#f7f4e9f5; color:var(--ink,#172630); border:1px solid #74675475; border-radius:8px; padding:8px 12px; pointer-events:auto; }
 .vb-choices[hidden],.vb-bottom [hidden] { display:none!important; }
-.vb-choices small { font-size:.72rem; color:#d5e0eb; }
+.vb-choices small { font-size:.72rem; color:#4e594d; }
 .vb-choices button { min-height:44px; padding:4px 8px; border:0; border-radius:8px; background:transparent; color:inherit; font:inherit; font-size:.83rem; cursor:pointer; }
-.vb-choices button[aria-pressed=true] { background:#294154; text-decoration:underline; text-underline-offset:.25em; }
-.vb-profile { display:block; width:100%; height:39px; color:var(--vb-neon); }
+.vb-choices button[aria-pressed=true] { background:#dce4d4; text-decoration:underline; text-underline-offset:.25em; }
+.vb-profile { display:block; width:100%; height:39px; color:var(--vb-atlas-accent); }
 .vb-metrics { display:flex; gap:8px 14px; flex-wrap:wrap; font-weight:750; font-variant-numeric:tabular-nums; }
 .vb-fallback { position:absolute; width:min(73%,610px); inset:32% 0 auto; margin-inline:auto; z-index:1; }
 .vb-fallback img { width:100%; height:auto; display:block; filter:drop-shadow(0 16px 14px #151e2934); }
 .vb-ready .vb-fallback { display:none; }
 .vb-scene[data-vb-phase=camp] .vb-kicker { color:#ffc592; }
+.vb-scene[data-vb-phase=route] .vb-cta { background:var(--green,#135d47); color:#fff9ed!important; }
+.vb-scene[data-vb-phase=camp] .vb-cta { background:#ffc692; }
 .vb-scene h2 { font-weight:800; letter-spacing:-.045em; }
 .vb-copy,.vb-bottom { padding-block-start:5px; }
 .vb-cta { transition:filter .2s ease, box-shadow .2s ease; }
@@ -38,7 +40,7 @@
 .vb-loading progress { width:78px; height:7px; accent-color:var(--vb-hot); }
 .vb-cursor { position:fixed; z-index:4; width:26px; height:26px; border:1px solid var(--vb-hot); border-radius:50%; pointer-events:none; opacity:0; }
 .vb-labels { position:absolute; inset:0; z-index:2; pointer-events:none; }
-.vb-labels span { position:absolute; top:0; left:0; white-space:nowrap; padding:4px 8px; background:#101a26; color:white; border-radius:6px; font-size:.75rem; }
+.vb-labels span { position:absolute; top:0; left:0; white-space:nowrap; padding:4px 8px; background:#faf1de; color:#172630; border:1px solid #9a8b76; border-radius:6px; font-size:.75rem; }
 .vb-story a:focus-visible,.vb-story button:focus-visible { outline:3px solid #0785ac; outline-offset:3px; }
 .vb-contacts { scroll-margin-top:70px; }
 .vb-inspect { z-index:3; position:absolute; inset:auto clamp(12px,4vw,70px) clamp(60px,10vh,110px) auto;
@@ -132,12 +134,12 @@
     const en = document.documentElement.lang === 'en';
     const words = en ? {
       tags:['WORKSHOP','DETAILS','ATLAS','THREE RIDES','CAMP'],
-      titles:['Packed for the ride.','A closer look at the bike.','Follow the line.','Pick a different ride.','Last light. First sparks.'],
+      titles:['Packed for the ride.','A closer look at the bike.','Follow the line.','Pick a different ride.','At the meadow. Camp goes up.'],
       nodes:['Frame','Drivetrain','Wheels','Handlebar'], pins:['Start','Viewpoint','Coffee stop','Finish'],
       areas:['CENTRE','RIVER DISTRICT','FOOTHILLS','HIGH RIDGE'], book:'Contact Veloburo', km:' km', m:' m', min:' min'
     } : {
       tags:['МАСТЕРСКАЯ','ДЕТАЛИ','АТЛАС','ТРИ МАРШРУТА','ПРИВАЛ'],
-      titles:['Велосипед готов к поездке.','Снаряжение и детали крупным планом.','Следуй за линией.','Выбери свой рельеф.','Последний свет. Первые искры.'],
+      titles:['Велосипед готов к поездке.','Снаряжение и детали крупным планом.','Следуй за линией.','Выбери свой рельеф.','На поляне. Ставим лагерь.'],
       nodes:['Рама','Трансмиссия','Колёса','Руль'], pins:['Старт','Смотровая','Кофе-пауза','Финиш'],
       areas:['ЦЕНТР','ЗАРЕЧЬЕ','ПРЕДГОРЬЯ','ВЫСОКИЙ ГРЕБЕНЬ'], book:'Записаться в бюро', km:' км', m:' м', min:' мин'
     };
@@ -147,8 +149,9 @@
     const mix = (a,b,t) => a+(b-a)*t;
     const V = (x,y,z=0) => new T.Vector3(x,y,z);
     const styles = getComputedStyle(root);
-    const hot = styles.getPropertyValue('--vb-hot').trim(), neon = styles.getPropertyValue('--vb-neon').trim();
-    const paper = new T.Color(styles.getPropertyValue('--vb-paper').trim()), night = new T.Color('#08131f'), dusk = new T.Color('#241e32');
+    const terracotta = styles.getPropertyValue('--vb-atlas-accent').trim()||'#a34c34';
+    const paper = new T.Color(styles.getPropertyValue('--vb-paper').trim()), atlasPaper = new T.Color('#e9e9dc'), dusk = new T.Color('#182c3a');
+    const mapTint=new T.Color(), unlitMap=new T.Color('#ffffff'), duskMap=new T.Color('#414e47');
     const flash = paper.clone();
     const scene = new T.Scene();
     const camera = new T.PerspectiveCamera(39,1,.05,110);
@@ -167,7 +170,7 @@
     const env = new T.CanvasTexture(environment); env.encoding=T.sRGBEncoding; env.mapping=T.EquirectangularReflectionMapping;
     const pmrem = new T.PMREMGenerator(renderer); const studio = pmrem.fromEquirectangular(env);
     scene.environment=studio.texture; pmrem.dispose(); env.dispose();
-    scene.add(new T.HemisphereLight(0xe4f0ff,0xa3a5ab,1.35));
+    const skyLight=new T.HemisphereLight(0xe4f0ff,0xa3a5ab,1.35); scene.add(skyLight);
     const key = new T.DirectionalLight(0xfff1de,1.5); key.position.set(1,7,5); scene.add(key);
     const edge = new T.DirectionalLight(0x71d9ff,1.35); edge.position.set(-5,3,-4); scene.add(edge);
 
@@ -217,55 +220,98 @@
     }),0,.005,.63);
     mirror.rotation.x=-Math.PI/2; mirror.scale.y=-1;
 
-    // Synthetic cartography: no real geography, no external tiles and no API keys.
+    // Illustrated terrain, not a real map. Palette and hierarchy echo the live atlas:
+    // parchment ground, sage woodland, blue water, shaded ridges and terracotta track.
     const art=document.createElement('canvas'); art.width=art.height=mobile?768:1024;
     const ctx=art.getContext('2d'); ctx.scale(art.width/1024,art.height/1024);
-    ctx.fillStyle='#0b1725'; ctx.fillRect(0,0,1024,1024);
-    function stroke(points,color,width) {
+    ctx.fillStyle='#e9e9dc'; ctx.fillRect(0,0,1024,1024);
+    ctx.lineJoin='round'; ctx.lineCap='round';
+    function trace(points,closed=false){
       ctx.beginPath(); points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-      ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
+      if(closed)ctx.closePath();
     }
-    for(let i=0;i<1024;i+=64) {
-      stroke([[i,0],[i+65,1024]],'#233a49',1); stroke([[0,i],[1024,i-48]],'#233a49',1);
+    function stroke(points,color,width,closed=false){
+      trace(points,closed); ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
     }
-    for(let i=0;i<9;i++) stroke([[20,60+i*31],[155,80+i*31],[398,135+i*31],[560,108+i*31]],i%3?'#3a5261':'#607483',i%3?1.4:2.1);
-    const river=Array.from({length:85},(_,i)=>[620+Math.sin(i*.07)*72+Math.sin(i*.18)*20,i*13]);
-    stroke(river,'#17486a',17); stroke(river,'#2d7696',5);
-    for(let i=0;i<17;i++) {
-      const contour=Array.from({length:100},(_,j)=>{
-        const a=j/99*Math.PI*2, r=(31+i*12)*(1+.12*Math.sin(a*3)+.09*Math.cos(a*5));
-        return [820+r*Math.cos(a),418+r*1.41*Math.sin(a)];
-      });
-      stroke(contour,i%5?'#304951':'#56717a',i%5?1:1.7);
+    function fill(points,color){trace(points,true);ctx.fillStyle=color;ctx.fill();}
+    const ridge=(x,y,r,stretch,phase)=>Array.from({length:82},(_,i)=>{
+      const a=i/82*Math.PI*2;
+      const edge=r*(1+.14*Math.sin(a*3+phase)+.10*Math.cos(a*5-phase));
+      return [x+edge*Math.cos(a),y+edge*Math.sin(a)*stretch];
+    });
+    const terrain=[
+      [838,334,263,1.14,.42],[774,740,188,.84,1.02],[312,800,189,.74,2.1],[244,237,147,.67,.91]
+    ];
+    for(const [x,y,r,stretch,phase] of terrain){
+      const shape=ridge(x,y,r,stretch,phase);
+      const light=ctx.createLinearGradient(x-r,y-r,x+r,y+r);
+      light.addColorStop(0,'#fbf2da'); light.addColorStop(.50,'#c7c9ae'); light.addColorStop(1,'#858d78');
+      fill(shape,light);
+      for(let i=1;i<=13;i++)stroke(ridge(x,y,r*(.195+i*.058),stretch,phase),i%4?'#938c78af':'#716955bc',i%4?.94:1.55,true);
     }
-    ctx.fillStyle='#aec1d0'; ctx.font='650 22px sans-serif'; ctx.textAlign='center';
-    [[190,235],[459,517],[734,765],[833,157]].forEach(([x,y],i)=>ctx.fillText(words.areas[i],x,y));
+    const woodland=[[530,265,54,.85,1.4],[477,714,88,.43,2.3],[674,602,66,.68,2.1],[129,552,65,.59,1.1],[425,200,50,.69,3.8]];
+    for(const [x,y,r,stretch,phase] of woodland){
+      fill(ridge(x,y,r,stretch,phase),'#b8c5a4');
+      for(let i=0;i<42;i++){
+        const a=i*2.399963, d=r*(.14+.62*(i%9)/9);
+        const u=x+Math.sin(a)*d,v=y+Math.cos(a)*d*stretch;
+        stroke([[u-1.6,v+1],[u,v-1.7],[u+1.6,v+1]],'#7f9573',.9);
+      }
+    }
+    const river=Array.from({length:88},(_,i)=>[618+Math.sin(i*.071)*82+Math.sin(i*.159)*26,i*12-18]);
+    stroke(river,'#a4ced1',15); stroke(river,'#4e8eaa',3.3);
+    const lake=ridge(682,544,42,.53,1.4);
+    fill(lake,'#79b9ca'); stroke(lake,'#598f9f',1.2,true);
+    const roads=[
+      [[8,425],[160,397],[298,418],[441,448],[554,445],[697,399],[827,418],[1019,374]],
+      [[128,15],[165,195],[222,323],[283,414],[303,491],[352,540],[489,660],[474,821],[517,1020]],
+      [[-4,685],[139,657],[245,663],[357,633],[457,668],[553,700],[681,733],[820,840],[1025,835]]
+    ];
+    for(const road of roads){stroke(road,'#b3a68e',5.8);stroke(road,'#fff8e4',3.6);}
+    for(let i=0;i<9;i++){
+      const n=i*15;
+      stroke([[94,347+n],[167,337+n],[225,363+n],[301,350+n]],'#9c9b8a',1.0);
+    }
+    // A restrained cartographic grid, dotted paths and outlined area names.
+    for(let s=64;s<1010;s+=128){
+      stroke([[s,0],[s,1024]],'#78847535',.7); stroke([[0,s],[1024,s]],'#78847535',.7);
+    }
+    ctx.setLineDash([6,5]);
+    stroke([[250,635],[326,571],[425,580],[528,525],[730,506]],'#917862',1.9);
+    stroke([[717,425],[752,371],[752,302],[800,228],[867,192]],'#917862',1.9);
+    ctx.setLineDash([]);
+    ctx.fillStyle='#263e45'; ctx.strokeStyle='#f6f0dc'; ctx.lineWidth=4.5;
+    ctx.font='650 19px sans-serif'; ctx.textAlign='center';
+    [[198,377],[451,513],[732,765],[835,162]].forEach(([x,y],i)=>{
+      ctx.strokeText(words.areas[i],x,y); ctx.fillText(words.areas[i],x,y);
+    });
     const atlasTexture=new T.CanvasTexture(art); atlasTexture.encoding=T.sRGBEncoding; atlasTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     const atlas=new T.Group(); scene.add(atlas);
 %%JOURNEY%%
     const journey=buildJourney(T,scene,atlas,mobile);
-    const plane=mesh(atlas,new T.PlaneGeometry(22,22),new T.MeshBasicMaterial({map:atlasTexture,transparent:true}),0,-.025,0); plane.rotation.x=-Math.PI/2;
+    const plane=mesh(atlas,new T.PlaneGeometry(22,22),new T.MeshBasicMaterial({map:atlasTexture,transparent:true,depthWrite:false,toneMapped:false}),0,-.025,0); plane.rotation.x=-Math.PI/2;
 
     // X/Z points are in units of the 22 × 22 map. The readings are labelled demo only.
     const rides=[
-      {color:neon,km:18,gain:110,min:63,xy:[[-7,5],[-5,1],[-1,1],[1,-1],[0,-5],[4,-6]],h:[65,82,106,78,95,120]},
-      {color:'#ffc36c',km:42,gain:420,min:142,xy:[[-8,4],[-5,5],[-1,3],[2,4],[5,1],[4,-3],[7,-5]],h:[75,113,102,217,198,325,420]},
-      {color:'#ff6d9d',km:61,gain:1280,min:242,xy:[[-7,7],[-2,5],[1,1],[4,2],[6,-1],[4,-4],[7,-7]],h:[160,245,432,630,580,1050,1280]}
+      {color:terracotta,km:18,gain:110,min:63,xy:[[-7,5],[-5,1],[-1,1],[1,-1],[0,-5],[4,-6]],h:[65,82,106,78,95,120]},
+      {color:'#285c4b',km:42,gain:420,min:142,xy:[[-8,4],[-5,5],[-1,3],[2,4],[5,1],[4,-3],[7,-5]],h:[75,113,102,217,198,325,420]},
+      {color:'#67415e',km:61,gain:1280,min:242,xy:[[-7,7],[-2,5],[1,1],[4,2],[6,-1],[4,-4],[7,-7]],h:[160,245,432,630,580,1050,1280]}
     ];
     const segments=72, radial=5;
     rides.forEach(ride=>{
       ride.curve=new T.CatmullRomCurve3(ride.xy.map(([x,z])=>V(x,.042,z)));
-      ride.distance=ride.curve.getLength();
+      ride.finish=ride.curve.getPointAt(1);
       ride.light=new T.Group(); atlas.add(ride.light);
-      for(const [width,opacity] of [[.11,.075],[.061,.22],[.026,1]]) {
-        const mat=new T.MeshBasicMaterial({color:ride.color,transparent:true,opacity,depthWrite:false,blending:opacity<1?T.AdditiveBlending:T.NormalBlending});
-        mesh(ride.light,new T.TubeGeometry(ride.curve,segments,width,radial,false),mat).userData.baseOpacity=opacity;
+      for(const [width,color,opacity,order] of [[.075,'#fdf4de',.88,3],[.045,ride.color,1,4]]) {
+        const mat=new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false});
+        const line=mesh(ride.light,new T.TubeGeometry(ride.curve,segments,width,radial,false),mat);
+        line.renderOrder=order; line.userData.baseOpacity=opacity;
       }
     });
     const marks=[0,.30,.64,.98], pins=marks.map(()=> {
       const pin=new T.Group(); atlas.add(pin);
-      mesh(pin,new T.CylinderGeometry(.026,.026,.29,8),new T.MeshBasicMaterial({color:0xffffff}),0,.15);
-      mesh(pin,new T.SphereGeometry(.115,10,7),new T.MeshBasicMaterial({color:neon}),0,.32); return pin;
+      mesh(pin,new T.CylinderGeometry(.026,.026,.29,8),new T.MeshBasicMaterial({color:'#675646'}),0,.15);
+      mesh(pin,new T.SphereGeometry(.115,10,7),new T.MeshBasicMaterial({color:'#95513a'}),0,.32); return pin;
     });
     const nodeNames=[...words.nodes,...words.pins].map(value=>{
       const el=document.createElement('span'); el.textContent=value; el.hidden=true; labels.append(el); return el;
@@ -365,12 +411,16 @@
       const redraw=smooth(ramp(performance.now()-changedAt,0,410));
       glint.value=-.21+1.94*ramp(p,.045,.36);
       const travel=ramp(p,.465,.889);
-      const onMap=mapIn*(1-finale); atlas.visible=onMap>.015;
-      plane.material.opacity=onMap;
-      atlas.rotation.x=(1-mapIn)*-.32; atlas.position.y=-1.6*(1-mapIn)-finale*2;
+      const onMap=mapIn*(1-finale); atlas.visible=mapIn>.015;
+      plane.material.opacity=mapIn*(1-.74*finale);
+      plane.material.color.copy(mapTint.copy(unlitMap).lerp(duskMap,finale));
+      atlas.rotation.x=(1-mapIn)*-.32; atlas.position.y=-1.6*(1-mapIn);
       route.curve.getPointAt(travel,routePos);
       journey.updateRide(route,travel,smooth(ramp(p,.47,.525))*(1-finale)*(.68+.32*redraw));
-      journey.updateCamp(finale,time);
+      journey.updateCamp(route,finale,time);
+      // The original studio lights recede as the campfire takes over.
+      skyLight.intensity=mix(1.35,.67,finale);
+      key.intensity=mix(1.5,.51,finale); edge.intensity=mix(1.35,.96,finale);
       for(const r of rides) {
         r.light.visible=r===route;
         if(r===route) for(const line of r.light.children) {
@@ -378,7 +428,7 @@
           line.geometry.setDrawRange(0,Math.floor(travel*segments)*radial*6);
         }
       }
-      pins.forEach((pin,i)=>{pin.visible=atlas.visible&&travel>=marks[i];});
+      pins.forEach((pin,i)=>{pin.visible=onMap>.13&&travel>=marks[i];});
       const [x,y]=profilePoint(travel); dot.setAttribute('cx',x); dot.setAttribute('cy',y);
       const photoOpacity=1-smooth(ramp(p,.354,.476));
       bike.visible=photoOpacity>.025;
@@ -392,16 +442,17 @@
       const halfAngle=Math.tan(39*Math.PI/360);
       const fit=Math.min(1,2*dist*halfAngle*camera.aspect/3.95);
       bike.scale.setScalar(fit);
-      flash.copy(paper).lerp(night,mapIn).lerp(dusk,finale); sceneEl.style.backgroundColor='#'+flash.getHexString();
-      sceneEl.style.color=p>.43?'#f1f5f8':'#111923'; q('.vb-wordmark').style.opacity=String(1-mapIn);
+      flash.copy(paper).lerp(atlasPaper,mapIn).lerp(dusk,finale); sceneEl.style.backgroundColor='#'+flash.getHexString();
+      sceneEl.style.color=finale>.63?'#faf2e2':'#172630'; q('.vb-wordmark').style.opacity=String(1-mapIn);
       // Move from the chase view into dusk. Widen only as needed on portrait displays
       // so the tent and the fire remain in frame together.
       const campDist=Math.max(6.1,1.87/(halfAngle*camera.aspect));
       const chaseX=mix(.5+pointer.x*.48+Math.sin(p*8)*1.12,routePos.x+3.1,mapIn);
       const chaseY=mix(2.07+pointer.y*.24,9.3,mapIn);
       const chaseZ=mix(dist,routePos.z+6.6,mapIn);
-      camera.position.set(mix(chaseX,1.4,finale),mix(chaseY,1.8+.17*campDist,finale),mix(chaseZ,campDist,finale));
-      target.set(mix(routePos.x*mapIn,-.10,finale),mix(mix(1.01,atlas.position.y+.10,mapIn),.53,finale),mix(routePos.z*mapIn,-.18,finale));
+      const end=route.finish;
+      camera.position.set(mix(chaseX,end.x+1.15,finale),mix(chaseY,1.63+.14*campDist,finale),mix(chaseZ,end.z+campDist,finale));
+      target.set(mix(routePos.x*mapIn,end.x-.12,finale),mix(mix(1.01,atlas.position.y+.10,mapIn),.52,finale),mix(routePos.z*mapIn,end.z-.20,finale));
       camera.lookAt(target); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
       [V(-.17,1.70,0),V(-.53,.61,0),V(-1.49,.62,0),V(.79,2.03,0)].forEach((v,i)=>placeLabel(nodeNames[i],bike.localToWorld(v),boom>.64));
       pins.forEach((pin,i)=>placeLabel(nodeNames[4+i],atlas.localToWorld(pin.position.clone().add(V(0,.42))),onMap>.8&&pin.visible));

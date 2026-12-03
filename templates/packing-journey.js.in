@@ -1,4 +1,4 @@
-    // Scene 3–5: the photo stays in the studio; map and camp use small original models.
+    // Scene 3–5: the studio photo gives way to atlas notation and a clearing.
     function buildJourney(T, scene, atlas, mobile) {
       const group = (parent, name) => { const g=new T.Group(); g.name=name; parent.add(g); return g; };
       const vector = (x,y,z=0)=>new T.Vector3(x,y,z);
@@ -7,53 +7,79 @@
       const add = (parent,geo,mat,x=0,y=0,z=0)=>{
         const o=new T.Mesh(geo,mat); o.position.set(x,y,z); parent.add(o); return o;
       };
-      // Tubes are genuinely spatial; rolling wheels and a banked frame share one pivot.
-      function rod(parent,a,b,r,mat) {
-        const d=b.clone().sub(a);
-        const o=add(parent,new T.CylinderGeometry(r,r,d.length(),7),mat);
-        o.position.copy(a).addScaledVector(d,.5);
-        o.quaternion.setFromUnitVectors(vector(0,1),d.normalize());
-        return o;
+      const up=vector(0,1), axis=vector(0,0);
+      // A shared unit tube makes poles and guy lines reversible without reallocating.
+      const unitRod=new Map();
+      function rodPose(mesh,a,b) {
+        axis.copy(b).sub(a);
+        mesh.position.copy(a).addScaledVector(axis,.5);
+        mesh.scale.y=Math.max(.0001,axis.length());
+        mesh.quaternion.setFromUnitVectors(up,axis.normalize());
       }
-      const marker=group(atlas,'Route bicycle');
-      const haloMat=new T.MeshBasicMaterial({color:'#19d3ff',transparent:true,opacity:.8,depthWrite:false,toneMapped:false,side:T.DoubleSide});
-      const halo=add(marker,new T.RingGeometry(.62,.67,32),haloMat,0,-.015);
-      halo.rotation.x=-Math.PI/2;
-      const underlay=add(marker,new T.CircleGeometry(.65,32),new T.MeshBasicMaterial({
-        color:'#071017',transparent:true,opacity:.77,depthWrite:false,toneMapped:false,side:T.DoubleSide
-      }),0,-.02);
-      underlay.rotation.x=-Math.PI/2;
-      const bike=group(marker,'Rolling frame');
-      const frame=basic('#ffc37f'), rim=basic('#f6f0dc'), tire=basic('#172829'), spokes=basic('#9cbbc1'), rack=basic('#974b32');
-      const wheelRadius=.30, rear=vector(-.49,0), front=vector(.54,0);
-      const wheels=[rear,front].map((axle,i)=>{
-        const wheel=group(bike,'Rolling wheel '+i); wheel.position.copy(axle);
-        add(wheel,new T.TorusGeometry(wheelRadius,.033,6,24),tire);
-        add(wheel,new T.TorusGeometry(wheelRadius-.037,.012,5,20),rim);
-        for(let k=0;k<4;k++){
-          const a=k*Math.PI/4, v=vector(Math.cos(a)*.265,Math.sin(a)*.265);
-          rod(wheel,v,v.clone().negate(),.008,spokes);
-        }
-        // A small spoke reflector makes rotation legible even at map scale.
-        add(wheel,new T.BoxGeometry(.058,.024,.046),frame,0,.19,0);
-        return wheel;
-      });
-      const seat=vector(-.24,.50), head=vector(.34,.45), crank=vector(-.03,.024);
-      [[rear,seat],[rear,crank],[seat,crank],[seat,head],[head,crank],[head,front]].forEach(([a,b])=>rod(bike,a,b,.023,frame));
-      rod(bike,seat,vector(-.27,.63),.016,rim);
-      add(bike,new T.BoxGeometry(.23,.043,.105),rim,-.29,.635);
-      const bar=vector(.38,.60);
-      rod(bike,head,bar,.018,rim);
-      rod(bike,vector(bar.x,bar.y,-.13),vector(bar.x,bar.y,.13),.022,rim);
-      add(bike,new T.BoxGeometry(.26,.17,.22),rack,-.44,.41);
-      add(bike,new T.SphereGeometry(.038,8,6),basic('#faffec'),.44,.56,0);
-      add(bike,new T.SphereGeometry(.031,8,6),basic('#ff5f43'),-.60,.40,0);
+      function rod(parent,a,b,r,mat) {
+        if(!unitRod.has(r))unitRod.set(r,new T.CylinderGeometry(r,r,1,7));
+        const o=add(parent,unitRod.get(r),mat);
+        rodPose(o,a,b); return o;
+      }
+      // Map notation, not a second bike. A halo and cream edge keep the dot
+      // readable over hills, roads and water without making it bounce.
+      const marker=group(atlas,'Route progress dot');
+      const markerMat=new T.MeshBasicMaterial({color:'#a34c34',transparent:true,opacity:1,depthWrite:false,toneMapped:false,side:T.DoubleSide});
+      const edgeMat=markerMat.clone(); edgeMat.color.set('#fff8df');
+      const haloMat=markerMat.clone();
+      const halo=add(marker,new T.RingGeometry(.29,.326,32),haloMat,0,-.013);
+      const edge=add(marker,new T.CircleGeometry(.159,32),edgeMat,0,.002);
+      const bead=add(marker,new T.CircleGeometry(.114,28),markerMat,0,.009);
+      for(const o of [halo,edge,bead])o.rotation.x=-Math.PI/2;
+      halo.renderOrder=10; edge.renderOrder=11; bead.renderOrder=12;
 
-      // Final shot: an A-frame tent, a lit vestibule and a deliberately stylized fire.
-      const camp=group(scene,'Camp at dusk');
-      camp.visible=false;
-      const floor=add(camp,new T.CylinderGeometry(2.42,2.50,.14,36),surface('#343e40'),0,-.085);
-      floor.scale.z=.75;
+      // Build the clearing where the selected track ends. It is an irregular
+      // patch of turf with no visible pedestal, backed by slopes and a treeline.
+      const camp=group(scene,'Camp at dusk'); camp.visible=false;
+      const meadow=group(camp,'Meadow at the route end');
+      const rings=[0,.58,1], slice=40, polygons=[], colors=[];
+      const turf=['#45634c','#576d50','#53684b','#5d7253','#394e43'];
+      const ground=(i,r)=>{
+        const a=i/slice*2*Math.PI;
+        const edgeDist=1+.09*Math.sin(a*3)+.052*Math.cos(a*7);
+        return vector(Math.cos(a)*r*3.4*edgeDist,-.017+(r>.9?.18*Math.sin(a*2)**2:0)*r,Math.sin(a)*r*2.7*edgeDist);
+      };
+      for(let j=0;j<rings.length-1;j++)for(let i=0;i<slice;i++){
+        const a=ground(i,rings[j]), b=ground(i+1,rings[j]), c=ground(i,rings[j+1]), d=ground(i+1,rings[j+1]);
+        const shade=new T.Color(turf[(i*13+j*3)%turf.length]);
+        for(const v of (j===0?[a,d,c]:[a,b,d,a,d,c])){
+          polygons.push(v.x,v.y,v.z); colors.push(shade.r,shade.g,shade.b);
+        }
+      }
+      const soil=new T.BufferGeometry();
+      soil.setAttribute('position',new T.Float32BufferAttribute(polygons,3));
+      soil.setAttribute('color',new T.Float32BufferAttribute(colors,3)); soil.computeVertexNormals();
+      add(meadow,soil,surface('#ffffff',{vertexColors:true,side:T.DoubleSide}));
+
+      // One batched mesh for grass and seed heads, arranged away from the camp equipment.
+      const grass=[], grassColors=[];
+      const grasses=['#78936a','#96a267','#bec288','#345645'];
+      for(let i=0;i<(mobile?120:225);i++){
+        const a=i*2.399963, r=.58+(i%17)/17*.405;
+        const p=ground(a/(2*Math.PI)*slice,r), h=.073+(i%11)*.016;
+        const c=new T.Color(grasses[i%4]);
+        for(const v of [vector(p.x-.022,p.y,p.z),vector(p.x+.032,p.y,p.z+.022),vector(p.x+.055*Math.sin(i),p.y+h,p.z+.03)]){
+          grass.push(v.x,v.y,v.z); grassColors.push(c.r,c.g,c.b);
+        }
+      }
+      const blades=new T.BufferGeometry(); blades.setAttribute('position',new T.Float32BufferAttribute(grass,3));
+      blades.setAttribute('color',new T.Float32BufferAttribute(grassColors,3)); blades.computeVertexNormals();
+      add(meadow,blades,surface('#ffffff',{vertexColors:true,side:T.DoubleSide}));
+
+      const trail=group(meadow,'Last metres of trail');
+      const tread=new T.BufferGeometry(), treadStrip=[];
+      for(let i=0;i<12;i++){
+        const s=i/12, t=(i+1)/12;
+        const edge=(x,side)=>vector(.12*Math.sin(x*5)+side*(.10+x*.16),-.006+x*.040,x*2.65);
+        for(const p of [edge(s,-1),edge(t,1),edge(t,-1),edge(s,-1),edge(s,1),edge(t,1)])treadStrip.push(p.x,p.y,p.z);
+      }
+      tread.setAttribute('position',new T.Float32BufferAttribute(treadStrip,3)); tread.computeVertexNormals();
+      add(trail,tread,surface('#a18b68',{side:T.DoubleSide}));
       const groundGlow=add(camp,new T.CircleGeometry(.93,26),new T.MeshBasicMaterial({
         color:'#ba532c',transparent:true,opacity:.16,depthWrite:false,side:T.DoubleSide
       }),.65,.006,.56);
@@ -69,29 +95,76 @@
         shader.fragmentShader='varying float vLightFade;\n'+shader.fragmentShader;
         shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a*=vLightFade*vLightFade;');
       };
-      const tent=group(camp,'Pitching tent'); tent.position.set(-.65,.012,-.18); tent.rotation.y=-.20;
+      const tent=group(camp,'Pitching tent'); tent.position.set(-.70,.015,-.24); tent.rotation.y=-.20;
       const cloth=surface('#d97b43',{side:T.DoubleSide}), clothShade=surface('#9e4735',{side:T.DoubleSide});
-      const border=surface('#f3ba79'), interior=basic('#61302a'), doorway=basic('#f0b765');
-      const L=vector(-.87,0,.57), R=vector(.87,0,.57), peak=vector(0,1.11,.57);
-      const LL=vector(-.73,0,-.67), RR=vector(.73,0,-.67), back=vector(0,.83,-.67);
+      const border=surface('#f3ba79'), interior=basic('#583d34'), doorway=basic('#edc17a');
+      const L=vector(-.87,0,.62), R=vector(.87,0,.62), peak=vector(0,1.14,.62);
+      const LL=vector(-.73,0,-.75), RR=vector(.73,0,-.75), back=vector(0,.91,-.75);
       function panel(parent,mat,...vertices) {
         const geo=new T.BufferGeometry();
         geo.setAttribute('position',new T.Float32BufferAttribute(vertices.flatMap(v=>[v.x,v.y,v.z]),3));
-        geo.computeVertexNormals();
-        return add(parent,geo,mat);
+        geo.computeVertexNormals(); return add(parent,geo,mat);
       }
-      panel(tent,cloth,L,peak,LL,LL,peak,back);
-      panel(tent,clothShade,peak,R,RR,peak,RR,back);
-      panel(tent,clothShade,LL,back,RR);
-      panel(tent,interior,L,R,peak);
-      const A=vector(-.37,.012,.577), B=vector(.36,.012,.577), tip=vector(.015,.79,.577);
-      panel(tent,doorway,A,B,tip);
-      panel(tent,basic('#c3693e'),A,vector(-.05,.02,.58),tip);
-      [[L,peak],[peak,R],[peak,back],[A,tip],[B,tip]].forEach(([a,b])=>rod(tent,a,b,.013,border));
-      rod(tent,peak,vector(-1.06,0,.94),.006,border);
-      rod(tent,back,vector(.72,0,-.94),.006,border);
+      const A=vector(-.37,.012,.629), B=vector(.36,.012,.629), tip=vector(.015,.79,.629);
+      const fabric=[], poles=[], cords=[];
+      function fabricPanel(name,mat,...points){
+        const o=panel(tent,mat,...points); o.name=name;
+        o.frustumCulled=false; fabric.push([o,points]); return o;
+      }
+      fabricPanel('Left rainfly',cloth,L,peak,LL,LL,peak,back);
+      fabricPanel('Right rainfly',clothShade,peak,R,RR,peak,RR,back);
+      fabricPanel('Rear panel',clothShade,LL,back,RR);
+      fabricPanel('Tent entry',interior,L,R,peak);
+      fabricPanel('Lit mesh door',doorway,A,B,tip);
+      fabricPanel('Door flap',basic('#bc663d'),A,vector(-.05,.02,.633),tip);
+      const footprint=add(tent,new T.PlaneGeometry(1.75,1.50),surface('#514038',{side:T.DoubleSide}),0,-.007,-.045);
+      footprint.rotation.x=-Math.PI/2;
+      const rolled=add(tent,new T.CylinderGeometry(.065,.065,.75,12),cloth,0,.076,.02);
+      rolled.rotation.z=Math.PI/2;
+      for(const [a,b] of [[L,peak],[peak,R],[peak,back],[A,tip],[B,tip]])poles.push([rod(tent,a,b,.012,border),a,b]);
+      for(const [a,b] of [[peak,vector(-1.22,0,.97)],[back,vector(.88,0,-1.02)]]){
+        const line=rod(tent,a,b,.008,border), stake=rod(tent,b,b.clone().add(vector(.025,.11,.015)),.016,border);
+        cords.push([line,a,b,stake]);
+      }
+      // Closed pannier and a rolled mat belong to the same campsite, not the map marker.
+      const kit=group(camp,'Gear beside the tent'); kit.position.set(-1.66,.018,.56);
+      const pack=add(kit,new T.BoxGeometry(.37,.32,.28),surface('#26383c'),0,.16);
+      pack.rotation.y=.23;
+      const mat=add(kit,new T.CylinderGeometry(.072,.072,.44,12),surface('#b8623d'),.05,.36,.015);
+      mat.rotation.z=Math.PI*.46;
+      const strap=surface('#d0b592');
+      for(const x of [-.11,.15])add(kit,new T.BoxGeometry(.025,.035,.29),strap,x,.302,.00);
+      let lastPitch=-1;
+      const moving=vector(0,0), other=vector(0,0);
+      // The footprint unrolls, both ridges rise from different ends, then the
+      // lines tension from the pegs. All are driven by scroll, including reverse.
+      function pitch(progress){
+        if(progress===lastPitch)return; lastPitch=progress;
+        const spreadX=easing(spread(progress,.075,.36)), spreadZ=easing(spread(progress,.04,.30));
+        const lift=easing(spread(progress,.20,.63)), rearLift=easing(spread(progress,.29,.72));
+        const guy=easing(spread(progress,.62,.86)), kitIn=easing(spread(progress,.56,.81));
+        function pose(v,dest){
+          const h=v.z<0?rearLift:lift;
+          return dest.set(v.x*(.12+.88*spreadX)+(1-h)*v.y*.09,v.y*h,v.z*(.13+.87*spreadZ));
+        }
+        rolled.visible=spreadZ<.92;
+        rolled.position.z=spreadZ*.62; rolled.scale.setScalar(Math.max(.04,1-.94*spreadZ));
+        footprint.scale.set(Math.max(.03,spreadX),Math.max(.03,spreadZ),1);
+        for(const [o,pts] of fabric){
+          o.visible=lift>.025;
+          const vertices=o.geometry.getAttribute('position');
+          for(let i=0;i<pts.length;i++){pose(pts[i],moving);vertices.setXYZ(i,moving.x,moving.y,moving.z);}
+          vertices.needsUpdate=true; o.geometry.computeVertexNormals();
+        }
+        for(const [o,a,b] of poles){o.visible=lift>.03;rodPose(o,pose(a,moving),pose(b,other));}
+        for(const [o,a,b,stake] of cords){
+          o.visible=guy>.02; stake.visible=progress>.57;
+          pose(a,moving); other.copy(b).lerp(moving,1-guy); rodPose(o,moving,other);
+        }
+        kit.visible=kitIn>.04; kit.scale.setScalar(Math.max(.01,kitIn));
+      }
 
-      const fire=group(camp,'Campfire'); fire.position.set(.65,0,.56);
+      const fire=group(camp,'Campfire'); fire.position.set(.66,0,.58);
       const stone=surface('#819397'), wood=surface('#553122');
       const pebble=new T.IcosahedronGeometry(.075,0);
       for(let i=0;i<8;i++){
@@ -133,8 +206,22 @@
       starGeo.setAttribute('position',new T.Float32BufferAttribute(stars,3));
       backdrop.add(new T.Points(starGeo,new T.PointsMaterial({color:'#e4cba3',size:.024,transparent:true,opacity:.73,toneMapped:false})));
 
-      const markerColor=new T.Color(), look=vector(0,0), before=vector(0,0), after=vector(0,0);
-      const groundY=wheelRadius+.023;
+      // Natural landmarks use shared low-poly meshes with varied placements.
+      const boulder=new T.IcosahedronGeometry(1,0), bark=surface('#483e37'), needles=surface('#263f3a');
+      const pineShape=new T.ConeGeometry(.38,.85,7), trunkShape=new T.CylinderGeometry(.035,.07,.83,6);
+      for(const [x,z,height] of [[-2.67,-1.69,1.47],[-3.29,-2.62,1.67],[2.67,-1.62,1.44],[3.14,-2.64,1.60],[1.44,-2.68,1.0]]){
+        const pine=group(meadow,'Juniper silhouette'); pine.position.set(x,.04,z); pine.scale.setScalar(height);
+        add(pine,trunkShape,bark,0,.33);
+        add(pine,pineShape,needles,0,.53);
+        const top=add(pine,pineShape,needles,0,.82); top.scale.set(.73,.85,.73);
+      }
+      for(const [i,x,z,size] of [[1,-2.11,1.18,.18],[2,2.24,1.13,.27],[3,2.4,.74,.15],[4,-1.90,-1.42,.24],[5,.32,-1.63,.19],[6,1.73,1.83,.23]]){
+        const rock=add(meadow,boulder,stone,x,.058,z);
+        rock.scale.set(size,.55*size,1.18*size); rock.rotation.y=i*1.72;
+      }
+      const sit=rod(camp,vector(.40,.14,1.36),vector(1.12,.14,1.22),.12,wood);
+      sit.name='Fallen log beside the fire';
+      const endpoint=vector(0,0), approach=vector(0,0);
       const clamp=x=>Math.min(1,Math.max(0,x));
       const spread=(value,a,b)=>clamp((value-a)/(b-a));
       const easing=x=>x*x*(3-2*x);
@@ -142,24 +229,21 @@
         updateRide(ride,t,opacity) {
           marker.visible=opacity>.025; if(!marker.visible)return;
           ride.curve.getPointAt(t,marker.position);
-          ride.curve.getTangentAt(t,look);
-          ride.curve.getTangentAt(clamp(t-.02),before);
-          ride.curve.getTangentAt(clamp(t+.02),after);
-          const bank=before.x*after.z-before.z*after.x;
-          marker.rotation.y=Math.atan2(-look.z,look.x);
+          marker.position.y+=.10;
           const size=easing(opacity);
           marker.scale.setScalar(Math.max(.001,size));
-          bike.position.y=groundY+Math.sin(ride.distance*t*17)*.009;
-          bike.rotation.x=Math.max(-.34,Math.min(.34,bank*1.25));
-          wheels.forEach(w=>{w.rotation.z=-ride.distance*t/wheelRadius;});
-          markerColor.set(ride.color); haloMat.color.copy(markerColor);
-          haloMat.opacity=.82*opacity; halo.scale.setScalar(.91+.085*Math.sin(ride.distance*t*3));
+          markerMat.color.set(ride.color); haloMat.color.copy(markerMat.color);
+          markerMat.opacity=edgeMat.opacity=opacity;
+          haloMat.opacity=.65*opacity; halo.scale.setScalar(1+.17*Math.sin(t*35));
         },
-        updateCamp(progress,time) {
-          camp.visible=progress>.022; if(!camp.visible)return;
-          const raise=easing(spread(progress,.04,.68)), ignite=easing(spread(progress,.43,.98));
-          camp.position.y=-1.42*(1-easing(progress));
-          tent.scale.set(1,.08+.92*raise,1);
+        updateCamp(ride,progress,time) {
+          camp.visible=progress>.010; if(!camp.visible)return;
+          ride.curve.getPointAt(1,endpoint);
+          ride.curve.getPointAt(.94,approach).sub(endpoint);
+          camp.position.set(endpoint.x,.001,endpoint.z);
+          trail.rotation.y=Math.atan2(approach.x,approach.z);
+          pitch(progress);
+          const ignite=easing(spread(progress,.63,.985));
           flames.visible=ignite>.025; sparks.visible=flames.visible;
           const pulse=1+.07*Math.sin(time*9)+.055*Math.sin(time*14+1);
           const breath=ignite*pulse;

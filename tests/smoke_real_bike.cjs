@@ -60,7 +60,7 @@ async function main(){
         await scene.evaluate(section=>window.scrollTo({top:section.offsetTop+(section.clientHeight-innerHeight)*.98,behavior:'instant'}));
         await page.waitForFunction(()=>document.querySelector('.vb-cta').hash==='#vb-contacts');
         assert.equal(await page.locator('.vb-scene').getAttribute('data-vb-phase'),'camp');
-        assert.match(await page.locator('.vb-copy h2').innerText(),lang==='ru'?/искры/:/sparks/);
+        assert.match(await page.locator('.vb-copy h2').innerText(),lang==='ru'?/Ставим лагерь/:/Camp goes up/);
       }
       assert.deepEqual(errors,[]);
       await ctx.close();
