@@ -11,8 +11,23 @@ const WeekendSaved=(() => {
     } catch { return new Set(); }
   }
   let items=new Set();
-  try { items=decode(localStorage.getItem(key)); } catch { /* Continue without persistent storage. */ }
+  const pending=new Map();
+  const warnings=new Set();
 
+  // Read the latest snapshot rather than replaying an older queued storage event.
+  // Keep this tab's unpersisted toggles on top if a browser has blocked writes.
+  function refresh(){
+    try {
+      items=decode(localStorage.getItem(key));
+    } catch { return false; }
+    for(const [id,pressed] of pending){
+      if(pressed)items.add(id);else items.delete(id);
+    }
+    return true;
+  }
+  refresh();
+
+  // Update route and weekend buttons together; the catalog also listens for filter changes.
   function sync(){
     for(const button of document.querySelectorAll('[data-save-ride]')){
       const id=decodeURIComponent(button.dataset.saveRide), pressed=items.has(id);
@@ -29,8 +44,8 @@ const WeekendSaved=(() => {
   // Keep the list and active filters in sync when another tab makes a change.
   window.addEventListener('storage',event=>{
     if(event.key!==key&&event.key!==null)return;
-    items=decode(event.newValue);
-    notify();
+    try { if(event.storageArea!==localStorage)return; } catch { return; }
+    if(refresh())notify();
   });
 
   // Label the temporary fallback explicitly if the browser blocks storage.
@@ -38,18 +53,32 @@ const WeekendSaved=(() => {
     const button=event.target.closest('[data-save-ride]');
     if(!button)return;
     const id=decodeURIComponent(button.dataset.saveRide);
-    if(items.has(id))items.delete(id);else items.add(id);
-    let status=button.parentElement.querySelector('[data-save-status]');
-    try {
-      localStorage.setItem(key,JSON.stringify([...items]));
-      if(status) status.textContent='';
-    } catch {
+    const canRead=refresh();
+    const pressed=!items.has(id);
+    pending.set(id,pressed);
+    if(pressed)items.add(id);else items.delete(id);
+
+    // Never overwrite persisted rides when their current value could not be read.
+    let persisted=false;
+    if(canRead){
+      try {
+        localStorage.setItem(key,JSON.stringify([...items]));
+        persisted=true;
+      } catch { /* Keep pending changes until a later write succeeds. */ }
+    }
+    if(persisted){
+      pending.clear();
+      for(const status of warnings)status.textContent='';
+      warnings.clear();
+    } else {
+      let status=button.parentElement.querySelector('[data-save-status]');
       if(!status){
         status=document.createElement('p');
         status.dataset.saveStatus='';
         status.setAttribute('role','status');
         button.after(status);
       }
+      warnings.add(status);
       status.textContent=en?'Saved changes only last while this page is open.':'Сохранение действует только пока открыта страница.';
     }
     notify();
