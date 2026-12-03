@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from build_route_catalog import resolve_rides
-from build_route_guides import ROOT, ROUTES, measures, validate_measurements
+from build_route_guides import ROOT, ROUTES, measures, render, validate_measurements
 
 
 class RouteCatalogTests(unittest.TestCase):
@@ -26,6 +26,14 @@ class RouteCatalogTests(unittest.TestCase):
         self.assertEqual(measures(route, 'ru'), {'distance': '40,1 км', 'climb': 'Не указан'})
         self.assertEqual(measures(route, 'en'), {'distance': '40.1 km', 'climb': 'Not listed'})
         self.assertEqual(measures({**route, 'climbM': 0}, 'en')['climb'], '0 m')
+
+    def test_verified_gpx_is_the_main_action_and_source_stays_linked(self):
+        route = next(row for row in ROUTES if row['slug'] == 'suusamyr-kyzyl-oi')
+        for language in ('ru', 'en'):
+            with self.subTest(language=language):
+                page = render(route, language)
+                self.assertIn(f'<a class="solid" href="{route["gpx"]}">', page)
+                self.assertIn(f'<a href="{route["url"]}">{route["source"]}</a>', page)
 
     def test_source_guards_reject_duplicates_and_invalid_numbers(self):
         for distance, climb in ((True, 0), (0, 0), ('40.1', 0), (float('inf'), 0),
