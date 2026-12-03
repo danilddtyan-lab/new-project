@@ -18,7 +18,7 @@
 <script defer src="./assets/js/popular.js?v=12"></script>
 <script defer src="./assets/js/frame-specs.js?v=7"></script>
 <script defer src="./assets/js/prices.js"></script>
-<script defer src="./assets/js/app.js?v=28"></script>
+<script defer src="./assets/js/app.js?v=30"></script>
 <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=2">
 <link rel="stylesheet" href="./assets/css/tablet.css?v=2">
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=1">
@@ -45,13 +45,13 @@
 <p class="totals"><strong id="total"></strong> <span id="model-label"></span> <span> / </span> <strong id="brand-total"></strong> <span id="brand-label"></span></p>
 </div>
 <label class="search"><span aria-hidden="true">⌕</span><input aria-label="Поиск по модели или бренду" id="q" placeholder="Поиск по модели или бренду" type="search"/></label>
-<div aria-label="Подборки рам" class="collections">
+<div role="group" aria-label="Подборки рам" class="collections">
 <button aria-pressed="true" class="outline" data-collection="" type="button">Весь каталог</button>
 <button aria-pressed="false" class="outline" data-collection="popular" type="button">Народные рамы</button>
 <button aria-pressed="false" class="outline" data-collection="rare" type="button">Редкие китайские</button>
 </div>
 <p class="caption" id="collection-note">В начале каталога — доступные платформы. У некоторых рам указана цена на сайте производителя на 23 ноября 2026 года, без доставки и пошлин.</p>
-<div aria-label="Назначение рамы" class="tabs" id="tabs"></div>
+<div role="group" aria-label="Назначение рамы" class="tabs" id="tabs"></div>
 <div class="controls">
 
 <select aria-label="Материал рамы" id="material"><option value="">Любой материал</option></select>
@@ -89,7 +89,7 @@
 <article><h3>Багаж и комплектация</h3><p>Уточните крепления и допустимую нагрузку. Каталог включает архивные модели и платформы от серийных велосипедов. Наличие рамы отдельно и комплектацию проверяйте у производителя.</p></article>
 </div>
 </section><aside aria-label="Выбранные рамы" class="compare-bar" hidden="" id="compare-bar">
-<strong id="compare-count"></strong><button class="solid" id="compare-open">Сравнить</button><button class="outline" id="compare-clear">Очистить</button>
+<strong id="compare-count"></strong><span id="compare-help" role="status"></span><button class="solid" id="compare-open">Сравнить</button><button class="outline" id="compare-clear">Очистить</button>
 </aside><dialog aria-labelledby="compare-title" id="compare-dialog"><div class="dialog-head"><h2 id="compare-title">Сравнение рам</h2><form method="dialog"><button aria-label="Закрыть" class="outline">×</button></form></div><div id="compare-content"></div></dialog>
 </main>
 <footer>
