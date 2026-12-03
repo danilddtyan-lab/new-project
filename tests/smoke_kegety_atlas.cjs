@@ -129,6 +129,23 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     assert(await kegetyCredit.isHidden());
     assert.match(await chunkurchakCredit.innerText(), /Чункурчак.*2026-09-14/);
     assert.equal(await page.locator('[data-profile-coverage]').innerText(), recordedCoverage);
+    const alaArcha = page.locator('[data-satellite-credit="alaarcha-satellite"]');
+    assert(await alaArcha.isHidden());
+    let releaseImage;
+    const imageGate = new Promise(resolve => { releaseImage = resolve; });
+    await page.route('**/alaarcha-satellite.webp', async route => {
+      await imageGate;
+      await route.continue();
+    });
+    const alaArchaRequest = page.waitForRequest(request => request.url().endsWith('alaarcha-satellite.webp'));
+    await page.locator('[data-terrain-area]').selectOption('alaarcha');
+    await alaArchaRequest;
+    assert.equal(await page.locator('[data-profile-coverage]').innerText(), recordedCoverage);
+    assert.match(await page.locator('.language-link').getAttribute('href'), /en\/map\.html\?area=alaarcha$/);
+    releaseImage();
+    await page.waitForFunction(() => window.mapUnderTest.isSourceLoaded('alaarcha-satellite'));
+    assert(await chunkurchakCredit.isHidden());
+    assert.match(await alaArcha.innerText(), /Ала-Арча.*2026-09-14/);
     await page.locator('[data-terrain-area]').selectOption('kegety');
     await importTrack(page, false);
     await page.waitForFunction(() => document.querySelector('[data-profile-coverage]').textContent.includes('модели рельефа'));
@@ -152,9 +169,9 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     await page.close();
 
     const blocked = await setup(context, {blockElevation: true});
-    await blocked.goto(site + 'en/map.html?area=kegety', {waitUntil: 'domcontentloaded'});
+    await blocked.goto(site + 'en/map.html?area=alaarcha', {waitUntil: 'domcontentloaded'});
     await blocked.locator('[data-atlas][data-state=degraded]').waitFor({timeout: 45000});
-    await blocked.route('**/kegety-satellite.webp', route => route.abort('blockedbyclient'));
+    await blocked.route('**/alaarcha-satellite.webp', route => route.abort('blockedbyclient'));
     await blocked.locator('[data-atlas-view]').selectOption('satellite');
     await blocked.locator('[data-satellite-status]').waitFor();
     assert.equal(await blocked.locator('[data-atlas-view]').inputValue(), 'satellite');

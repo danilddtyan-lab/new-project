@@ -16,7 +16,11 @@ CYCLE_COUNT=len(CYCLE_DATA['features'])
 CAMPS=json.loads((ROOT/'data/terrain/kegety-camps.geojson').read_text(encoding='utf-8'))
 SATELLITES=[
     (area, names, json.loads((ROOT/f'data/terrain/atlas/{area}-satellite.json').read_text(encoding='utf-8')))
-    for area, names in [('kegety', ('Кегеты', 'Kegety')), ('chunkurchak', ('Чункурчак', 'Chunkurchak'))]
+    for area, names in [
+        ('kegety', ('Кегеты', 'Kegety')),
+        ('chunkurchak', ('Чункурчак', 'Chunkurchak')),
+        ('alaarcha', ('Ала-Арча', 'Ala-Archa')),
+    ]
 ]
 
 
