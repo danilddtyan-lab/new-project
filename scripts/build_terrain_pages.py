@@ -13,6 +13,27 @@ TEXT={
 
 CYCLE_DATA=json.loads((ROOT/'data/terrain/cycling-routes.geojson').read_text(encoding='utf-8'))
 CYCLE_COUNT=len(CYCLE_DATA['features'])
+CAMPS=json.loads((ROOT/'data/terrain/kegety-camps.geojson').read_text(encoding='utf-8'))
+
+
+def render_camps(lang):
+    rows=[]
+    for camp in CAMPS['features']:
+        data=camp['properties']
+        lon,lat=camp['geometry']['coordinates']
+        name=data['mappedName']
+        if not name:
+            name=('Дикая стоянка' if data['backcountry'] else 'Место для палатки') if lang=='ru' else (
+                'Backcountry campsite' if data['backcountry'] else 'Tent site')
+        title=f'{escape(name)} · {lat:.5f}, {lon:.5f}'
+        updated=('Правка OSM' if lang=='ru' else 'OSM edit') + ' ' + escape(data['updated'])
+        if data['elevation'] is not None:
+            height=f'{data["elevation"]:,}'.replace(',',' ') if lang=='ru' else f'{data["elevation"]:,}'
+            updated+=' · '+height+(' м по OSM' if lang=='ru' else ' m in OSM')
+        rows.append(f'<li><button type="button" class="outline" data-camp-focus="{camp["id"]}" '
+                    f'disabled>{title}</button> '
+                    f'<a href="https://www.openstreetmap.org/node/{camp["id"]}">{updated}</a></li>')
+    return '\n'.join(rows)
 
 for lang, u in TEXT.items():
     root='./' if lang=='ru' else '../'
@@ -31,7 +52,6 @@ for lang, u in TEXT.items():
         data_note=('В проверенной выгрузке OSM пока нет веломаршрутов. Велодорожки показаны отдельно.' if lang=='ru' else 'The checked OSM snapshot contains no mapped cycling routes yet. Cycleways are shown separately.')
     other_lang='en' if lang=='ru' else 'ru'
     display_title='3D-карта Кыргызстана' if lang=='ru' else 'Kyrgyzstan 3D map'
-    loading='Загружаем подробную карту…' if lang=='ru' else 'Loading the detailed map…'
     retry='Повторить загрузку' if lang=='ru' else 'Try again'
     other_label='English version' if lang=='ru' else 'Русская версия'
     (ROOT/path).write_text(f'''<!doctype html>
@@ -48,15 +68,15 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=11">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=13">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
-<script defer src="{root}assets/js/terrain-places.js"></script>
+<script defer src="{root}assets/js/terrain-places.js?v=2"></script>
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=11"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=13"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -71,7 +91,8 @@ for lang, u in TEXT.items():
         <select data-terrain-area aria-describedby="terrain-area-note">
           <option value="overview">{'Радиус 300 км' if lang=='ru' else '300 km radius'}</option>
           <option value="chunkurchak">{'Чункурчак' if lang=='ru' else 'Chunkurchak'}</option>
-          <option value="kegety">{'Кегеты' if lang=='ru' else 'Kegety'}</option>
+          <option value="kegety">{'Кегеты · ущелье' if lang=='ru' else 'Kegety Gorge'}</option>
+          <option value="kegetyPass">{'Кегеты · перевал' if lang=='ru' else 'Kegety Pass'}</option>
           <option value="ortosai">{'Ортосайские холмы' if lang=='ru' else 'Orto-Sai hills'}</option>
           <option value="alaarcha">{'Ала-Арча' if lang=='ru' else 'Ala-Archa'}</option>
           <option value="songkul">{'Сон-Куль' if lang=='ru' else 'Song-Kul'}</option>
@@ -82,24 +103,44 @@ for lang, u in TEXT.items():
       <a class="outline terrain-gpx-link" href="#terrain-gpx">{'Загрузить GPX' if lang=='ru' else 'Load GPX'}</a>
     </div>
     <div class="terrain-atlas" id="terrain-atlas" data-atlas data-state="loading">
+      <img class="terrain-atlas-preview" data-atlas-preview
+        src="{root}data/terrain/atlas/overview.webp" width="720" height="710" decoding="async"
+        alt="{'Рельеф в радиусе 300 км от Бишкека' if lang=='ru' else 'Relief overview within 300 km of Bishkek'}">
       <div class="terrain-atlas-map" data-atlas-map></div>
       <div class="terrain-atlas-progress">
-        <p data-atlas-status role="status">{loading}</p>
+        <p data-atlas-status role="status"></p>
         <button class="solid" type="button" data-atlas-retry hidden>{retry}</button>
-        <noscript>{u["js"]}</noscript>
+        <noscript>{'Показан статичный рельеф. Для интерактивной карты нужен JavaScript.' if lang=='ru' else 'Static relief preview. Interactive controls need JavaScript.'}</noscript>
       </div>
       <div class="terrain-controls terrain-atlas-actions" data-atlas-actions hidden>
-        <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>{'3D-рельеф' if lang=='ru' else '3D terrain'}</button>
+        <select data-atlas-view hidden aria-label="{'Оформление рельефа' if lang=='ru' else 'Terrain styling'}">
+          <option value="relief">{'Рельеф' if lang=='ru' else 'Relief'}</option>
+          <option value="heights">{'Высоты' if lang=='ru' else 'Elevations'}</option>
+        </select>
+        <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>{'Наклон' if lang=='ru' else 'Tilt'}</button>
         <button type="button" class="outline" data-atlas-fit disabled>{'Показать трек' if lang=='ru' else 'Fit to track'}</button>
       </div>
     </div>
     <div class="terrain-below">
+      <section class="terrain-place" data-kegety-pilot hidden aria-labelledby="terrain-place-title">
+        <div>
+          <h2 id="terrain-place-title">{'Перевал Кегеты' if lang=='ru' else 'Kegety Pass'}</h2>
+          <p class="terrain-place-height">{'≈3 780 м' if lang=='ru' else '≈3,780 m'}</p>
+          <p class="terrain-meta">{'Высота по модели рельефа.' if lang=='ru' else 'Elevation from the terrain model.'}
+            <a href="https://kyrgyzmap.com/{'ru/place/kegeti-pass-ru/' if lang=='ru' else 'place/kegeti-pass/'}">{'Место на KyrgyzMap' if lang=='ru' else 'Place on KyrgyzMap'}</a></p>
+        </div>
+        <div class="terrain-place-actions">
+          <button class="solid" data-kegety-focus type="button">{'К перевалу' if lang=='ru' else 'Focus on the pass'}</button>
+          <button class="outline" data-kegety-flight type="button" disabled>{'Облёт перевала' if lang=='ru' else 'Fly to the pass'}</button>
+        </div>
+      </section>
       <p class="terrain-meta">{'Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.' if lang=='ru' else 'Drag the map, or use the arrow keys when it has focus. Pinch or use + and − to zoom. Tap a path for details.'}</p>
       <details class="terrain-layer-options">
         <summary>{'Слои, обозначения и проезд' if lang=='ru' else 'Layers, legend and access'}</summary>
         <ul class="terrain-key" aria-label="{'Условные обозначения' if lang=='ru' else 'Map legend'}">
           <li><i class="key-water" aria-hidden="true"></i>{'Вода' if lang=='ru' else 'Water'}</li>
           <li><i class="key-road" aria-hidden="true"></i>{'Дороги' if lang=='ru' else 'Roads'}</li>
+          <li><i class="key-unpaved" aria-hidden="true"></i>{'Грунтовые проезды' if lang=='ru' else 'Unpaved tracks'}</li>
           <li><i class="key-path" aria-hidden="true"></i>{'Тропы' if lang=='ru' else 'Paths'}</li>
           <li><i class="key-cycle" aria-hidden="true"></i>{'Велодорожки' if lang=='ru' else 'Cycleways'}</li>
           <li><i class="key-network" aria-hidden="true"></i>{'Веломаршруты OSM' if lang=='ru' else 'OSM cycling routes'}</li>
@@ -110,6 +151,7 @@ for lang, u in TEXT.items():
         </ul>
         <div class="terrain-layer-toggles">
           <label><input type="checkbox" data-map-layer="trails" checked> {'Тропы и полевые проезды' if lang=='ru' else 'Paths and tracks'}</label>
+          <label><input type="checkbox" data-map-layer="camps" checked> {'Места для палатки в Кегеты' if lang=='ru' else 'Tent sites in Kegety'}</label>
           <label><input type="checkbox" data-map-layer="labels" checked> {'Названия мест и дорог' if lang=='ru' else 'Place and road labels'}</label>
           <label><input type="checkbox" data-map-layer="cycle" checked> {'Велодорожки и веломаршруты OSM' if lang=='ru' else 'Cycleways and OSM cycling routes'}</label>
         </div>
@@ -122,6 +164,12 @@ for lang, u in TEXT.items():
         <a href="https://www.openstreetmap.org/fixthemap">{'Исправить карту' if lang=='ru' else 'Report a map issue'}</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
       </p>
+      <details class="terrain-guide-list terrain-camps">
+        <summary>{'Места для палатки в Кегеты' if lang=='ru' else 'Tent sites in Kegety'}</summary>
+        <p class="terrain-meta">{'Источник — OpenStreetMap. Для указанных мест доступ, вода и разрешение на ночёвку не подтверждены. Проверено по карте 3 декабря 2026.' if lang=='ru' else 'Source: OpenStreetMap. Access, water and permission to camp are unconfirmed. Map checked 3 December 2026.'}</p>
+        <ul>{render_camps(lang)}</ul>
+        <p class="terrain-meta"><a href="https://too.kg/kegety/">{'Заметки о кемпинге в ущелье' if lang=='ru' else 'Camping notes for the gorge (RU)'}</a></p>
+      </details>
     <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
       <h2 id="terrain-gpx-title">{'Ваш маршрут GPX' if lang=='ru' else 'Your GPX track'}</h2>
       <label class="terrain-file">{u["file"]}<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>

@@ -12,15 +12,15 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <link rel="stylesheet" href="./assets/css/route-guide.css">
-<link rel="stylesheet" href="./assets/css/terrain-map.css?v=11">
+<link rel="stylesheet" href="./assets/css/terrain-map.css?v=13">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
 <script defer src="./assets/js/elevation-profile.js?v=4"></script>
-<script defer src="./assets/js/terrain-places.js"></script>
+<script defer src="./assets/js/terrain-places.js?v=2"></script>
 <script defer src="./assets/js/terrain-tiles.js"></script>
 <script defer src="./assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=11"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=13"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=1">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -46,7 +46,8 @@
         <select data-terrain-area aria-describedby="terrain-area-note">
           <option value="overview">Радиус 300 км</option>
           <option value="chunkurchak">Чункурчак</option>
-          <option value="kegety">Кегеты</option>
+          <option value="kegety">Кегеты · ущелье</option>
+          <option value="kegetyPass">Кегеты · перевал</option>
           <option value="ortosai">Ортосайские холмы</option>
           <option value="alaarcha">Ала-Арча</option>
           <option value="songkul">Сон-Куль</option>
@@ -57,24 +58,44 @@
       <a class="outline terrain-gpx-link" href="#terrain-gpx">Загрузить GPX</a>
     </div>
     <div class="terrain-atlas" id="terrain-atlas" data-atlas data-state="loading">
+      <img class="terrain-atlas-preview" data-atlas-preview
+        src="./data/terrain/atlas/overview.webp" width="720" height="710" decoding="async"
+        alt="Рельеф в радиусе 300 км от Бишкека">
       <div class="terrain-atlas-map" data-atlas-map></div>
       <div class="terrain-atlas-progress">
-        <p data-atlas-status role="status">Загружаем подробную карту…</p>
+        <p data-atlas-status role="status"></p>
         <button class="solid" type="button" data-atlas-retry hidden>Повторить загрузку</button>
-        <noscript>Для просмотра рельефа нужен JavaScript.</noscript>
+        <noscript>Показан статичный рельеф. Для интерактивной карты нужен JavaScript.</noscript>
       </div>
       <div class="terrain-controls terrain-atlas-actions" data-atlas-actions hidden>
-        <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>3D-рельеф</button>
+        <select data-atlas-view hidden aria-label="Оформление рельефа">
+          <option value="relief">Рельеф</option>
+          <option value="heights">Высоты</option>
+        </select>
+        <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>Наклон</button>
         <button type="button" class="outline" data-atlas-fit disabled>Показать трек</button>
       </div>
     </div>
     <div class="terrain-below">
+      <section class="terrain-place" data-kegety-pilot hidden aria-labelledby="terrain-place-title">
+        <div>
+          <h2 id="terrain-place-title">Перевал Кегеты</h2>
+          <p class="terrain-place-height">≈3 780 м</p>
+          <p class="terrain-meta">Высота по модели рельефа.
+            <a href="https://kyrgyzmap.com/ru/place/kegeti-pass-ru/">Место на KyrgyzMap</a></p>
+        </div>
+        <div class="terrain-place-actions">
+          <button class="solid" data-kegety-focus type="button">К перевалу</button>
+          <button class="outline" data-kegety-flight type="button" disabled>Облёт перевала</button>
+        </div>
+      </section>
       <p class="terrain-meta">Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.</p>
       <details class="terrain-layer-options">
         <summary>Слои, обозначения и проезд</summary>
         <ul class="terrain-key" aria-label="Условные обозначения">
           <li><i class="key-water" aria-hidden="true"></i>Вода</li>
           <li><i class="key-road" aria-hidden="true"></i>Дороги</li>
+          <li><i class="key-unpaved" aria-hidden="true"></i>Грунтовые проезды</li>
           <li><i class="key-path" aria-hidden="true"></i>Тропы</li>
           <li><i class="key-cycle" aria-hidden="true"></i>Велодорожки</li>
           <li><i class="key-network" aria-hidden="true"></i>Веломаршруты OSM</li>
@@ -85,6 +106,7 @@
         </ul>
         <div class="terrain-layer-toggles">
           <label><input type="checkbox" data-map-layer="trails" checked> Тропы и полевые проезды</label>
+          <label><input type="checkbox" data-map-layer="camps" checked> Места для палатки в Кегеты</label>
           <label><input type="checkbox" data-map-layer="labels" checked> Названия мест и дорог</label>
           <label><input type="checkbox" data-map-layer="cycle" checked> Велодорожки и веломаршруты OSM</label>
         </div>
@@ -97,6 +119,16 @@
         <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
       </p>
+      <details class="terrain-guide-list terrain-camps">
+        <summary>Места для палатки в Кегеты</summary>
+        <p class="terrain-meta">Источник — OpenStreetMap. Для указанных мест доступ, вода и разрешение на ночёвку не подтверждены. Проверено по карте 3 декабря 2026.</p>
+        <ul><li><button type="button" class="outline" data-camp-focus="5051347722" disabled>Camping · 42.55499, 75.11261</button> <a href="https://www.openstreetmap.org/node/5051347722">Правка OSM 2018-09-13</a></li>
+<li><button type="button" class="outline" data-camp-focus="5895468149" disabled>Дикая стоянка · 42.53125, 75.15209</button> <a href="https://www.openstreetmap.org/node/5895468149">Правка OSM 2023-07-19 · 2 725 м по OSM</a></li>
+<li><button type="button" class="outline" data-camp-focus="5782197164" disabled>Дикая стоянка · 42.52912, 75.15543</button> <a href="https://www.openstreetmap.org/node/5782197164">Правка OSM 2023-07-19 · 2 725 м по OSM</a></li>
+<li><button type="button" class="outline" data-camp-focus="5801796953" disabled>Место для палатки · 42.52606, 75.09778</button> <a href="https://www.openstreetmap.org/node/5801796953">Правка OSM 2018-08-01</a></li>
+<li><button type="button" class="outline" data-camp-focus="6485308317" disabled>Дикая стоянка · 42.52275, 75.14378</button> <a href="https://www.openstreetmap.org/node/6485308317">Правка OSM 2019-05-20</a></li></ul>
+        <p class="terrain-meta"><a href="https://too.kg/kegety/">Заметки о кемпинге в ущелье</a></p>
+      </details>
     <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
       <h2 id="terrain-gpx-title">Ваш маршрут GPX</h2>
       <label class="terrain-file">Показать свой GPX (до 3 МБ)<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>

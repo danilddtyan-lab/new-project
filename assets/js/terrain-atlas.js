@@ -7,12 +7,23 @@
   const container=view.querySelector('[data-atlas-map]'), info=view.querySelector('[data-atlas-status]');
   const tilt=view.querySelector('[data-atlas-tilt]'), fit=view.querySelector('[data-atlas-fit]');
   const root=view.dataset.root, en=document.documentElement.lang==='en';
+  const preview=view.querySelector('[data-atlas-preview]');
+  const pilot=view.querySelector('[data-kegety-pilot]');
+  const controls=view.querySelector('[data-atlas-view]');
+  const flight=view.querySelector('[data-kegety-flight]');
+  const campButtons=[...view.querySelectorAll('[data-camp-focus]')];
+  const tiltLite=matchMedia('(max-width: 600px)');
+  const pilotAreas=['kegety','kegetyPass'];
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const copy=en?{
     load:'Loading terrain, roads and place names…',
     fail:'The map could not load. You can still open a GPX file below.',
-    partial:'Some terrain or road tiles are unavailable.',
-    wayInfo:{trails:'Path',tracks:'Track',cycleways:'Cycleway',network:'Cycling route in OSM',mtb:'MTB route in OSM',
+    flat:'Elevation tiles are unavailable. Roads and your GPX remain available on the flat map.',
+    roadsOnly:'Road tiles are unavailable. You can still see terrain and load a GPX.',
+    preview:'Relief overview within 300 km of Bishkek',
+    previewKegety:'Relief of Kegety Gorge and the area around Kegety Pass',
+    camp:{site:'Tent site in OSM',backcountry:'Backcountry campsite in OSM',unknown:'Access, water and permission to camp are unconfirmed.',source:'OSM edit',unit:'m in OSM'},
+    wayInfo:{road:'Road',trails:'Path',tracks:'Track',cycleways:'Cycleway',network:'Cycling route in OSM',mtb:'MTB route in OSM',
       surface:'Surface',access:'Cycling access in OSM',unknown:'Not listed',
       yes:'Marked as allowed; verify locally',no:'Tagged as prohibited',limited:'Limited; verify locally',source:'Open OSM relation'},
     controls:{'NavigationControl.ZoomIn':'Zoom in','NavigationControl.ZoomOut':'Zoom out',
@@ -20,8 +31,12 @@
   }:{
     load:'Загружаем рельеф, дороги и названия мест…',
     fail:'Карта не загрузилась. Файл GPX можно открыть ниже.',
-    partial:'Часть плиток с рельефом или дорогами не загрузилась.',
-    wayInfo:{trails:'Тропа',tracks:'Полевой или служебный проезд',cycleways:'Велодорожка',network:'Веломаршрут в OSM',mtb:'MTB-маршрут в OSM',
+    flat:'Плитки высот недоступны. Дороги и ваш GPX доступны на плоской карте.',
+    roadsOnly:'Дороги не загрузились. Рельеф и импорт GPX доступны.',
+    preview:'Рельеф в радиусе 300 км от Бишкека',
+    previewKegety:'Рельеф ущелья и окрестностей перевала Кегеты',
+    camp:{site:'Место для палатки в OSM',backcountry:'Дикая стоянка в OSM',unknown:'Доступ, вода и разрешение на ночёвку не подтверждены.',source:'Правка OSM',unit:'м по OSM'},
+    wayInfo:{road:'Дорога',trails:'Тропа',tracks:'Полевой или служебный проезд',cycleways:'Велодорожка',network:'Веломаршрут в OSM',mtb:'MTB-маршрут в OSM',
       surface:'Покрытие',access:'Проезд на велосипеде в OSM',unknown:'Не указано',
       yes:'Отмечен как разрешённый; проверьте на месте',no:'Отмечен как запрещённый',limited:'Есть ограничения; проверьте на месте',source:'Открыть маршрут в OSM'},
     controls:{'NavigationControl.ZoomIn':'Приблизить','NavigationControl.ZoomOut':'Отдалить',
@@ -38,14 +53,15 @@
   const empty=()=>({type:'FeatureCollection',features:[]});
   const geo=(type,coordinates)=>({type:'Feature',properties:{},geometry:{type,coordinates}});
   const coll=features=>({type:'FeatureCollection',features});
+  const asset=path=>new URL(path,new URL(root,document.baseURI)).href;
   const area=view.querySelector('[data-terrain-area]');
   const areaFromUrl=new URLSearchParams(location.search).get('area');
   if ([...area.options].some(option=>option.value===areaFromUrl)) area.value=areaFromUrl;
   const layerControls=[...view.querySelectorAll('[data-map-layer]')];
   const layersFor={trails:['trails','tracks'],cycle:['cycleways','bike-route-base','bike-route','mtb-route'],
-    labels:['city-names','village-names','lake-names','river-names','road-numbers','street-names']};
-  const inspected=['bike-route','mtb-route','cycleways','trails','tracks'];
-  let markers=[], popup;
+    camps:['camps-icon'],labels:['city-names','village-names','lake-names','river-names','road-numbers','street-names']};
+  const inspected=['bike-route','mtb-route','cycleways','trails','tracks','roads-local','roads-main'];
+  let markers=[], popup, contours=false, failedSources=new Set();
   let map, opening=false, loaded=false, run=0, track=empty(), current=null, climb=[], fitPending=false;
   const rendererFiles=new Map();
   function loadRendererFile(origin,ext,timeoutMs){
@@ -148,30 +164,34 @@
       version:8,
       sources:{
         base:{type:'vector',url:config.base},
-        'cycle-net':{type:'geojson',data:new URL('data/terrain/cycling-routes.geojson',new URL(root,document.baseURI)).href},
+        'cycle-net':{type:'geojson',data:asset('data/terrain/cycling-routes.geojson')},
+        camps:{type:'geojson',data:asset('data/terrain/kegety-camps.geojson')},
         terrain:{type:'raster-dem',url:config.elevation,encoding:'terrarium',tileSize:512,maxzoom:12},
         relief:{type:'raster-dem',url:config.elevation,encoding:'terrarium',tileSize:512,maxzoom:12},
         boundary:{type:'geojson',data:ring()},
         gpx:{type:'geojson',data:empty()},'gpx-climb':{type:'geojson',data:empty()},'gpx-current':{type:'geojson',data:empty()}
       },
-      terrain:{source:'terrain',exaggeration:1.55},
+      terrain:{source:'terrain',exaggeration:1.32},
       layers:[
         {id:'land',type:'background',paint:{'background-color':'#eeede1'}},
         {id:'elevation-colors',type:'color-relief',source:'relief',paint:{
           'color-relief-color':['interpolate',['linear'],['elevation'],
-            300,'#b3cfa3',1000,'#c7d7ac',2100,'#dfd0a2',3000,'#c7aa82',4000,'#e6e3d8',5000,'#f3f6f7'],
-          'color-relief-opacity':.88
+            300,'#b4caa4',1200,'#becda7',1900,'#d0d1a9',2400,'#dfd1aa',3000,'#caba9b',3650,'#b9b1a3',4300,'#e1ded4',4900,'#f3f3ec'],
+          'color-relief-opacity':.96
         }},
         vector('woods','land','fill',{'fill-color':'#b8c5a4','fill-opacity':.6},{filter:kinds('forest','scrub')}),
         vector('lakes','water_polygons','fill',{'fill-color':'#79b9ca'},{filter:kinds('water','river','reservoir','basin')}),
         vector('glaciers','water_polygons','fill',{'fill-color':'#eff4f4'},{filter:kinds('glacier')}),
-        {id:'slope',type:'hillshade',source:'relief',paint:{'hillshade-shadow-color':'#34454c','hillshade-highlight-color':'#fbf8e6','hillshade-exaggeration':.42}},
+        {id:'slope',type:'hillshade',source:'relief',paint:{'hillshade-illumination-direction':315, 'hillshade-illumination-anchor':'map',
+          'hillshade-shadow-color':'#293c41','hillshade-highlight-color':'#fff5d8','hillshade-accent-color':'#817a68',
+          'hillshade-exaggeration':['interpolate',['linear'],['zoom'],5,.32,11,.53]}},
         vector('rivers','water_lines','line',{'line-color':'#4e8eaa','line-width':1.2},{minzoom:9,filter:kinds('river','canal')}),
         line('roads-main-case',8,mainRoads,'#f9f5e7',['interpolate',['linear'],['zoom'],8,1.6,14,4.6]),
         line('roads-main',7,mainRoads,'#77513c',['interpolate',['linear'],['zoom'],7,.65,14,2.4]),
-        line('roads-local',10,localRoads,'#8c694d',['interpolate',['linear'],['zoom'],10,.45,16,2.5]),
-        line('tracks',10,kinds('track'),'#815f3b',['interpolate',['linear'],['zoom'],10,0.65,11,1.65],{'line-dasharray':[4,1.8]}),
-        line('trails',10,kinds('path','footway','bridleway','steps'),'#2b6744',['interpolate',['linear'],['zoom'],10,0.55,11,1.45],{'line-dasharray':[1.6,2.4]}),
+        line('roads-local-case',10,localRoads,'#fff5dc',['interpolate',['linear'],['zoom'],10,1.8,15,4]),
+        line('roads-local',10,localRoads,'#60402c',['interpolate',['linear'],['zoom'],10,.95,15,2.6]),
+        line('tracks',10,kinds('track'),'#714c2d',['interpolate',['linear'],['zoom'],10,.85,12,2.2],{'line-dasharray':[3.7,1.8]}),
+        line('trails',10,kinds('path','footway','bridleway','steps'),'#185747',['interpolate',['linear'],['zoom'],10,.75,12,1.95],{'line-dasharray':[.6,2.5]}),
         line('cycleways',10,kinds('cycleway'),'#056b87',['interpolate',['linear'],['zoom'],10,1.2,15,2.9]),
         {id:'bike-route-base',type:'line',source:'cycle-net',minzoom:7,
           paint:{'line-color':'#fff','line-width':5,'line-opacity':.82}},
@@ -191,6 +211,10 @@
         label('street-names','street_labels',12.5,placeName,11,'#4c3b30',
           {'symbol-placement':'line','symbol-spacing':240},localRoads),
 
+        {id:'camps-icon',type:'symbol',source:'camps',minzoom:10.7,layout:{
+          'text-field':'▲','text-font':['Arial','sans-serif'],'text-size':20,
+          'text-allow-overlap':false,'text-padding':6
+        },paint:{'text-color':'#285c46','text-halo-color':'#fffaf0','text-halo-width':2}},
         {id:'coverage',type:'line',source:'boundary',paint:{'line-color':'#19444d','line-width':1.8,'line-dasharray':[5,3]}},
         {id:'gpx-border',type:'line',source:'gpx',paint:{'line-color':'#fff','line-width':6}},
         {id:'gpx-line',type:'line',source:'gpx',paint:{'line-color':'#bb432d','line-width':3.3}},
@@ -206,14 +230,38 @@
     }
     popup?.remove();popup=null;
   }
+  function showCamp(feature){
+    const props=feature.properties||{};
+    popup?.remove();
+    const box=document.createElement('div');
+    box.className='terrain-way-info';
+    const heading=document.createElement('strong');
+    heading.textContent=props.mappedName||(props.backcountry?copy.camp.backcountry:copy.camp.site);
+    const message=document.createElement('p');
+    message.textContent=copy.camp.unknown;
+    const source=document.createElement('a');
+    source.href='https://www.openstreetmap.org/node/'+feature.id;
+    source.textContent=copy.camp.source+' '+props.updated;
+    box.append(heading,message);
+    if(Number.isFinite(props.elevation)){
+      const elevation=document.createElement('p');
+      elevation.textContent=props.elevation.toLocaleString(en?'en':'ru')+' '+copy.camp.unit;
+      box.append(elevation);
+    }
+    box.append(source);
+    popup=new maplibregl.Popup({maxWidth:'265px'}).setLngLat(feature.geometry.coordinates).setDOMContent(box).addTo(map);
+  }
   function inspectWay(event){
     const p=event.point;
-    const matches=map.queryRenderedFeatures([[p.x-8,p.y-8],[p.x+8,p.y+8]],{layers:inspected});
+    const tapArea=[[p.x-12,p.y-12],[p.x+12,p.y+12]];
+    const camp=map.queryRenderedFeatures(tapArea,{layers:['camps-icon']})[0];
+    if(camp){showCamp(camp);return;}
+    const matches=map.queryRenderedFeatures(tapArea,{layers:inspected});
     const feature=inspected.map(id=>matches.find(f=>f.layer.id===id)).find(Boolean);
     popup?.remove();popup=null;
     if(!feature)return;
     const props=feature.properties||{}, id=feature.layer.id, dictionary=copy.wayInfo;
-    const type=dictionary[id==='bike-route'?'network':id==='mtb-route'?'mtb':id];
+    const type=dictionary[id==='bike-route'?'network':id==='mtb-route'?'mtb':id.startsWith('roads-')?'road':id];
     const name=(en?props.name_en||props['name:en']:props.name_ru||props['name:ru'])||props.name||props.ref;
     const box=document.createElement('div');box.className='terrain-way-info';
     const title=document.createElement('strong');
@@ -240,12 +288,57 @@
   function setState(state,text=''){
     panel.dataset.state=state;
     container.setAttribute('aria-busy',String(state==='loading'));
-    retry.hidden=state!=='error';
+    retry.hidden=!['error','degraded'].includes(state);
     actions.hidden=state==='loading'||state==='error';
+    flight.disabled=!loaded||!map?.getTerrain();
+    for(const button of campButtons)button.disabled=!loaded;
     info.textContent=text;
   }
+  function updatePilot(){
+    const local=pilotAreas.includes(area.value);
+    pilot.hidden=!local;
+    controls.hidden=!local;
+    preview.src=asset('data/terrain/atlas/'+(local?'kegety':'overview')+'.webp');
+    preview.alt=local?copy.previewKegety:copy.preview;
+    preview.classList.toggle('is-kegety',local);
+    if(loaded)updateContours();
+  }
+  function updateContours(){
+    if(!loaded)return;
+    const show=pilotAreas.includes(area.value)&&controls.value==='heights';
+    if(show&&!contours){
+      map.addSource('kegety-contours',{type:'geojson',data:asset('data/terrain/atlas/kegety-contours.geojson')});
+      map.addLayer({id:'kegety-contours',type:'line',source:'kegety-contours',minzoom:10,paint:{
+        'line-color':'#715334','line-opacity':.57,'line-width':1
+      }},'rivers');
+      map.addLayer({id:'kegety-heights',type:'symbol',source:'kegety-contours',minzoom:11,layout:{
+        'symbol-placement':'line','symbol-spacing':440,'text-field':['to-string',['get','metres']],
+        'text-font':['Arial','sans-serif'],'text-size':11,'text-padding':5
+      },paint:{'text-color':'#513a27','text-halo-color':'#fff5dc','text-halo-width':1.3}},'city-names');
+      contours=true;
+    }
+    if(contours)for(const id of ['kegety-contours','kegety-heights'])map.setLayoutProperty(id,'visibility',show?'visible':'none');
+  }
+  function sourceFailure(event){
+    if(!event.sourceId)return;
+    if(event.sourceId==='base')failedSources.add('roads');
+    if(event.sourceId==='terrain'||event.sourceId==='relief')failedSources.add('elevation');
+    if(loaded&&failedSources.size)degrade();
+  }
+  function degrade(){
+    const flat=failedSources.has('elevation');
+    if(flat&&map.getTerrain()){
+      map.setTerrain(null);
+      for(const id of ['slope','elevation-colors'])map.setLayoutProperty(id,'visibility','none');
+      map.setPitch(0);
+      tilt.disabled=true;
+    }
+    if(failedSources.size===2){fail();return;}
+    setState('degraded',flat?copy.flat:copy.roadsOnly);
+  }
   function fail(){
-    run++;loaded=false;opening=false;
+    run++;loaded=false;opening=false;contours=false;failedSources=new Set();
+    tilt.disabled=false;
     popup?.remove();popup=null;
     markers.forEach(m=>m.remove());markers=[];
     map?.remove();map=null;
@@ -280,19 +373,23 @@
         if(document.fullscreenEnabled)map.addControl(new maplibregl.FullscreenControl({container:panel}),'top-right');
         map.addControl(new maplibregl.ScaleControl({maxWidth:85,unit:'metric'}),'bottom-left');
         map.scrollZoom.disable();
-        map.once('load',()=>{
+        // Allow interaction once the style is ready. A single slow tile should
+        // neither delay the GPX controls nor leave the live map behind a scrim.
+        map.once('style.load',()=>{
           if(token!==run)return;
           clearTimeout(timer);loaded=true;opening=false;
           setState('ready');
           const id=Object.hasOwn(terrainPlaces,area.value)?area.value:'overview';
-          view.classList.add('atlas-active');map.resize();showArea(id,true);showTrack();applyLayers();
+          view.classList.add('atlas-active');map.resize();showArea(id,true);showTrack();applyLayers();updatePilot();
+          if(failedSources.size)degrade();
+          if(!loaded)return;
           if(fitPending)fitTrack();
           map.on('click',inspectWay);
           for(const [id,preset] of Object.entries(terrainPlaces)){
             if(!preset.label)continue;
             const label=document.createElement('span');
             label.className='terrain-atlas-pin';
-            label.textContent=preset.label[en?1:0];
+            label.textContent=preset.label[en?1:0]+(id==='kegetyPass'?(en?' · ≈3,780 m':' · ≈3 780 м'):'');
             label.dataset.atlasPin=id;
             markers.push(new maplibregl.Marker({element:label,anchor:'bottom',offset:[0,-5]}).setLngLat(preset.center).addTo(map));
           }
@@ -306,16 +403,48 @@
           map.on('zoom',showPins);showPins();
           map.getCanvas().setAttribute('aria-label',en?'Interactive 3D terrain and roads':'Интерактивная 3D-карта с дорогами');
         });
-        map.on('error',()=>{
+        map.on('error',event=>{
           if(token!==run)return;
-          if(loaded)setState('partial',copy.partial);
+          sourceFailure(event);
         });
         map.on('pitchend',()=>tilt.setAttribute('aria-pressed',String(map.getPitch()>0)));
         map.getCanvas().addEventListener('webglcontextlost',()=>{if(token===run)fail();});
       }catch{clearTimeout(timer);if(token===run)fail();}
     })();
   }
-  retry.addEventListener('click',open);
+  retry.addEventListener('click',()=>{
+    if(loaded)fail();
+    open();
+  });
+  controls.addEventListener('change',updateContours);
+  for(const button of campButtons){
+    button.addEventListener('click',async()=>{
+      if(!loaded)return;
+      const currentMap=map;
+      const data=await currentMap.getSource('camps').getData().catch(()=>null);
+      if(!data||!loaded||currentMap!==map)return;
+      const site=data.features.find(feature=>String(feature.id)===button.dataset.campFocus);
+      if(!site)return;
+      const layer=layerControls.find(input=>input.dataset.mapLayer==='camps');
+      layer.checked=true;
+      applyLayers();
+      area.value='kegety';
+      syncAreaUrl();updatePilot();
+      map.easeTo({center:site.geometry.coordinates,zoom:13,duration:reduce.matches?0:620});
+      showCamp(site);
+      panel.scrollIntoView({block:'center',behavior:'instant'});
+    });
+  }
+  view.querySelector('[data-kegety-focus]').addEventListener('click',()=>{
+    area.value='kegetyPass';syncAreaUrl();updatePilot();if(loaded)showArea(area.value);
+  });
+  flight.addEventListener('click',()=>{
+    if(!loaded||!map.getTerrain())return;
+    area.value='kegetyPass';syncAreaUrl();updatePilot();
+    const target={center:terrainPlaces.kegetyPass.center,zoom:12.4,bearing:-23,pitch:tiltLite.matches?43:60};
+    if(reduce.matches)map.jumpTo(target);
+    else map.flyTo({...target,duration:2300,curve:1.2});
+  });
   tilt.addEventListener('click',()=>map?.easeTo({pitch:map.getPitch()>0?0:46,duration:reduce.matches?0:430}));
   function fitTrack(){
     if(!loaded){fitPending=true;return;}
@@ -345,9 +474,16 @@
     area.value=id;
     if(id==='overview'){showOverview(first);return;}
     const preset=terrainPlaces[id],bounds=preset?.atlasBounds||preset?.bounds;
+    const flat=failedSources.has('elevation');
+    const angle=flat?0:tiltLite.matches?41:56;
+    if(id==='kegetyPass'){
+      map.easeTo({center:preset.center,zoom:12.4,pitch:angle,bearing:-23,duration:first||reduce.matches?0:650});
+      return;
+    }
     if(bounds){
       const [w,s,e,n]=bounds;
-      map.fitBounds([[w,s],[e,n]],{padding:22,maxZoom:13,duration:first||reduce.matches?0:650});
+      map.fitBounds([[w,s],[e,n]],{padding:22,maxZoom:13,duration:first||reduce.matches?0:650,
+        ...(id==='kegety'?{pitch:angle,bearing:-23}:{})});
     }else if(preset?.center){
       if(first)map.jumpTo({center:preset.center,zoom:preset.zoom});
       else camera(preset.center,preset.zoom);
@@ -364,8 +500,9 @@
       destination.search=url.search;destination.hash=url.hash;language.href=destination.href;
     }
   }
-  area.addEventListener('change',()=>{syncAreaUrl();if(loaded)showArea(area.value);});
+  area.addEventListener('change',()=>{syncAreaUrl();updatePilot();if(loaded)showArea(area.value);});
   window.addEventListener('hashchange',syncAreaUrl);
   syncAreaUrl();
+  updatePilot();
   open();
 })();
