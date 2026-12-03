@@ -3,20 +3,24 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Бишкек и горы · 3D-карта | Велобюро</title>
 <meta name="description" content="Реальный рельеф в радиусе 300 км от центра Бишкека. Откройте свой GPX, чтобы увидеть высоты и примерный набор на маршруте. Карта не заменяет навигацию.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D-карта Кыргызстана | Велобюро">
+<meta property="og:description" content="Реальный рельеф в радиусе 300 км от центра Бишкека. Откройте свой GPX, чтобы увидеть высоты и примерный набор на маршруте. Карта не заменяет навигацию.">
+<meta property="og:url" content="https://danilddtyan-lab.github.io/new-project/map.html">
 <link rel="canonical" href="https://danilddtyan-lab.github.io/new-project/map.html">
 <link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/map.html">
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <link rel="stylesheet" href="./assets/css/route-guide.css">
-<link rel="stylesheet" href="./assets/css/terrain-map.css?v=10">
+<link rel="stylesheet" href="./assets/css/terrain-map.css?v=11">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
 <script defer src="./assets/js/elevation-profile.js?v=3"></script>
 <script defer src="./assets/js/terrain-places.js"></script>
 <script defer src="./assets/js/terrain-tiles.js"></script>
-<script defer src="./assets/js/terrain-map.js?v=9"></script>
+<script defer src="./assets/js/terrain-profile.js?v=1"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=10"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=11"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=1">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -33,13 +37,10 @@
   </nav>
 </header>
 <main id="main-content" class="route-guide terrain-guide" tabindex="-1">
-<header class="route-guide-intro"><h1>Бишкек и горы · 3D-карта</h1><p>Рельеф, дороги и тропы в радиусе 300 км от Бишкека. Профиль высот по вашему GPX.</p></header>
-<section class="terrain-map" data-terrain-map data-root="./" aria-label="Бишкек и горы · 3D-карта">
-  <button type="button" data-action="activate" class="solid" hidden>Открыть рельеф</button>
-  <div class="terrain-panel" hidden>
+<header class="route-guide-intro"><h1>3D-карта Кыргызстана</h1><p>Рельеф, дороги и тропы в радиусе 300 км от Бишкека. Профиль высот по вашему GPX.</p></header>
+<section class="terrain-map" data-terrain-map data-root="./" aria-label="3D-карта Кыргызстана">
+  <div class="terrain-panel">
     <div class="terrain-mode">
-      <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">Подробная карта</button>
-      <a class="outline terrain-gpx-link" href="#terrain-gpx">Загрузить GPX</a>
       <label class="terrain-area">
         <span>Район</span>
         <select data-terrain-area aria-describedby="terrain-area-note">
@@ -50,19 +51,25 @@
           <option value="alaarcha">Ала-Арча</option>
           <option value="songkul">Сон-Куль</option>
           <option value="corridor">Кегеты → Сон-Куль (обзор)</option>
-          <option value="detail" disabled hidden>Участок на карте</option>
         </select>
       </label>
       <span id="terrain-area-note" hidden>Обзор района не показывает проверенный маршрут.</span>
-      <p class="terrain-meta" data-atlas-status role="status"></p>
+      <a class="outline terrain-gpx-link" href="#terrain-gpx">Загрузить GPX</a>
     </div>
-    <canvas width="900" height="500" role="img" aria-label="Интерактивный рельеф. Стрелки влево и вправо поворачивают вид." tabindex="0"></canvas>
-    <div id="terrain-atlas" data-atlas hidden>
+    <div class="terrain-atlas" id="terrain-atlas" data-atlas data-state="loading">
       <div class="terrain-atlas-map" data-atlas-map></div>
-      <div class="terrain-controls terrain-atlas-actions">
+      <div class="terrain-atlas-progress">
+        <p data-atlas-status role="status">Загружаем подробную карту…</p>
+        <button class="solid" type="button" data-atlas-retry hidden>Повторить загрузку</button>
+        <noscript>Для просмотра рельефа нужен JavaScript.</noscript>
+      </div>
+      <div class="terrain-controls terrain-atlas-actions" data-atlas-actions hidden>
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>3D-рельеф</button>
         <button type="button" class="outline" data-atlas-fit disabled>Показать трек</button>
       </div>
+    </div>
+    <div class="terrain-below">
+      <p class="terrain-meta">Перетаскивайте карту или перемещайте её стрелками, когда карта в фокусе. Приближайте щипком или кнопками + и −. Нажмите на линию проезда для подробностей.</p>
       <details class="terrain-layer-options">
         <summary>Слои, обозначения и проезд</summary>
         <ul class="terrain-key" aria-label="Условные обозначения">
@@ -78,6 +85,7 @@
         </ul>
         <div class="terrain-layer-toggles">
           <label><input type="checkbox" data-map-layer="trails" checked> Тропы и полевые проезды</label>
+          <label><input type="checkbox" data-map-layer="labels" checked> Названия мест и дорог</label>
           <label><input type="checkbox" data-map-layer="cycle" checked> Велодорожки и веломаршруты OSM</label>
         </div>
         <p class="terrain-meta">Нажмите на линию, чтобы узнать тип проезда. Название и покрытие показываются, если есть в источнике.</p>
@@ -89,24 +97,11 @@
         <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
       </p>
-    </div>
-    <p class="terrain-meta terrain-route-source" data-road-legend hidden>
-      Сплошные линии — дороги, пунктир — тропы. Покрытие и проезд не проверены на месте.
-      <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors · ODbL</a>
-    </p>
-    <p data-route-source hidden></p>
-    <div class="terrain-controls">
-      <button type="button" data-action="orbit" class="outline" aria-pressed="false">Запустить облёт</button>
-      <button type="button" data-action="flat" class="outline" aria-pressed="false">Вид сверху</button>
-      <button type="button" data-zoom="0.2" class="outline" aria-label="Приблизить">+</button>
-      <button type="button" data-zoom="-0.2" class="outline" aria-label="Отдалить">−</button>
-      <button type="button" data-action="detail" class="outline" aria-pressed="false">Детальный рельеф</button>
-    </div>
-    <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">Выбрать участок на карте</button>
     <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
       <h2 id="terrain-gpx-title">Ваш маршрут GPX</h2>
       <label class="terrain-file">Показать свой GPX (до 3 МБ)<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
       <p class="terrain-meta">Файл читается в браузере и никуда не отправляется.</p>
+      <p class="terrain-meta" role="status" data-terrain-status></p>
       <details class="terrain-preset-box">
         <summary>Привязать GPX к району</summary>
         <p class="terrain-meta">Выберите район и откройте свой GPX. После этого кнопка включает или скрывает трек. Одновременно показывается один маршрут; файлы остаются в браузере.</p>
@@ -141,16 +136,16 @@
         <ol data-climb-list></ol>
       </div>
     </section>
-  </div>
   <details class="terrain-guide-list">
     <summary>Веломаршруты с описанием</summary>
     <p class="terrain-meta">Откройте карточку, чтобы увидеть покрытие, набор и ссылку на исходный маршрут.</p>
     <ul><li><a href="./route-guides/bishkek-yntymak-loop.html">Кольцо к парку Ынтымак-2</a><p>11,3 км · Преимущественно асфальт</p><small>Набор: 100 м</small></li><li><a href="./route-guides/bishkek-flagpole.html">Кольцо к смотровой у флагштока</a><p>39,1 км · Асфальт и грунт</p><small>Набор: 500 м</small></li><li><a href="./route-guides/ortosai-hills.html">Кольцо по Ортосайским холмам</a><p>14 км · Грунт</p><small>Набор: 210 м</small></li><li><a href="./route-guides/chuy-ancient-cities.html">Городища Чуйской долины</a><p>157 км · 90,5 км грунта</p><small>Набор: 410 м</small></li><li><a href="./route-guides/suusamyr-kyzyl-oi.html">Суусамыр → Кожомкул → Кызыл-Ой</a><p>40,1 км · Асфальт и грунт</p><small>Набор: Не указан</small></li></ul>
   </details>
-  <p role="status" data-terrain-status></p><noscript>Для просмотра рельефа нужен JavaScript.</noscript>
   <details class="terrain-meta"><summary>О точности и источниках</summary>
-  <p>В режиме обзора сетка упрощена. Профиль считается по более частой сетке высот. Детали за пределами Бишкека подгружаются по мере просмотра. Небольшой шум сглаживается; значения ориентировочные. Данные высот: <a href="https://mapterhorn.com/attribution/">Mapterhorn · источники и лицензии</a>.</p>
+  <p>Детализация рельефа и подписи растут при приближении. Карта подгружает только видимые участки. Высоты и профиль ориентировочные. Данные высот: <a href="https://mapterhorn.com/attribution/">Mapterhorn · источники и лицензии</a>.</p>
   <p lang="en">Produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM-30.</p>
   <p><a href="./data/terrain/bishkek-detail/ATTRIBUTION.md">Подробнее об источниках высот</a></p></details>
+    </div>
+  </div>
 </section></main><footer><a href="./routes.html">Маршруты</a></footer>
 </body></html>
