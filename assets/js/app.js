@@ -25,7 +25,7 @@ const frameWords = frameEnglish ? {
   weight:'Frame weight', tyre:'700C tyre clearance', checked:'Checked on', priceBasis:'Manufacturer price', rate:'exchange rate',
   archived:'Archived manufacturer price', save:'Save', add:'Compare', selected:'Selected',
   details:'Details', maker:'Manufacturer', noMatch:'No frames match. Try changing the filters.',
-  compare:'Frames selected', property:'Specification', material:'Material', use:'Use',
+  compare:'Frames selected', compareOne:'Add one more frame to compare.', compareLimit:'Limit: 3 frames. Remove one before adding another.', property:'Specification', material:'Material', use:'Use',
   region:'Brand region', elsewhere:'Other regions', website:'Website',
 } : {
   model:['модель','модели','моделей'], brand:['бренд','бренда','брендов'], all:'Все рамы',
@@ -35,7 +35,7 @@ const frameWords = frameEnglish ? {
   weight:'Вес рамы', tyre:'Покрышка 700C', checked:'Сверено', priceBasis:'цена производителя', rate:'курс на',
   archived:'архивная цена производителя', save:'В избранное', add:'Сравнить', selected:'В сравнении',
   details:'Подробнее', maker:'Производитель', noMatch:'Подходящих рам нет. Смените фильтры.',
-  compare:'Рам для сравнения', property:'Параметр', material:'Материал', use:'Назначение',
+  compare:'Рам для сравнения', compareOne:'Добавьте ещё одну раму, чтобы сравнить.', compareLimit:'Лимит: 3 рамы. Уберите одну из выбранных, чтобы добавить другую.', property:'Параметр', material:'Материал', use:'Назначение',
   region:'Регион бренда', elsewhere:'Другие регионы', website:'Сайт',
 };
 const catalogDate = date => frameEnglish ? frameDate.format(new Date(date+'T00:00:00Z')) : date.split('-').reverse().join('.');
@@ -98,8 +98,9 @@ function frameClearance(spec) {
 }
 
 function render(event) {
-  const focus = event?.target.closest?.('button[data-action]');
-  const focusData = focus?.dataset;
+  // Media can arrive after a keyboard user has entered the results.
+  const focusedCardAction = (event?.target || document.activeElement)?.closest?.('[data-action][data-frame]');
+  const focusData = focusedCardAction && get('grid').contains(focusedCardAction) ? focusedCardAction.dataset : null;
   const filters = [get('q'), get('material'), get('brand'), get('region'), get('sort')];
   const [query, frameMaterial, brand, region, sort] = filters.map(input => input.value.trim());
   const photosOnly = get('photos-only').checked;
@@ -155,9 +156,9 @@ function render(event) {
       ${description ? `<p>${escapeHtml(frameProse(description))}</p>` : ''}
       ${spec?.priceUsd ? `<p class="catalog-price">${dualPrice(spec.priceUsd,'USD')} <span>${frameWords.priceBasis}, ${frameWords.rate} ${rateDate}</span></p>` : details?.price ? `<p class="catalog-price">${escapeHtml(archivePrice(details.price))} <span>${frameWords.archived}</span></p>` : ''}
       <div class="card-actions">
-        <button class="outline" type="button" data-action="save" data-frame="${id}" aria-label="${frameWords.save}: ${title}" aria-pressed="${starred}">${starred?'♥':'♡'}</button>
-        <button class="outline" type="button" data-action="compare" data-frame="${id}" aria-label="${frameWords.add}: ${title}" aria-pressed="${selected}" ${compared.size === 3 && !selected ? 'disabled' : ''}>${selected?frameWords.selected:frameWords.add}</button>
-        <a href="${escapeHtml(frameSpec(frame))}" aria-label="${frameWords.maker}: ${escapeHtml(frameName(frame.brand))}">${frameWords.details}</a>
+        <button class="outline" type="button" data-action="save" data-frame="${id}" aria-label="${frameWords.save}: ${title}" aria-pressed="${starred}"><span aria-hidden="true">${starred?'♥':'♡'}</span></button>
+        <button class="outline" type="button" data-action="compare" data-frame="${id}" aria-label="${frameWords.add}: ${title}" aria-pressed="${selected}" ${compared.size === 3 && !selected ? 'disabled' : ''}>${selected?'<span aria-hidden="true">✓</span> ':''}${frameWords.add}</button>
+        <a href="${escapeHtml(frameSpec(frame))}" data-action="manufacturer" data-frame="${id}" aria-label="${frameWords.details}: ${title} · ${frameWords.maker}">${frameWords.details}</a>
       </div>${renderMarketLink(frame.id)}</article>`;
     }).join('');
   }).join('');
@@ -165,10 +166,12 @@ function render(event) {
   get('compare-bar').hidden = !compared.size;
   get('compare-open').disabled = compared.size < 2;
   get('compare-count').textContent = frameWords.compare+': '+compared.size+' / 3';
+  const compareHelp = compared.size === 3 ? frameWords.compareLimit : compared.size === 1 ? frameWords.compareOne : '';
+  if (get('compare-help').textContent !== compareHelp) get('compare-help').textContent = compareHelp;
   if (focusData) {
-    const replacement = [...get('grid').querySelectorAll('button[data-action]')].find(button =>
+    const replacement = [...get('grid').querySelectorAll('[data-action][data-frame]')].find(button =>
       button.dataset.action === focusData.action && button.dataset.frame === focusData.frame);
-    (replacement || get('saved-toggle')).focus({preventScroll:true});
+    (replacement && !replacement.disabled ? replacement : get(savedOnly?'saved-toggle':'q')).focus({preventScroll:true});
   }
 }
 function refilter() {

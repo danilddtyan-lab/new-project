@@ -67,21 +67,34 @@ body footer { border-top:1px solid var(--hall-divider); }
   }
 }
 
-/* Endless schematic route texture. Real GPX and map layers are separate. */
+/* Hallmark v2 · common atlas ornament · decorative only, never a measured contour or route. */
+:root {
+  --hall-contour-rule: color-mix(in srgb,var(--red) 56%,var(--paper));
+  --hall-contour-image: url('../ui/terracotta-contours.svg?v=1');
+}
 body {
-  background-image:url('../ui/route-diagonal-tile.svg');
-  background-size:clamp(240px,36vw,384px) clamp(240px,36vw,384px);
-  background-repeat:repeat;
-  background-position:top left;
+  background-image:var(--hall-contour-image);
+  background-repeat:no-repeat;
+  background-size:clamp(260px,33vw,520px) auto;
+  background-position:right 80px;
   background-attachment:scroll;
 }
-@media (forced-colors:active) {
-  body { background-image:none; }
+body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after {
+  content:"";
+  display:block;
+  width:clamp(40px,8vw,92px);
+  height:2px;
+  margin-top:1rem;
+  background:var(--hall-contour-rule);
+  pointer-events:none;
 }
-@media(max-width:1309px){
-  body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after {
-    content:""; display:block; pointer-events:none; width:clamp(35px,10vw,76px); height:7px; margin:.8rem 0 0;
-    background:var(--red); opacity:.52;
-    clip-path:polygon(0 70%,20% 70%,32% 14%,51% 14%,66% 56%,84% 42%,100% 42%,100% 63%,85% 63%,65% 80%,49% 35%,33% 35%,21% 91%,0 91%);
+@media(max-width:760px) {
+  body {
+    background-size:210px auto;
+    background-position:right -64px top 100px;
   }
+}
+@media(forced-colors:active) {
+  body { background-image:none; }
+  body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after { display:none; }
 }
