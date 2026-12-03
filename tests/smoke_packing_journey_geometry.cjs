@@ -117,26 +117,32 @@ async function run(width,height,lang,reduce,failedRenderer=false){
   assert(finish.y>camp.position.y&&finish.y-camp.position.y<.22,'the camp keeps end-of-route altitude');
   assert.equal(flame.visible,false,'fire does not precede the pitching sequence');
   step(.925);
-  const chest=renderer.scene.getObjectByName('Packing chest');
-  const lid=renderer.scene.getObjectByName('Packing chest lid');
+  const rig=renderer.scene.getObjectByName('Loaded bicycle');
+  const flaps=rig.children.filter(part=>part.name==='Pannier flap');
   const lamp=renderer.scene.getObjectByName('Lantern');
-  assert(camp.visible && chest.visible);
+  assert(camp.visible && rig.visible);
+  assert.equal(flaps.length,2);
+  assert(flaps.every(flap=>Math.abs(flap.rotation.x)<.2));
   assert(!tent.visible && !lamp.visible);
   assert.equal(chapters[4].getAttribute('aria-current'),'step');
   assert.equal(chapters[3].getAttribute('aria-current'),undefined);
   for(let i=0;i<86;i++)step(.95);
-  assert(rainfly.visible && lid.rotation.x < -1.3);
+  assert(rainfly.visible && flaps.every(flap=>Math.abs(flap.rotation.x)>1.3));
   const raised=rainfly.geometry.getAttribute('position').getY(1);
   assert(raised>.01&&raised<1.10,'the fly fabric is only partly raised');
   for(let i=0;i<85;i++)step(.99);
   assert(!marker.visible); assert(camp.visible); assert(flame.visible);
   assert(lamp.visible && renderer.scene.getObjectByName('Enamel mug').visible);
+  const fireflies=renderer.scene.getObjectByName('Camp fireflies');
+  assert(fireflies.material.opacity>.75);
+  assert.equal(fireflies.geometry.getAttribute('position').count,width<600?9:20);
+  assert(renderer.scene.getObjectByName('Campfire smoke').material.opacity>0);
   assert(rainfly.geometry.getAttribute('position').getY(1)>1.10,'the fly reaches the pitched height');
   assert.equal(view.dataset.vbPhase,'camp');
   assert.match(root.querySelector('.vb-copy').querySelector('h2').textContent,lang==='ru'?/Ставим лагерь/:/Camp goes up/);
   assert.equal(root.querySelector('.vb-cta').getAttribute('href'),'#vb-contacts');
   // Verify shared camera framing and that route choice moves the clearing and its trail.
-  for(const [object,x,y,z] of [[tent,-.87,0,.62],[tent,.87,0,.62],[tent,0,1.14,.62],[flame,0,.42,0]]){
+  for(const [object,x,y,z] of [[tent,-.87,0,.62],[tent,.87,0,.62],[tent,0,1.14,.62],[flame,0,.42,0],[rig,.52,.67,0]]){
     const p=object.localToWorld(new T.Vector3(x,y,z)).project(renderer.camera);
     assert(Math.abs(p.x)<.94&&Math.abs(p.y)<.81,`framing at ${width}×${height}: ${p.toArray()}`);
   }
@@ -167,5 +173,5 @@ async function run(width,height,lang,reduce,failedRenderer=false){
     await run(390,844,lang,true);
     await run(390,844,lang,false,true);
   }
-  console.log('Three.js r128 geometry: RU/EN, four camera sizes, DEM geometry, draped dot, campsite altitude and pitching, reverse scroll, fallback and paused rendering');
+  console.log('Three.js r128 geometry: RU/EN, four camera sizes, DEM geometry, draped dot, campsite altitude, panniers, smoke and pitching, reverse scroll, fallback and paused rendering');
 })().catch(err=>{console.error(err);process.exitCode=1;});

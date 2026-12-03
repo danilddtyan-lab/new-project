@@ -255,10 +255,10 @@
     // X/Z points are editorial traces on the crop; never use them to navigate.
     const rides=[
       {color:terracotta,xy:[[-8,-7.0],[-5.7,-8.0],[-3.3,-7.5],[-.6,-7.2],[1.3,-6.8],[3.6,-5.7]]},
-      {color:'#285c4b',xy:[[-5.8,-7.4],[-3.9,-6.0],[-1.3,-4.7],[.1,-3.0],[.4,-1.0],[2.5,1.3]]},
-      {color:'#67415e',xy:[[-1.8,-7.2],[-2.8,-4.9],[-4.7,-1.5],[-4.0,1.3],[-2.3,3.8],[-1.4,6.7]]}
+      {color:'#b4583a',xy:[[-5.8,-7.4],[-3.9,-6.0],[-1.3,-4.7],[.1,-3.0],[.4,-1.0],[2.5,1.3]]},
+      {color:'#8f402b',xy:[[-1.8,-7.2],[-2.8,-4.9],[-4.7,-1.5],[-4.0,1.3],[-2.3,3.8],[-1.4,6.7]]}
     ];
-    const segments=mobile?144:192, radial=5;
+    const segments=mobile?240:380, radial=6;
     rides.forEach(ride=>{
       ride.curve=relief.routeCurve(ride.xy);
       ride.finish=ride.curve.getPointAt(1);
@@ -269,7 +269,8 @@
       ride.minHeight=Math.min(...ride.profile);
       ride.profileSpan=Math.max(50,Math.max(...ride.profile)-ride.minHeight);
       ride.light=new T.Group(); atlas.add(ride.light);
-      for(const [width,color,opacity,order] of [[.063,'#fdf4de',.88,3],[.039,ride.color,1,4]]) {
+      // Finer terracotta lines from v3, with a slightly wider outline on phones.
+      for(const [width,color,opacity,order] of [[mobile?.044:.034,'#fdf4de',.80,3],[mobile?.024:.017,ride.color,1,4]]) {
         const mat=new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false,toneMapped:false});
         const line=mesh(ride.light,new T.TubeGeometry(ride.curve,segments,width,radial,false),mat);
         line.renderOrder=order; line.userData.baseOpacity=opacity;

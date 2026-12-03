@@ -220,52 +220,72 @@
       }
       const sit=rod(camp,vector(.40,.14,1.36),vector(1.12,.14,1.22),.12,wood);
       sit.name='Fallen log beside the fire';
-      // The uploaded sequence starts at an open chest. Add its visible body
-      // and hinged lid so the shared origin for flying objects makes sense.
-      const chest=group(camp,'Packing chest'); chest.position.set(1.02,0,-.39);
-      const iron=surface('#37414a'),chestWood=surface('#825140');
-      const wallWide=new T.BoxGeometry(.57,.29,.055),wallDeep=new T.BoxGeometry(.055,.29,.37);
-      for(const z of [-.172,.172])add(chest,wallWide,chestWood,0,.16,z);
-      for(const x of [-.26,.26])add(chest,wallDeep,chestWood,x,.16,0);
-      add(chest,new T.BoxGeometry(.56,.043,.37),chestWood,0,.03,0);
-      const lid=group(chest,'Packing chest lid'); lid.position.set(0,.305,-.19);
-      add(lid,new T.BoxGeometry(.60,.049,.4),chestWood,0,0,.20);
-      for(const x of [-.19,.19])add(lid,new T.BoxGeometry(.042,.053,.40),iron,x,0,.2);
-      add(chest,new T.BoxGeometry(.08,.09,.035),iron,0,.23,.21);
+      // Stylised camping bike from v3. The opening still uses the original
+      // photograph; local attachment points below place the unpacking arcs.
+      const M={wine:surface('#6c2230'),wineLt:surface('#8c3043'),tire:surface('#14171b'),alu:surface('#b3b9bd',{metalness:.6,roughness:.4}),pink:surface('#e57d9d'),
+        iron:surface('#2a2e33',{metalness:.5,roughness:.5}),leather:surface('#5a3a24'),strap:surface('#d0b592')};
+      const rig=group(camp,'Loaded bicycle'); rig.position.set(1.2,0,-.45); rig.rotation.y=-.55;
+      const P=(x,y,z=0)=>vector(x,y,z);
+      for(const x of [-.52,.52]){add(rig,new T.TorusGeometry(.34,.017,6,32),M.tire,x,.34,0); add(rig,new T.CylinderGeometry(.03,.03,.07,8),M.alu,x,.34,0).rotation.x=Math.PI/2;}
+      for(const [p,q] of [[P(-.52,.34),P(-.04,.27)],[P(-.52,.34),P(-.2,.68)],[P(-.2,.68),P(-.04,.27)],[P(-.2,.68),P(.38,.65)],[P(.38,.65),P(-.04,.27)],[P(.38,.65),P(.52,.34)],[P(.38,.65),P(.36,.78)]])rod(rig,p,q,.015,M.wine);
+      rod(rig,P(.36,.78,-.21),P(.36,.78,.21),.012,M.alu); add(rig,new T.BoxGeometry(.22,.035,.09),M.leather,-.2,.71);
+      add(rig,new T.CylinderGeometry(.065,.065,.34,12),M.wineLt,.36,.88).rotation.x=Math.PI/2;
+      add(rig,new T.CylinderGeometry(.03,.03,.2,10),M.pink,.14,.5,.07);
+      rod(rig,P(-.52,.60,-.2),P(-.52,.60,.2),.012,M.alu);
+      const flaps=[];
+      for(const sd of [1,-1]){
+        add(rig,new T.BoxGeometry(.30,.34,.13),M.wine,-.52,.40,sd*.18); add(rig,new T.BoxGeometry(.02,.30,.14),M.strap,-.40,.40,sd*.18);
+        const fl=group(rig,'Pannier flap'); fl.position.set(-.52,.57,sd*.245);
+        add(fl,new T.BoxGeometry(.30,.02,.14),M.wineLt,0,0,-sd*.07); flaps.push([fl,sd]);
+      }
+      const toCamp=v=>v.clone().applyAxisAngle(up,rig.rotation.y).add(rig.position);
+      const mouthA=toCamp(P(-.52,.64,.18)), mouthB=toCamp(P(.36,.98,0));
 
-      // The lantern and mug come out last; the fire lights after it lands.
-      const lantern=group(camp,'Lantern'); const lamp=basic('#ffe2a8');
-      add(lantern,new T.CylinderGeometry(.06,.06,.16,10),lamp,0,.11); add(lantern,new T.CylinderGeometry(.07,.075,.025,10),iron,0,.02); add(lantern,new T.ConeGeometry(.08,.05,10),iron,0,.215);
+      const lantern=group(camp,'Lantern'), lamp=basic('#ffe2a8');
+      add(lantern,new T.CylinderGeometry(.06,.06,.16,10),lamp,0,.11); add(lantern,new T.CylinderGeometry(.07,.075,.025,10),M.iron,0,.02); add(lantern,new T.ConeGeometry(.08,.05,10),M.iron,0,.215);
       const lampLight=new T.PointLight(0xffb560,0,1.6,2); lampLight.position.set(0,.14,0); lantern.add(lampLight);
       const mug=group(camp,'Enamel mug'); add(mug,new T.CylinderGeometry(.045,.04,.07,12),surface('#e9e3d0'),0,.035); add(mug,new T.TorusGeometry(.026,.007,6,10),surface('#e9e3d0'),.05,.037,0);
-
-      const glowTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);
-        g.addColorStop(0,'#fff0c8ff');g.addColorStop(.3,'#ff9a40aa');g.addColorStop(1,'#ff6a2000');x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c);})();
+      const soft=(stops)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);stops.forEach(([o,col])=>g.addColorStop(o,col));x.fillStyle=g;x.fillRect(0,0,128,128);return new T.CanvasTexture(c);};
+      const glowTex=soft([[0,'#fff0c8ff'],[.3,'#ff9a40aa'],[1,'#ff6a2000']]), smokeTex=soft([[0,'#ffffffaa'],[1,'#ffffff00']]);
       const glowSprite=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:0}));
       glowSprite.position.set(0,.42,0); fire.add(glowSprite);
-      const puff=new T.Sprite(new T.SpriteMaterial({map:glowTex,blending:T.AdditiveBlending,transparent:true,depthWrite:false,toneMapped:false,opacity:0})); puff.position.set(1.02,.43,-.39); puff.visible=false; camp.add(puff);
+      // camp details: tripod with a hanging pot, smoke, boots by the door, fireflies
+      for(const an of [0,2.09,4.19])rod(fire,vector(Math.cos(an)*.36,0,Math.sin(an)*.36),vector(0,.95,0),.012,wood);
+      rod(fire,vector(0,.95,0),vector(0,.70,0),.006,M.iron);
+      add(fire,new T.CylinderGeometry(.095,.078,.105,12),M.iron,0,.64,0);
+      const smokeCount=mobile?3:6;
+      const smoke=Array.from({length:smokeCount},()=>{
+        const plume=new T.Sprite(new T.SpriteMaterial({map:smokeTex,color:'#8d939c',transparent:true,depthWrite:false,opacity:0}));
+        plume.name='Campfire smoke'; fire.add(plume); return plume;
+      });
+      for(const [x,r] of [[.30,.2],[.46,-.1]]){const bt=add(tent,new T.BoxGeometry(.085,.075,.17),M.leather,x,.04,.98); bt.rotation.y=r;}
+      const fireflyCount=mobile?9:20;
+      const ffPos=new Float32Array(fireflyCount*3), ffGeo=new T.BufferGeometry(); ffGeo.setAttribute('position',new T.BufferAttribute(ffPos,3));
+      const fireflies=new T.Points(ffGeo,new T.PointsMaterial({color:'#e6ff9c',size:.05,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending,toneMapped:false})); fireflies.frustumCulled=false; fireflies.name='Camp fireflies'; camp.add(fireflies);
 
-      const mouth=vector(1.02,.43,-.39), goal={tent:tent.position.clone(),kit:kit.position.clone(),fire:fire.position.clone(),log:sit.position.clone(),lantern:vector(1.18,.0,.22),mug:vector(.98,.0,1.0)};
+      const goal={tent:tent.position.clone(),kit:kit.position.clone(),fire:fire.position.clone(),lantern:vector(1.0,0,.30),mug:vector(.98,0,1.0)};
       const tentTurn=tent.rotation.y;
-      // item leaves the chest along an arc (h = height of the arc) and lands at its spot
-      function fly(o,to,t,h){
+      // Arc from a bag to a fixed point on the clearing.
+      function fly(o,to,t,h,from){
         const e=easing(clamp(t)); o.visible=t>.003;
-        o.position.set(mouth.x+(to.x-mouth.x)*e,mouth.y+(to.y-mouth.y)*e+Math.sin(Math.PI*e)*h,mouth.z+(to.z-mouth.z)*e);
+        o.position.set(from.x+(to.x-from.x)*e,from.y+(to.y-from.y)*e+Math.sin(Math.PI*e)*h,from.z+(to.z-from.z)*e);
         return e;
       }
       function unpack(u,time){
-        lid.rotation.x=-1.72*easing(spread(u,.015,.19));
-        const puffA=Math.sin(Math.PI*spread(u,.02,.88)); puff.visible=puffA>.01; puff.material.opacity=.55*puffA; puff.scale.setScalar(.6+.5*puffA);
-        let e=fly(tent,goal.tent,spread(u,.13,.32),1.15); tent.scale.setScalar(.4+.6*e); tent.rotation.y=tentTurn+(1-e)*5.2;
+        const open=easing(spread(u,.0,.1)); for(const [f,sd] of flaps)f.rotation.x=sd*open*1.9;
+        let e=fly(tent,goal.tent,spread(u,.06,.28),1.15,mouthA); tent.scale.setScalar(.4+.6*e); tent.rotation.y=tentTurn+(1-e)*5.2;
         pitch(spread(u,.30,.80));
-        e=fly(kit,goal.kit,spread(u,.36,.54),.95); kit.scale.setScalar(Math.max(.01,.45+.55*e)); kit.rotation.y=(1-e)*-4;
-        e=fly(fire,goal.fire,spread(u,.46,.64),1.0); fire.scale.setScalar(.35+.65*e);
-        e=fly(sit,goal.log,spread(u,.56,.74),.7);
-        e=fly(lantern,goal.lantern,spread(u,.66,.82),.8); lantern.rotation.z=(1-e)*1.3;
-        e=fly(mug,goal.mug,spread(u,.72,.86),.6); mug.rotation.y=(1-e)*6;
-        lampLight.intensity=.95*easing(spread(u,.82,.96))*(.93+.07*Math.sin(time*13));
+        e=fly(kit,goal.kit,spread(u,.16,.36),.95,mouthA); kit.scale.setScalar(Math.max(.01,.45+.55*e)); kit.rotation.y=(1-e)*-4;
+        e=fly(fire,goal.fire,spread(u,.30,.48),1.0,mouthB); fire.scale.setScalar(.35+.65*e);
+        e=fly(lantern,goal.lantern,spread(u,.44,.62),.8,mouthB); lantern.rotation.z=(1-e)*1.3;
+        e=fly(mug,goal.mug,spread(u,.50,.66),.6,mouthB); mug.rotation.y=(1-e)*6;
+        lampLight.intensity=.95*easing(spread(u,.62,.8))*(.93+.07*Math.sin(time*13));
+        // Particles appear after packing ends; buffers are reused every frame.
+        const ign=easing(spread(u,.63,.985));
+        smoke.forEach((m,i)=>{const v=(time*.12+i/smokeCount)%1;m.position.set(.05*Math.sin(v*6+i)+v*.28,.78+v*1.1,.02*i);m.scale.setScalar(.18+v*.55);m.material.opacity=.2*ign*Math.sin(Math.PI*v);});
+        for(let i=0;i<fireflyCount;i++){ffPos[i*3]=Math.sin(i*2.3+time*.3+i)*2.6;ffPos[i*3+1]=.35+.35*Math.sin(time*.9+i*1.7)+(i%5)*.1;ffPos[i*3+2]=Math.cos(i*1.9+time*.25)*2;}
+        ffGeo.getAttribute('position').needsUpdate=true; fireflies.material.opacity=.85*easing(spread(u,.8,1));
       }
-
       const endpoint=vector(0,0), approach=vector(0,0);
       const clamp=x=>Math.min(1,Math.max(0,x));
       const spread=(value,a,b)=>clamp((value-a)/(b-a));
