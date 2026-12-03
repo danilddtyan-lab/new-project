@@ -42,6 +42,8 @@ TEXT = {
   'От короткого круга по Бишкеку до поездки с ночёвкой.':'From a quick Bishkek loop to an overnight ride.',
   'Открыть 3D-карту':'Open the 3D map','Список маршрутов':'Route list',
   'Проспект Чуй, Бишкек.':'Chuy Avenue, Bishkek.', 'Велосипеды на проспекте Чуй в Бишкеке':'Bicycles on Chuy Avenue in Bishkek',
+  'Источники линий на фоне':'Background route sources',
+  'Контуры показаны в разных масштабах.':'The route outlines are shown at different scales.',
   'Фильтры требуют JavaScript.':'Filters require JavaScript.',
   'Читать путеводитель по Ортосайским холмам':'Read the Orto-Sai Hills guide',
   'Ещё фильтры':'More filters','До, км':'Up to, km','Набор до, м':'Climbing up to, m',
