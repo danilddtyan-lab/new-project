@@ -10,6 +10,15 @@ html:has(body[data-page="routes"]), body[data-page="routes"] { overflow-x:clip; 
   letter-spacing:-.065em; min-width:0; overflow-wrap:break-word; }
 .route-front p { max-width:35ch; margin-top:.85rem; color:var(--muted); }
 .route-front figure { margin:0; min-width:0; }
+/* A dedicated decorative band keeps the diagonal lines out of all reading and tap areas. */
+.route-diagonals {
+  height:clamp(72px,10vw,112px);
+  margin:0 0 8px;
+  border-radius:var(--control-radius);
+  background:color-mix(in srgb,var(--red) 8%,var(--paper)) url('../ui/route-diagonals.svg') center / 100% 100% no-repeat;
+  pointer-events:none;
+}
+
 .route-front img { display:block; width:100%; aspect-ratio:1.75; height:auto; object-fit:cover; object-position:50% 49%; border-radius:12px; }
 .route-front figcaption { margin-top:.38rem; font-size:.8rem; color:var(--muted); }
 .route-front-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; margin-top:1.15rem; }
