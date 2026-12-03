@@ -1,32 +1,375 @@
-  <section class="packing-story" data-packing-story aria-labelledby="packing-title">
-    <div class="packing-stage">
-      <div class="packing-intro">
-        <h1 id="packing-title">$title</h1>
-        <p>$intro</p>
-        <div class="packing-links">
-          <a class="packing-cta $primary_class" href="$routes_url">$routes</a>
-          <a href="$skip_url">$skip</a>
-        </div>
-$workshop      </div>
-      <div class="packing-visual">
-        <figure class="packing-photo" data-packing-photo>
-          <div class="packing-photo-cut">
-            <img src="$root/data/images/instagram/DgS2veSN5f1.webp" width="608" height="760"
-                 alt="$photo_alt">
-            $markers
-          </div>
-          <figcaption><a href="$locale/instagram.html#post-DgS2veSN5f1">$photo_credit</a></figcaption>
-        </figure>
-        <figure class="packing-relief" data-packing-relief>
-          <div class="packing-relief-image">
-            <img src="$root/data/terrain/atlas/kegety.webp" width="480" height="650" alt="$map_alt" decoding="async">
-            <svg viewBox="0 0 480 650" aria-hidden="true">
-              <polyline points="$road" vector-effect="non-scaling-stroke"/>
-              <circle cx="$pass_x" cy="$pass_y" r="8"/>
-            </svg>
-          </div>
-          <figcaption><a href="$locale/map.html?area=kegety">$kegety</a><span>$map_credit</span></figcaption>
-        </figure>
+<!-- One bilingual WebGL story. It does not replace the real map or route catalog. -->
+<style>
+.vb-story { --vb-hot:#ff3b1f; --vb-neon:#19d3ff; --vb-paper:#f2f1e9; --vb-ink:#111923; font-family:"Golos Text",system-ui,sans-serif; }
+.vb-story.vb-ready { height:660svh; }
+.vb-scene { position:relative; isolation:isolate; display:grid; overflow:hidden; min-height: min(660px,100svh); background:var(--vb-paper); color:var(--vb-ink); }
+.vb-ready .vb-scene { position:sticky; top:0; height:100svh; min-height:0; }
+.vb-stage { position:absolute; inset:0; z-index:1; pointer-events:none; }
+.vb-stage canvas { display:block; width:100%; height:100%; }
+.vb-wordmark { position:absolute; z-index:0; inset:33% 0 auto; margin:0; text-align:center; font-size:clamp(3rem,15.2vw,17rem); line-height:.83; font-weight:900; letter-spacing:-.088em; pointer-events:none; }
+.vb-nav,.vb-copy,.vb-bottom { z-index:2; position:absolute; inset-inline:clamp(12px,4vw,70px); }
+.vb-nav { top:0; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0 12px; }
+.vb-nav a,.vb-skip { color:inherit; min-height:44px; display:inline-flex; align-items:center; text-decoration:underline; text-underline-offset:.24em; font-weight:650; }
+.vb-nav ul { display:flex; flex-wrap:wrap; list-style:none; gap:0 14px; padding:0; margin:0; }
+.vb-copy { top:clamp(64px,18%,156px); pointer-events:none; }
+.vb-copy p,.vb-copy h2 { margin:0; max-width:32ch; color:inherit; }
+.vb-copy h2 { font-size:clamp(1.05rem,3.8vw,3rem); line-height:1.04; letter-spacing:-.035em; }
+.vb-kicker { font:600 .72rem/1.35 "IBM Plex Mono",monospace; text-transform:uppercase; letter-spacing:.12em; margin-bottom:7px!important; }
+.vb-bottom { bottom:clamp(14px,4.5vh,48px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:12px; pointer-events:none; }
+.vb-bottom a,.vb-bottom button { pointer-events:auto; }
+.vb-cta { min-height:44px; display:inline-flex; align-items:center; padding:9px 16px; background:var(--vb-hot); color:#131821!important; text-decoration:none; font-weight:800; border-radius:999px; }
+.vb-choices { max-width:min(100%,366px); display:grid; gap:5px; background:#0b1524eb; color:#f7fafc; border:1px solid #6c849666; border-radius:14px; padding:8px 12px; pointer-events:auto; }
+.vb-choices[hidden],.vb-bottom [hidden] { display:none!important; }
+.vb-choices small { font-size:.72rem; color:#d5e0eb; }
+.vb-choices button { min-height:44px; padding:4px 8px; border:0; border-radius:8px; background:transparent; color:inherit; font:inherit; font-size:.83rem; cursor:pointer; }
+.vb-choices button[aria-pressed=true] { background:#294154; text-decoration:underline; text-underline-offset:.25em; }
+.vb-profile { display:block; width:100%; height:39px; color:var(--vb-neon); }
+.vb-metrics { display:flex; gap:8px 14px; flex-wrap:wrap; font-weight:750; font-variant-numeric:tabular-nums; }
+.vb-fallback { position:absolute; width:min(70%,530px); height:auto; inset:42% 0 auto; margin-inline:auto; z-index:1; }
+.vb-ready .vb-fallback { display:none; }
+.vb-cursor { position:fixed; z-index:4; width:26px; height:26px; border:1px solid var(--vb-hot); border-radius:50%; pointer-events:none; opacity:0; }
+.vb-labels { position:absolute; inset:0; z-index:2; pointer-events:none; }
+.vb-labels span { position:absolute; top:0; left:0; white-space:nowrap; padding:4px 8px; background:#101a26; color:white; border-radius:6px; font-size:.75rem; }
+.vb-story a:focus-visible,.vb-story button:focus-visible { outline:3px solid #0785ac; outline-offset:3px; }
+.vb-contacts { scroll-margin-top:70px; }
+@media(max-width:600px) {
+  .vb-copy { top:max(96px,16%); }
+  .vb-bottom { gap:3px 10px; align-items:start; }
+  .vb-choices { order:-1; width:100%; }
+  .vb-wordmark { inset-block-start:36%; }
+  .vb-nav ul { gap:0 11px; }
+  .vb-nav a,.vb-skip { font-size:.82rem; }
+  .vb-labels span { font-size:.62rem; }
+}
+@media (prefers-reduced-motion:reduce) { .vb-story.vb-ready { height:auto; } .vb-ready .vb-scene { position:relative; } }
+</style>
+<section class="vb-story" aria-labelledby="vb-title">
+  <div class="vb-scene">
+    <h1 class="vb-wordmark" id="vb-title">%%BRAND%%</h1>
+    <div class="vb-stage" aria-hidden="true"></div>
+    <!-- A line drawing remains when WebGL, the CDN or motion is unavailable. -->
+    <svg class="vb-fallback" viewBox="0 0 640 275" aria-hidden="true">
+      <g fill="none" stroke="#151e29" stroke-width="8"><circle cx="142" cy="188" r="77"/><circle cx="497" cy="188" r="77"/><path d="M473 53l24 135M473 53l40-11 0-19h-44M291 154l-35-120m-30 0h54"/></g>
+      <path d="M142 188l114-120 35 86-149 34 114-120 217-1-182 87" fill="none" stroke="#ff3b1f" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/>
+    </svg>
+    <nav class="vb-nav" aria-label="%%NAV%%">
+      <ul><li><a href="./catalog.html">%%BIKES%%</a></li><li><a href="#route-day">%%RIDES%%</a></li><li><a href="./spinta-osh.html">%%SERVICE%%</a></li><li><a href="#vb-contacts">%%CONTACT%%</a></li></ul>
+      <a class="vb-skip" href="#route-day">%%SKIP%%</a>
+    </nav>
+    <div class="vb-copy"><p class="vb-kicker">01 / %%TAG%%</p><h2>%%INTRO%%</h2></div>
+    <div class="vb-labels" aria-hidden="true"></div>
+    <div class="vb-bottom">
+      <a class="vb-cta" href="#route-day">%%CTA%%</a>
+      <div class="vb-choices" hidden>
+        <small>%%DEMO%%</small>
+        <div role="group" aria-label="%%RIDES%%"><button type="button" aria-pressed="true" data-ride="0">%%CITY%%</button><button type="button" aria-pressed="false" data-ride="1">%%COUNTRY%%</button><button type="button" aria-pressed="false" data-ride="2">%%MOUNTAIN%%</button></div>
+        <div class="vb-metrics" aria-label="%%METRICS%%"><span data-km></span><span data-gain></span><span data-time></span></div>
+        <svg class="vb-profile" role="img" aria-label="%%PROFILE%%" viewBox="0 0 240 42" preserveAspectRatio="none"><path fill="none" stroke="currentColor" stroke-width="1.5"/><circle r="3.3" fill="currentColor"/></svg>
       </div>
     </div>
-  </section>
+    <i class="vb-cursor" aria-hidden="true"></i>
+  </div>
+</section>
+%%CDN%%
+<script>
+// Initialise after the three deferred CDN dependencies. Other site features are independent.
+(() => {
+  const root = document.querySelector('.vb-story');
+  const media = matchMedia('(prefers-reduced-motion: reduce)');
+  function init() {
+    if (!root || media.matches || !window.THREE || !window.gsap || !window.ScrollTrigger) return;
+    const q = s => root.querySelector(s);
+    const stage = q('.vb-stage'), sceneEl = q('.vb-scene'), copy = q('.vb-copy'), cta = q('.vb-cta');
+    const choices = q('.vb-choices'), labels = q('.vb-labels'), follower = q('.vb-cursor');
+    const T = window.THREE, G = window.gsap, S = window.ScrollTrigger;
+    let renderer;
+    const mobile = matchMedia('(pointer:coarse)').matches;
+    try {
+      renderer = new T.WebGLRenderer({antialias:!mobile,alpha:true,powerPreference:'low-power'});
+    } catch { return; }
+    const en = document.documentElement.lang === 'en';
+    const words = en ? {
+      tags:['WORKSHOP','EXPLODED VIEW','ATLAS','THREE RIDES','VELOBURO'],
+      titles:['Build for the ride.','Every part has a purpose.','Follow the line.','Pick a different ride.','Your bike. Your route.'],
+      nodes:['Frame','Drivetrain','Wheels','Fit'], pins:['Start','Viewpoint','Coffee stop','Finish'],
+      areas:['CENTRE','RIVER DISTRICT','FOOTHILLS','HIGH RIDGE'], book:'Contact Veloburo', km:' km', m:' m', min:' min'
+    } : {
+      tags:['МАСТЕРСКАЯ','ВЗРЫВ-СХЕМА','АТЛАС','ТРИ МАРШРУТА','ВЕЛОБЮРО'],
+      titles:['Собери велосипед для поездки.','Каждый узел на своём месте.','Следуй за линией.','Выбери свой рельеф.','Твой велосипед. Твой маршрут.'],
+      nodes:['Рама','Трансмиссия','Колёса','Фиттинг'], pins:['Старт','Смотровая','Кофе-пауза','Финиш'],
+      areas:['ЦЕНТР','ЗАРЕЧЬЕ','ПРЕДГОРЬЯ','ВЫСОКИЙ ГРЕБЕНЬ'], book:'Записаться в бюро', km:' км', m:' м', min:' мин'
+    };
+    const clamp = x => Math.max(0,Math.min(1,x));
+    const ramp = (value,a,b) => clamp((value-a)/(b-a));
+    const smooth = t => t*t*(3-2*t);
+    const mix = (a,b,t) => a+(b-a)*t;
+    const V = (x,y,z=0) => new T.Vector3(x,y,z);
+    const styles = getComputedStyle(root);
+    const hot = styles.getPropertyValue('--vb-hot').trim(), neon = styles.getPropertyValue('--vb-neon').trim();
+    const paper = new T.Color(styles.getPropertyValue('--vb-paper').trim()), night = new T.Color('#08131f'), red = new T.Color('#281014');
+    const flash = paper.clone();
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(39,1,.05,110);
+    const bike = new T.Group(); scene.add(bike);
+    const target = V(0,1.05), previous = V(0,1.05);
+    const material = (color,metalness=.1,roughness=.38) => new T.MeshStandardMaterial({color,metalness,roughness});
+    renderer.outputEncoding = T.sRGBEncoding;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.18;
+
+    // A small generated studio environment, no downloaded maps or models.
+    const environment = document.createElement('canvas'); environment.width=256; environment.height=128;
+    const ec=environment.getContext('2d');
+    const gradient=ec.createLinearGradient(0,0,0,128);
+    gradient.addColorStop(0,'#a4c8ee'); gradient.addColorStop(.52,'#46516a'); gradient.addColorStop(1,'#eee0cc');
+    ec.fillStyle=gradient; ec.fillRect(0,0,256,128); ec.fillStyle='#fff9e6'; ec.fillRect(26,22,32,63); ec.fillRect(155,30,20,45);
+    const env = new T.CanvasTexture(environment); env.encoding=T.sRGBEncoding; env.mapping=T.EquirectangularReflectionMapping;
+    const pmrem = new T.PMREMGenerator(renderer); const studio = pmrem.fromEquirectangular(env);
+    scene.environment=studio.texture; pmrem.dispose(); env.dispose();
+    scene.add(new T.HemisphereLight(0xe4f0ff,0xa3a5ab,1.8));
+    const key = new T.DirectionalLight(0xfff1de,2.4); key.position.set(1,7,5); scene.add(key);
+    const edge = new T.DirectionalLight(0x71d9ff,1.35); edge.position.set(-5,3,-4); scene.add(edge);
+
+    // Every component has its own origin and can be separated without bending geometry.
+    const paint=material(hot,.53,.27), rubber=material(0x161b23,0,.8), metal=material(0xadc2d4,.75,.22), carbon=material(0x252c39,.38,.32);
+    function mesh(parent,g,m,x=0,y=0,z=0) { const o=new T.Mesh(g,m); o.position.set(x,y,z); parent.add(o); return o; }
+    function bar(parent,a,b,r,m) {
+      const start=V(...a), end=V(...b), axis=end.clone().sub(start);
+      const tube=mesh(parent,new T.CylinderGeometry(r,r,axis.length(),9),m);
+      tube.position.copy(start).lerp(end,.5); tube.quaternion.setFromUnitVectors(V(0,1),axis.normalize()); return tube;
+    }
+    function torus(parent,r,t,m,x=0,y=0,z=0) { return mesh(parent,new T.TorusGeometry(r,t,8,48),m,x,y,z); }
+    const parts=[];
+    function component(x,y,z,offset) {
+      const group=new T.Group(); group.position.set(x,y,z); bike.add(group);
+      parts.push({group,base:V(x,y,z),offset:V(...offset)}); return group;
+    }
+    const rearX=-1.05, frontX=1.10, axle=.60;
+    const frame=component(0,0,0,[0,.64,-.42]);
+    const bracket=[-.30,.58,0], seat=[-.61,1.52,0], head=[.68,1.43,0], headTop=[.60,1.72,0];
+    [[seat,bracket,.063],[bracket,head,.084],[headTop,seat,.053],[head,headTop,.071]].forEach(([a,b,r])=>bar(frame,a,b,r,paint));
+    for (const z of [-.085,.085]) {
+      bar(frame,[rearX,axle,z],bracket,.027,paint); bar(frame,[rearX,axle,z],seat,.023,paint);
+    }
+    const fork=component(.70,1.41,0,[.66,.25,.48]);
+    for (const z of [-.081,.081]) bar(fork,[0,.08,0],[.40,-.81,z],.037,carbon);
+    const wheels=[[rearX,[-.62,-.43,.30]],[frontX,[.72,-.34,-.32]]].map(([x,offset])=>{
+      const wheel=component(x,axle,0,offset), spin=new T.Group(); wheel.add(spin);
+      torus(spin,.555,.050,rubber); torus(spin,.505,.023,metal);
+      bar(spin,[0,0,-.10],[0,0,.10],.038,metal);
+      const points=[];
+      for(let i=0;i<24;i++) { const a=i/24*Math.PI*2; points.push(V(0,0,i%2?.074:-.074),V(.51*Math.cos(a),.51*Math.sin(a))); }
+      spin.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(points),new T.LineBasicMaterial({color:0xbfcbd3})));
+      return spin;
+    });
+    const saddle=component(-.61,1.53,0,[-.44,.45,.58]);
+    bar(saddle,[0,0,0],[-.045,.26,0],.035,carbon);
+    const seatMesh=mesh(saddle,new T.SphereGeometry(1,16,10),carbon,-.07,.27,0); seatMesh.scale.set(.245,.047,.115);
+    const bars=component(.61,1.71,0,[.34,.66,-.48]);
+    bar(bars,[0,0,0],[.18,.12,0],.027,carbon); bar(bars,[.18,.12,-.28],[.18,.12,.28],.022,carbon);
+    for(const z of [-.28,.28]) {
+      const curve=new T.CatmullRomCurve3([V(.18,.12,z),V(.33,.10,z),V(.36,-.015,z),V(.28,-.065,z),V(.16,-.065,z)]);
+      mesh(bars,new T.TubeGeometry(curve,16,.023,7,false),carbon);
+    }
+    const drive=component(bracket[0],bracket[1],.12,[.16,-.50,.72]);
+    torus(drive,.158,.014,metal); torus(drive,.102,.018,carbon,-.75,.02,0);
+    bar(drive,[-.75,.117,0],[0,.158,0],.013,metal);
+    bar(drive,[-.75,-.076,0],[0,-.158,0],.013,metal);
+    for(const side of [-1,1]) {
+      bar(drive,[0,0,-.12],[.10*side,.18*side,.14*side],.022,carbon);
+      mesh(drive,new T.BoxGeometry(.106,.035,.092),metal,.10*side,.18*side,.17*side);
+    }
+
+    // Grounding shadows and pedestal are cheap procedural meshes, with no shadow-map passes.
+    const shadowCanvas=document.createElement('canvas'); shadowCanvas.width=shadowCanvas.height=128;
+    const sc=shadowCanvas.getContext('2d'), shade=sc.createRadialGradient(64,64,2,64,64,63);
+    shade.addColorStop(0,'#0a111c99'); shade.addColorStop(1,'#0a111c00'); sc.fillStyle=shade; sc.fillRect(0,0,128,128);
+    const shadow = mesh(scene,new T.PlaneGeometry(4.4,2.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadowCanvas),transparent:true,depthWrite:false}),0,-.01,0);
+    shadow.rotation.x=-Math.PI/2;
+    const plinth=mesh(scene,new T.CylinderGeometry(1.91,2.08,.38,56),material(0x211c28,.51,.28),0,-.19,0);
+    const ring=torus(scene,1.91,.023,new T.MeshBasicMaterial({color:neon}),0,.01,0); ring.rotation.x=-Math.PI/2;
+
+    // Synthetic cartography: no real geography, no external tiles and no API keys.
+    const art=document.createElement('canvas'); art.width=art.height=mobile?768:1024;
+    const ctx=art.getContext('2d'); ctx.scale(art.width/1024,art.height/1024);
+    ctx.fillStyle='#0b1725'; ctx.fillRect(0,0,1024,1024);
+    function stroke(points,color,width) {
+      ctx.beginPath(); points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+      ctx.strokeStyle=color; ctx.lineWidth=width; ctx.stroke();
+    }
+    for(let i=0;i<1024;i+=44) {
+      stroke([[i,0],[i+65,1024]],'#233a49',1); stroke([[0,i],[1024,i-48]],'#233a49',1);
+    }
+    for(let i=0;i<12;i++) stroke([[20,60+i*31],[155,80+i*31],[398,135+i*31],[560,108+i*31]],i%3?'#3a5261':'#607483',i%3?1.4:2.1);
+    const river=Array.from({length:85},(_,i)=>[620+Math.sin(i*.07)*72+Math.sin(i*.18)*20,i*13]);
+    stroke(river,'#17486a',17); stroke(river,'#2d7696',5);
+    for(let i=0;i<21;i++) {
+      const contour=Array.from({length:100},(_,j)=>{
+        const a=j/99*Math.PI*2, r=(31+i*12)*(1+.12*Math.sin(a*3)+.09*Math.cos(a*5));
+        return [820+r*Math.cos(a),418+r*1.41*Math.sin(a)];
+      });
+      stroke(contour,i%5?'#304951':'#56717a',i%5?1:1.7);
+    }
+    ctx.fillStyle='#aec1d0'; ctx.font='600 19px sans-serif'; ctx.textAlign='center';
+    [[190,235],[459,517],[734,765],[833,157]].forEach(([x,y],i)=>ctx.fillText(words.areas[i],x,y));
+    const atlasTexture=new T.CanvasTexture(art); atlasTexture.encoding=T.sRGBEncoding; atlasTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+    const atlas=new T.Group(); scene.add(atlas);
+    const plane=mesh(atlas,new T.PlaneGeometry(22,22),new T.MeshBasicMaterial({map:atlasTexture}),0,-.025,0); plane.rotation.x=-Math.PI/2;
+
+    // X/Z points are in units of the 22 × 22 map. The readings are labelled demo only.
+    const rides=[
+      {color:neon,km:18,gain:110,min:63,xy:[[-7,5],[-5,1],[-1,1],[1,-1],[0,-5],[4,-6]],h:[65,82,106,78,95,120]},
+      {color:'#ffc36c',km:42,gain:420,min:142,xy:[[-8,4],[-5,5],[-1,3],[2,4],[5,1],[4,-3],[7,-5]],h:[75,113,102,217,198,325,420]},
+      {color:'#ff6d9d',km:61,gain:1280,min:242,xy:[[-7,7],[-2,5],[1,1],[4,2],[6,-1],[4,-4],[7,-7]],h:[160,245,432,630,580,1050,1280]}
+    ];
+    const segments=72, radial=5;
+    rides.forEach(ride=>{
+      ride.curve=new T.CatmullRomCurve3(ride.xy.map(([x,z])=>V(x,.042,z)));
+      ride.light=new T.Group(); atlas.add(ride.light);
+      for(const [width,opacity] of [[.11,.075],[.061,.22],[.026,1]]) {
+        const mat=new T.MeshBasicMaterial({color:ride.color,transparent:opacity<1,opacity,depthWrite:opacity===1,blending:opacity<1?T.AdditiveBlending:T.NormalBlending});
+        mesh(ride.light,new T.TubeGeometry(ride.curve,segments,width,radial,false),mat);
+      }
+    });
+    const marks=[0,.30,.64,.98], pins=marks.map(()=> {
+      const pin=new T.Group(); atlas.add(pin);
+      mesh(pin,new T.CylinderGeometry(.026,.026,.29,8),new T.MeshBasicMaterial({color:0xffffff}),0,.15);
+      mesh(pin,new T.SphereGeometry(.115,10,7),new T.MeshBasicMaterial({color:neon}),0,.32); return pin;
+    });
+    const nodeNames=[...words.nodes,...words.pins].map(value=>{
+      const el=document.createElement('span'); el.textContent=value; el.hidden=true; labels.append(el); return el;
+    });
+    const profile=q('.vb-profile'), dot=profile.querySelector('circle'), path=profile.querySelector('path');
+    let active=0, manualRide=false, lastPhase=-1, statsShown=false;
+    let stats={km:0,gain:0,min:0};
+    const setStats=()=> {
+      const n=v=>Math.round(v).toLocaleString(en?'en':'ru');
+      q('[data-km]').textContent=n(stats.km)+words.km;
+      q('[data-gain]').textContent='↑ '+n(stats.gain)+words.m;
+      q('[data-time]').textContent=n(stats.min)+words.min;
+    };
+    function profilePoint(t) {
+      const h=rides[active].h, p=clamp(t)*(h.length-1), i=Math.min(h.length-2,Math.floor(p));
+      return [4+232*clamp(t),37-31*mix(h[i],h[i+1],p-i)/Math.max(...h)];
+    }
+    function choose(index, animate=true) {
+      active=index; const ride=rides[index];
+      choices.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.ride)===index)));
+      path.setAttribute('d',ride.h.map((_,i)=>(i?'L':'M')+profilePoint(i/(ride.h.length-1)).join(' ')).join(' '));
+      profile.style.color=ride.color; pins.forEach((pin,i)=>pin.position.copy(ride.curve.getPointAt(marks[i])));
+      G.to(stats,{km:ride.km,gain:ride.gain,min:ride.min,duration:animate?.6:0,overwrite:true,onUpdate:setStats});
+    }
+    choices.querySelectorAll('button').forEach(button=>button.addEventListener('click',()=>{
+      manualRide=true; choose(Number(button.dataset.ride)); changedAt=performance.now();
+    }));
+    choose(0,false);
+
+    // One scroll timeline. Drawing happens only while the scene is visible.
+    G.registerPlugin(S);
+    const state={progress:0}, pointer={x:0,y:0};
+    let phase=0, changedAt=-Infinity, visible=true, width=1,height=1;
+    const originalCTA=cta.textContent;
+    const labelPosition=V(0,0), tangent=V(0,0);
+    function placeLabel(element,position,show) {
+      labelPosition.copy(position).project(camera);
+      const x=(labelPosition.x+1)*width/2, y=(1-labelPosition.y)*height/2;
+      element.hidden=!show||x<9||x>width-94||y<110||y>height-126||labelPosition.z>1;
+      if (!element.hidden) element.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px)';
+    }
+    function resize() {
+      width=sceneEl.clientWidth; height=Math.max(1,sceneEl.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,mobile?1.15:1.55));
+      renderer.setSize(width,height,false); camera.aspect=width/height; camera.updateProjectionMatrix();
+    }
+    function paintFrame(time) {
+      if (!visible) return;
+      const p=state.progress, mapIn=smooth(ramp(p,.34,.50)), finale=smooth(ramp(p,.87,.96));
+      const boom=smooth(ramp(p,.18,.24))*(1-smooth(ramp(p,.27,.34)));
+      const explode=(1-smooth(ramp(p,0,.17)))*.95+boom;
+      const next=p<.18?0:p<.35?1:p<.66?2:p<.91?3:4;
+      if (next!==lastPhase) {
+        lastPhase=next; copy.querySelector('p').textContent='0'+(next+1)+' / '+words.tags[next];
+        copy.querySelector('h2').textContent=words.titles[next];
+        G.fromTo(copy,{opacity:.35,y:9},{opacity:1,y:0,duration:.32,overwrite:true});
+        cta.textContent=next===4?words.book:originalCTA; cta.setAttribute('href',next===4?'#vb-contacts':'#route-day');
+      }
+      choices.hidden=p<.49||p>.91;
+      if (!choices.hidden && !statsShown) {
+        statsShown=true;
+        G.set(stats,{km:0,gain:0,min:0});
+        choose(active);
+      }
+      if(p<.44) statsShown=false;
+      if (!manualRide && p>=.67 && p<=.87) {
+        const index=Math.min(2,Math.floor(ramp(p,.67,.87)*3));
+        if(index!==active){ choose(index); changedAt=performance.now(); }
+      }
+      if(p<.49&&!choices.contains(document.activeElement)) manualRide=false;
+      const route=rides[active];
+      const redraw=ramp(performance.now()-changedAt,0,720);
+      const automatic= p<.67 ? ramp(p,.48,.67) : ramp(p,.67,.88);
+      const travel=Math.min(1,(manualRide?Math.max(.5,automatic):automatic)*redraw);
+      const onMap=mapIn*(1-finale); atlas.visible=onMap>.015;
+      atlas.rotation.x=(1-mapIn)*-.32; atlas.position.y=-1.6*(1-mapIn)-finale*2;
+      const routePos=route.curve.getPointAt(travel);
+      for(const r of rides) {
+        r.light.visible=r===route;
+        if(r===route) for(const line of r.light.children) line.geometry.setDrawRange(0,Math.floor(travel*segments)*radial*6);
+      }
+      pins.forEach((pin,i)=>{pin.visible=atlas.visible&&travel>=marks[i];});
+      const [x,y]=profilePoint(travel); dot.setAttribute('cx',x); dot.setAttribute('cy',y);
+      const angle=Math.atan2(-route.curve.getTangentAt(travel,tangent).z,tangent.x);
+      bike.position.set(routePos.x*onMap,mix(.02,atlas.position.y+.06,onMap),routePos.z*onMap);
+      bike.rotation.set(0,mix(mix(-.27+p*.98,angle,onMap),time*.42,finale),-.12*Math.sin(Math.PI*onMap));
+      const dist=width<600?8.2:7.3;
+      const fit=Math.min(1,2*dist*Math.tan(39*Math.PI/360)*camera.aspect/(4.0+.9*explode));
+      bike.scale.setScalar(mix(fit,.29,onMap));
+      parts.forEach(({group,base,offset},i)=>{group.position.copy(base).addScaledVector(offset,explode); group.rotation.y=explode*(i%2?.23:-.23);});
+      wheels.forEach(w=>{w.rotation.z=-time*.50-travel*29;});
+      shadow.visible=onMap<.04; plinth.visible=ring.visible=finale>.10;
+      flash.copy(paper).lerp(night,mapIn).lerp(red,finale); sceneEl.style.backgroundColor='#'+flash.getHexString();
+      sceneEl.style.color=p>.43?'#f1f5f8':'#111923'; q('.vb-wordmark').style.opacity=String(1-mapIn);
+      camera.position.set(mix(.5+pointer.x*.48+Math.sin(p*8)*1.12,routePos.x+3.1,onMap),
+        mix(2.07+pointer.y*.24,9.3,onMap),mix(dist,routePos.z+6.6,onMap));
+      target.set(routePos.x*onMap,mix(1.01,atlas.position.y+.1,onMap),routePos.z*onMap);
+      previous.copy(target);
+      camera.lookAt(previous); camera.updateMatrixWorld(); scene.updateMatrixWorld(true);
+      [V(-.15,1.66,0),V(-.20,.36,.60),V(-1.61,.80,.22),V(.96,1.98,-.28)].forEach((v,i)=>placeLabel(nodeNames[i],bike.localToWorld(v),boom>.64));
+      pins.forEach((pin,i)=>placeLabel(nodeNames[4+i],atlas.localToWorld(pin.position.clone().add(V(0,.42))),onMap>.8&&pin.visible));
+      renderer.render(scene,camera);
+    }
+    function showFallback() {
+      G.ticker.remove(paintFrame);
+      tl.scrollTrigger.kill(); tl.kill();
+      root.classList.remove('vb-ready'); choices.hidden=true;
+      labels.replaceChildren(); follower.style.opacity='0'; stage.replaceChildren();
+      sceneEl.style.removeProperty('background-color'); sceneEl.style.removeProperty('color');
+      q('.vb-wordmark').style.opacity='1'; copy.querySelector('h2').textContent=words.titles[0];
+      cta.textContent=originalCTA; cta.setAttribute('href','#route-day');
+    }
+    root.classList.add('vb-ready'); stage.append(renderer.domElement);
+    resize();
+    const tl=G.timeline({scrollTrigger:{trigger:root,start:'top top',end:'bottom bottom',scrub:.5,invalidateOnRefresh:true}});
+    tl.to(state,{progress:1,duration:1,ease:'none'});
+    const watch=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;}); watch.observe(sceneEl);
+    const size=new ResizeObserver(resize); size.observe(sceneEl);
+    let stopped=false;
+    const stop=()=>{if(stopped)return;stopped=true;watch.disconnect();size.disconnect();showFallback();};
+    renderer.domElement.addEventListener('webglcontextlost',stop,{once:true});
+    media.addEventListener('change',()=>{if(media.matches)stop();},{once:true});
+    if(!mobile) {
+      root.addEventListener('pointermove',ev=>{
+        const rect=sceneEl.getBoundingClientRect();
+        pointer.x=clamp((ev.clientX-rect.left)/width)*2-1;
+        pointer.y=1-clamp((ev.clientY-rect.top)/height)*2;
+        follower.style.transform='translate('+(ev.clientX-13)+'px,'+(ev.clientY-13)+'px)';
+        follower.style.left='0'; follower.style.top='0'; follower.style.opacity='.76';
+      },{passive:true});
+      root.addEventListener('pointerleave',()=>{pointer.x=pointer.y=0;follower.style.opacity='0';});
+    }
+    G.ticker.add(paintFrame); paintFrame(0);
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',init,{once:true});
+  else init();
+})();
+</script>

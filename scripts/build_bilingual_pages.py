@@ -21,6 +21,7 @@ TEXT = {
   'Новости':'News','Тренировки':'Training','Ещё':'More','Галерея':'Gallery',
   'Барахолка':'Marketplace','Для Льва':'For Lev',
   'Включить звук':'Play sound',
+  'Связаться с Велобюро':'Contact Veloburo',
   'Установить на Android':'Install on Android',
   'Путеводитель Велобюро':'Veloburo guide',
   'Как устроена ультрагонка →':'How ultra races work →',
