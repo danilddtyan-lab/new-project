@@ -664,7 +664,9 @@
       "license": "CC BY 2.0",
       "license_url": "https://creativecommons.org/licenses/by/2.0/",
       "credit_note": "Раннее исполнение G-One, 2016 · конвертировано в WebP",
+      "credit_note_en": "Early version of the G-One, 2016. Converted to WebP.",
       "alt": "Покрышка Schwalbe G-One раннего поколения с округлым протектором",
+      "alt_en": "Early Schwalbe G-One tyre with rounded tread knobs",
       "verified": true
     },
     {
@@ -752,6 +754,7 @@
       "license": "Free Art License 1.3",
       "license_url": "https://artlibre.org/licence/lal/en/",
       "credit_note": "Бишкек, проспект Чуй · кадрировано",
+      "credit_note_en": "Chuy Avenue, Bishkek. Cropped.",
       "alt": "Прокатные велосипеды на проспекте Чуй в Бишкеке",
       "verified": true
     }
@@ -764,6 +767,7 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "credit_note": "Место события · Балыкчы и озеро Иссык-Куль с высоты · кадрировано",
+      "credit_note_en": "Event location. Aerial view of Balykchy and Lake Issyk-Kul. Cropped.",
       "alt": "Балыкчы и озеро Иссык-Куль с высоты",
       "verified": true,
       "contextual": true
@@ -775,6 +779,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Гран-при Иссык-Куль 2026»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -786,7 +791,9 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "credit_note": "Протектор Schwalbe Marathon Plus · кадрировано",
+      "credit_note_en": "Schwalbe Marathon Plus tread. Cropped.",
       "alt": "Протектор Schwalbe Marathon Plus",
+      "alt_en": "Schwalbe Marathon Plus tread",
       "verified": true
     },
     {
@@ -796,7 +803,9 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "credit_note": "Боковина покрышки Schwalbe Marathon Plus · адаптировано для сайта",
+      "credit_note_en": "Schwalbe Marathon Plus sidewall. Adapted for the website.",
       "alt": "Боковина покрышки Schwalbe Marathon Plus",
+      "alt_en": "Sidewall of a Schwalbe Marathon Plus tyre",
       "verified": true
     }
   ],
@@ -808,6 +817,7 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "credit_note": "Место события · Вулкан Вильяррика из Пукóна · кадрировано",
+      "credit_note_en": "Event location. Villarrica volcano from Pucón. Cropped.",
       "alt": "Вулкан Вильяррика из Пукóна",
       "verified": true,
       "contextual": true
@@ -819,6 +829,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Across Andes 2026»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -830,6 +841,7 @@
       "license": "CC BY 2.0",
       "license_url": "https://creativecommons.org/licenses/by/2.0/",
       "credit_note": "Место события · Алматы с холма Кок-Тобе · кадрировано",
+      "credit_note_en": "Event location. Almaty from Kok-Tobe. Cropped.",
       "alt": "Алматы с холма Кок-Тобе",
       "verified": true,
       "contextual": true
@@ -843,6 +855,7 @@
       "license": "CC BY-SA 2.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
       "credit_note": "Окрестности Иссык-Куля · кадрировано",
+      "credit_note_en": "Around Lake Issyk-Kul. Cropped.",
       "alt": "Дорога к Иссык-Кулю",
       "verified": true,
       "contextual": true
@@ -854,6 +867,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «В Таласе стартовала Silk Road Mountain Race 2026»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -865,7 +879,9 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "credit_note": "Сумка Ortlieb Back-Roller с креплением для переноски · кадрировано",
+      "credit_note_en": "Ortlieb Back-Roller pannier with carrying attachment. Cropped.",
       "alt": "Сумка Ortlieb Back-Roller с креплением для переноски",
+      "alt_en": "Ortlieb Back-Roller pannier with a carrying attachment",
       "verified": true
     }
   ],
@@ -877,6 +893,7 @@
       "license": "CC BY-SA 3.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "credit_note": "Место события · Мост через Теннесси в Чаттануге · кадрировано",
+      "credit_note_en": "Event location. Bridge over the Tennessee River in Chattanooga. Cropped.",
       "alt": "Мост через Теннесси в Чаттануге",
       "verified": true,
       "contextual": true
@@ -888,6 +905,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Bike Camp 2026 в Чаттануге»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -899,6 +917,7 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "credit_note": "Место события · Тропа Arizona Trail · кадрировано",
+      "credit_note_en": "Event location. The Arizona Trail. Cropped.",
       "alt": "Тропа Arizona Trail",
       "verified": true,
       "contextual": true
@@ -910,6 +929,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Алекс Шульц выиграл Arizona Trail Race»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -921,6 +941,7 @@
       "license": "CC BY-SA 2.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/2.0/",
       "credit_note": "Велосипед Surly Disc Trucker в сборе · кадрировано",
+      "credit_note_en": "Complete Surly Disc Trucker. Cropped.",
       "alt": "Велосипед Surly Disc Trucker в сборе",
       "verified": true
     }
@@ -933,6 +954,7 @@
       "license": "CC BY-SA 4.0",
       "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
       "credit_note": "Велосипед Surly Straggler в сборе · кадрировано",
+      "credit_note_en": "Complete Surly Straggler. Cropped.",
       "alt": "Фиолетовый велосипед Surly Straggler в сборе",
       "verified": true
     }
@@ -966,6 +988,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Кыргызстанцы выиграли парный зачёт Silk Road Mountain Race»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -977,6 +1000,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Владислав Подофёдов: от 11-го места до победы в паре»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -988,6 +1012,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «ORTOSAI RACE 2026: велогонка у Бишкека»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -999,6 +1024,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Friday Debrief 248»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1010,6 +1036,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Складной грузовой велосипед FOLDEE»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1021,6 +1048,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Neuhaus выпустила титановые Hummingbird»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1032,6 +1060,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Edgware представила Mile 0»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1043,6 +1072,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Nordest Arisco Ti под колёса 32 дюйма»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1054,6 +1084,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Thomson запускает производство стальных рам»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1065,6 +1096,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «45NRTH обновила зимнюю велообувь»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1076,6 +1108,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Фонарь Exposure Joystick 19 для грунтовых заездов»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1087,6 +1120,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Велопутешествие по Патагонии в фильме Штефана Визера»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1098,6 +1132,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Ramble Rides возвращается в Колорадо»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1109,6 +1144,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Из Барселоны на ночёвку в каталонские холмы»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1120,6 +1156,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Eichkatz Bumper поддерживает нарульную сумку»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1131,6 +1168,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «PEdALED представила зимнюю коллекцию Odyssey»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1142,6 +1180,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «REEB переработала стальной SST»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1153,6 +1192,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Clorofilla Arcadia Cradle для багажа на руле»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1164,6 +1204,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Бельгийская велоночёвка на Хэллоуин»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1175,6 +1216,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «State 4130 Trail получил варианты жёсткой вилки»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1186,6 +1228,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Bike Camp Co-op Finds»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1197,6 +1240,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «COROS DURA 2 Solar поступил в продажу»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1208,6 +1252,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Rawland показала модель Fara»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1219,6 +1264,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Kyoot Bikes проехала по Тайваню»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1230,6 +1276,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Fizik обновила зимние велотуфли Nanuq»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1241,6 +1288,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Hudski предложила сборку Dualist на SRAM»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1252,6 +1300,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Николь Маньез первой среди женщин закончила Endless Mountains 430»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1263,6 +1312,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «San Util обновила поясную сумку Whirlpool»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1274,6 +1324,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Эйб Кауфман выиграл Mountaineer Monster»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1285,6 +1336,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Curve собрала выставочный Big Kev 32»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1296,6 +1348,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Итоги осеннего розыгрыша Bikepacking Collective»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1307,6 +1360,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Wilde Rambler вернулся в двух цветах»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1318,6 +1372,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Мини-велосипед на маршруте по Хангаю»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1329,6 +1384,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «RatKing открыла предзаказ на грузовой Chull»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1340,6 +1396,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Outer Shell представила быстросъёмную сумку QR Tote»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1351,6 +1408,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Джеффри Вонг завершил Triple Crown на синглспиде»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1362,6 +1420,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Viral начала приём заказов на Wanderer 32»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1373,6 +1432,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Jones обновила титановые рамы»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1384,6 +1444,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Old Man Mountain обновила крепление Axle Pack»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1395,6 +1456,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Sombra показала стальной Cervus»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1406,6 +1468,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Tailfin показала комплект сумок из вощёного холста»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1417,6 +1480,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Лиз Райен выиграла женский зачёт Arizona Trail 800»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1428,6 +1492,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «KNIPEX представила компактные клещи TwinGrip XS»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1439,6 +1504,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Sonder выпустила титановый Rubicon»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1450,6 +1516,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «State обновила алюминиевый фэтбайк 6061 Trail»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1461,6 +1528,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Revel показала титановый двухподвес Ranger Ti»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1472,6 +1540,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Первый Taurus Mountain Race стартовал в Турции»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1483,6 +1552,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Paper Roads выпустила сумки Traverse Panniers»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1494,6 +1564,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Дэвид Лэмб снял заезд по вулканическому Орегону»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1505,6 +1576,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Мишель Рот выиграла женский зачёт Arkansas High Country Race»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1516,6 +1588,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Tout Terrain представила хардтейл Catalina»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1527,6 +1600,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Тед Кинг выиграл Arkansas High Country Race»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1538,6 +1612,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Revel выпустила El Jefe Grande под 32-дюймовые колёса»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1549,6 +1624,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Велопоездка по холмам Висконсина»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1560,6 +1636,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Built With Purpose Sale 2026»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1571,6 +1648,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Sklar добавила карбоновую вилку в базовый SuperSomething»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1582,6 +1660,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Kyoot выпустила передний багажник Flat Pack Pizza Rack»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1593,6 +1672,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Новые рекорды на Northwest Loop в Арканзасе»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1604,6 +1684,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Алекс Шульц первым финишировал на Arizona Trail 300»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1615,6 +1696,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Кори Остертаг выиграл Golden Horseshoe Race»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1626,6 +1708,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Golden Horseshoe Race 2026: новости с дистанции»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1637,6 +1720,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Дженнифер Бьонди выиграла женский зачёт Smoke ’n’ Fire»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1648,6 +1732,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Фестиваль Pedaleo прошёл в Швейцарии»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1659,6 +1744,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Алекс Шульц выиграл Oregon Timber Trail Race»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1670,6 +1756,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Лиа Голдстейн и Торин Лакманн на подиуме Tour Divide»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1681,6 +1768,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Genesis обновила линейки Vagabond, Croix de Fer и Tour de Fer»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1692,6 +1780,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Cinelli Tutto Mini в цвете Mutant Silver»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1703,6 +1792,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Два новых цвета Tumbleweed Prospector»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1714,6 +1804,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Cinelli HoBootleg Geo модельного года 2026»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1725,6 +1816,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Обзор Canyon Grizl CF модельного года 2026»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1736,6 +1828,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «WZRD выпустила руль с двумя поперечинами»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1747,6 +1840,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Stinner представила колёса Stoic»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1758,6 +1852,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Allygn и Drust выпустили титановый фонарь»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1769,6 +1864,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Velo Orange выпустила гравийные шатуны»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1780,6 +1876,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Paul и SimWorks выпустили серию Sunset»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1791,6 +1888,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Reserve выпустила 32-дюймовые обода и колёса»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1802,6 +1900,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Rene Herse выпустила покрышки Indiana Pass»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1813,6 +1912,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Rogue Panda укоротила внутренние грипсы Bamboo Shoots»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1824,6 +1924,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Stablead показала прототипы тормозов на Eurobike»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1835,6 +1936,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Bosch представила Hub Line и обновила Active Line Plus»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1846,6 +1948,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Brembo представила тормоза GR‑PRO»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1853,10 +1956,12 @@
     {
       "image_url": "https://velosport.kg/upload/000/u1/e/8/7cffb2be.jpg",
       "source": "Федерация велоспорта Кыргызстана",
+      "source_en": "Cycling Federation of Kyrgyzstan",
       "source_url": "https://velosport.kg/news/88-professionalnye-velokomandy-kyrgyzstana-v-sezone-2027-goda.html",
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Профессиональные велокоманды Кыргызстана в сезоне 2027 года»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1864,10 +1969,12 @@
     {
       "image_url": "https://velosport.kg/upload/000/u1/8/5/62cffe5f.jpg",
       "source": "Федерация велоспорта Кыргызстана",
+      "source_en": "Cycling Federation of Kyrgyzstan",
       "source_url": "https://velosport.kg/news/77-vladimir-goncharov-vyigral-prestizhnyi-memorial-fornasiero-v-italii.html",
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Владимир Гончаров выиграл престижный Memorial Fornasiero в Италии»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1875,10 +1982,12 @@
     {
       "image_url": "https://velosport.kg/upload/000/u1/4/2/5a25ad70.jpg",
       "source": "Федерация велоспорта Кыргызстана",
+      "source_en": "Cycling Federation of Kyrgyzstan",
       "source_url": "https://velosport.kg/news/73-pobeda-lokomotiv-manas-v-italii.html",
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Победа Lokomotiv Manas в Италии!»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1886,10 +1995,12 @@
     {
       "image_url": "https://velosport.kg/upload/000/u1/b/2/artur-tyutyunnikov-vystupit-na-chempionate-respubliki-koreja-v-sostave-komandy-wcc-korea-photo-big.jpg",
       "source": "Федерация велоспорта Кыргызстана",
+      "source_en": "Cycling Federation of Kyrgyzstan",
       "source_url": "https://velosport.kg/news/72-artur-tyutyunnikov-vystupit-na-chempionate-respubliki-koreja-v-sostave-komandy-wcc-korea.html",
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Артур Тютюнников выступит на чемпионате Республики Корея в составе команды WCC Korea»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false,
       "fallback_url": "https://velosport.kg/upload/000/u1/b/2/artur-tyutyunnikov-vystupit-na-chempionate-respubliki-koreja-v-sostave-komandy-wcc-korea-photo-normal.jpg"
     }
@@ -1898,10 +2009,12 @@
     {
       "image_url": "https://velosport.kg/upload/000/u1/d/8/kyrgyzstan-vpervye-vystupit-v-daunhille-na-chempionate-azii-po-mauntinbaiku-photo-normal.jpg",
       "source": "Федерация велоспорта Кыргызстана",
+      "source_en": "Cycling Federation of Kyrgyzstan",
       "source_url": "https://velosport.kg/news/70-kyrgyzstan-vpervye-vystupit-v-daunhille-na-chempionate-azii-po-mauntinbaiku.html",
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Кыргызстан впервые выступит в даунхилле на Чемпионате Азии по маунтинбайку»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1909,10 +2022,12 @@
     {
       "image_url": "https://velosport.kg/upload/000/u1/8/7/serebrjanyi-uspeh-lokomotiv-manas-v-slovenii-photo-normal.jpg",
       "source": "Федерация велоспорта Кыргызстана",
+      "source_en": "Cycling Federation of Kyrgyzstan",
       "source_url": "https://velosport.kg/news/68-serebrjanyi-uspeh-lokomotiv-manas-v-slovenii.html",
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «Серебряный успех «Локомотив Манас» в Словении!»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1920,10 +2035,12 @@
     {
       "image_url": "https://velosport.kg/upload/000/u1/7/9/v-kyrgyzstane-proshyol-pervyi-s-1992-goda-polnomasshtabnyi-chempionat-strany-po-shosseinomu-velosportu-photo-normal.jpg",
       "source": "Федерация велоспорта Кыргызстана",
+      "source_en": "Cycling Federation of Kyrgyzstan",
       "source_url": "https://velosport.kg/en/news/42-v-kyrgyzstane-proshyol-pervyi-s-1992-goda-polnomasshtabnyi-chempionat-strany-po-shosseinomu-velos.html",
       "license": "разрешение не подтверждено",
       "alt": "Фото к публикации «В Кыргызстане прошёл первый с 1992 года полномасштабный чемпионат страны по шоссейному велоспорту»",
       "credit_note": "Из материала источника",
+      "credit_note_en": "From the source article",
       "verified": false
     }
   ],
@@ -1934,6 +2051,7 @@
       "source_url": "https://lewisbike.com.au/products/lewis-lh4-4-piston-hydraulic-bicycle-disc-brake-kit",
       "alt": "Тормоза Lewis LH4",
       "credit_note": "Пример тормозов Lewis. Модель из новости не указана",
+      "credit_note_en": "Example of Lewis brakes. The report did not specify the model.",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -1945,6 +2063,7 @@
       "source_url": "https://berdspokes.com/products/custom-wheel-building",
       "alt": "Колесо с волоконными спицами Berd",
       "credit_note": "Пример волоконных спиц",
+      "credit_note_en": "Example of fibre spokes",
       "license": "разрешение не подтверждено",
       "verified": false,
       "fallback_url": "https://berdspokes.com/cdn/shop/products/240s_close_up_e3c421e4-f003-4f05-9b19-020a199bf5c4_1200x1200.jpg?v=1602971794"
@@ -1957,6 +2076,7 @@
       "source_url": "https://www.sram.com/en/rockshox/learn/flight-attendant-karoo",
       "alt": "Интеграция RockShox Flight Attendant и Hammerhead Karoo",
       "credit_note": "Фото производителя",
+      "credit_note_en": "Manufacturer photo",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -1968,6 +2088,7 @@
       "source_url": "https://www.canecreek.com/products/invert-enduro",
       "alt": "Вилка Cane Creek Invert Enduro",
       "credit_note": "Фото производителя",
+      "credit_note_en": "Manufacturer photo",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -1980,6 +2101,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Гоночный велосипед Specialized Demo 11",
       "credit_note": "Фото модели из новости",
+      "credit_note_en": "Photo of the model covered in the article",
       "verified": false
     }
   ],
@@ -1991,6 +2113,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Переключатель SRAM XX DH Transmission",
       "credit_note": "Фото модели из новости",
+      "credit_note_en": "Photo of the model covered in the article",
       "verified": false
     }
   ],
@@ -2002,6 +2125,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Демпфер Fast Suspension DC3",
       "credit_note": "Фото модели из новости",
+      "credit_note_en": "Photo of the model covered in the article",
       "verified": false
     }
   ],
@@ -2040,6 +2164,7 @@
       "source_url": "https://www.curvecycling.com/products/kevin-of-steel-4-frameset",
       "alt": "Kevin of Steel 4 Frameset",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2051,6 +2176,7 @@
       "source_url": "https://www.curvecycling.com/products/big-kev-v2-titanium-frameset",
       "alt": "Big Kev V2 Titanium Frameset",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2062,6 +2188,7 @@
       "source_url": "https://www.curvecycling.com/products/uprock-v2-frameset",
       "alt": "UpRock V2 Frameset",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2073,6 +2200,7 @@
       "source_url": "https://www.konaworld.com/products/sutra-frame",
       "alt": "Sutra Frame",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2084,6 +2212,7 @@
       "source_url": "https://www.konaworld.com/products/unit-frame",
       "alt": "Unit Frame",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2095,6 +2224,7 @@
       "source_url": "https://www.konaworld.com/products/unit-x-frame",
       "alt": "Unit X Frame",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2106,6 +2236,7 @@
       "source_url": "https://www.konaworld.com/products/rove-ltd-frame-1",
       "alt": "Rove LTD Frame",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2117,6 +2248,7 @@
       "source_url": "https://www.konaworld.com/products/libre-cr-dl-frame-g2",
       "alt": "Libre CR/DL Frame",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2128,6 +2260,7 @@
       "source_url": "https://www.konaworld.com/products/honzo-esd",
       "alt": "Honzo ESD",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2139,6 +2272,7 @@
       "source_url": "https://moots.com/products/routt-45-size-54-sram-force-xplr-1",
       "alt": "Routt 45 | Force XPLR | 54cm | Demo",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2150,6 +2284,7 @@
       "source_url": "https://moots.com/products/routt-rsl-size-54-sram-red-xplr-demo",
       "alt": "Routt RSL | Red XPLR | 54cm | Demo",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2161,6 +2296,7 @@
       "source_url": "https://www.wildebikes.com/products/rambler-sl",
       "alt": "Rambler SL - Gravel",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2172,6 +2308,7 @@
       "source_url": "https://www.wildebikes.com/products/dream-engine-titanium",
       "alt": "Dream Engine Titanium Frameset - Bikepacking",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2183,6 +2320,7 @@
       "source_url": "https://www.wildebikes.com/products/earth-ship-titanium-frameset",
       "alt": "Earth Ship Titanium Frameset - Gravel Race",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2194,6 +2332,7 @@
       "source_url": "https://www.marinbikes.com/products/2024-pine-mountain-2",
       "alt": "2024 Pine Mountain 2",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2205,6 +2344,7 @@
       "source_url": "https://www.marinbikes.com/products/2026-four-corners-1",
       "alt": "2026 Four Corners 1 (CUES)",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2216,6 +2356,7 @@
       "source_url": "https://www.marinbikes.com/products/2025-1-headlands-frame-kit",
       "alt": "2025.1 Headlands Frame Kit",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2227,6 +2368,7 @@
       "source_url": "https://hudskibikes.com/products/doggler-framesets",
       "alt": "Doggler Frameset",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2238,6 +2380,7 @@
       "source_url": "https://velo-orange.com/products/pass-hunter-1",
       "alt": "Pass Hunter",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2249,6 +2392,7 @@
       "source_url": "https://velo-orange.com/products/polyvalent-diamond",
       "alt": "Polyvalent - Diamond",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2260,6 +2404,7 @@
       "source_url": "https://velo-orange.com/products/vo-piolet-frameset",
       "alt": "Piolet Frameset",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2271,6 +2416,7 @@
       "source_url": "https://velo-orange.com/products/neutrino-minivelo",
       "alt": "Neutrino Frameset",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2282,6 +2428,7 @@
       "source_url": "https://tumbleweed.cc/products/prospector",
       "alt": "Prospector",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2293,6 +2440,7 @@
       "source_url": "https://tumbleweed.cc/products/sunliner",
       "alt": "Sunliner",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2304,6 +2452,7 @@
       "source_url": "https://singularcycles.com/products/gryphon-steel",
       "alt": "GRYPHON",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2315,6 +2464,7 @@
       "source_url": "https://singularcycles.com/products/peregrine-mk-4-blemished",
       "alt": "Peregrine Mk 4 frameset - paint blemished",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2326,6 +2476,7 @@
       "source_url": "https://singularcycles.com/products/swift-steel",
       "alt": "SWIFT",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2337,6 +2488,7 @@
       "source_url": "https://www.3t.bike/products/extrema-italia-frameset-1",
       "alt": "EXTREMA ITALIA ~ FRAMESET",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2348,6 +2500,7 @@
       "source_url": "https://www.santacruzbicycles.com/products/stigmata-frame-2027",
       "alt": "Stigmata Frame",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2359,6 +2512,7 @@
       "source_url": "https://www.santacruzbicycles.com/products/chameleon-frame-2023",
       "alt": "Chameleon Frame 2023",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2370,6 +2524,7 @@
       "source_url": "https://www.santacruzbicycles.com/products/highball-frame-2024",
       "alt": "Highball Frame 2024",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2381,6 +2536,7 @@
       "source_url": "https://bearclawbicycleco.com/products/thunderhawk-udh-frame",
       "alt": "THUNDERHAWK FRAME",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2392,6 +2548,7 @@
       "source_url": "https://bearclawbicycleco.com/products/beaux-jaxon-frame",
       "alt": "BEAUX JAXON FRAME",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2403,6 +2560,7 @@
       "source_url": "https://bearclawbicycleco.com/products/towmak-frame",
       "alt": "TŌWMAK Gen 2 FRAME (Pre-Order - Nov 26 delivery)",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2414,6 +2572,7 @@
       "source_url": "https://www.statebicycle.com/products/6061-all-road-v2-frame-fork-set-liquid-emerald",
       "alt": "6061 All-Road v2 Frame & Fork Set - Liquid Emerald",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2425,6 +2584,7 @@
       "source_url": "https://www.statebicycle.com/products/carbon-all-road-v2-frame-fork-set-colorado-blue",
       "alt": "Carbon All-Road v2 Frame & Fork Set - Colorado Blue",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2436,6 +2596,7 @@
       "source_url": "https://www.twitterbikefactory.com/products/twitter-bikes-gravel-v3-25yr-rs-24s-carbon-fiber-gravel-bike",
       "alt": "TWITTER Bikes Gravel V3 25yr RS-24S Carbon Fiber Gravel Bike – Independent Cycling Brand (No Affiliation with X Social Platform)",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2447,6 +2608,7 @@
       "source_url": "https://www.yoeleobike.com/products/best-all-round-gravel-altera-g21-bike-frameset-prism-blue",
       "alt": "Altera G21 DB Gravel Bike Frameset Prism Blue",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2458,6 +2620,7 @@
       "source_url": "https://whytebikes.com/products/verro-gravel-adventure-bike",
       "alt": "Verro  adventure & rough gravel bike",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2469,6 +2632,7 @@
       "source_url": "https://www.lapierrebikes.com/products/crosshill-40-lccua",
       "alt": "Crosshill AL 4.0",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2480,6 +2644,7 @@
       "source_url": "https://www.lapierrebikes.com/products/crosshill-cf-90-lcjua",
       "alt": "Crosshill CF 9.0",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2491,6 +2656,7 @@
       "source_url": "https://builtbyswift.com/products/hold-fast-half-frame-bag-closeout",
       "alt": "Hold Fast Half Frame Bag, 2.75L - FINAL SALE",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2502,6 +2668,7 @@
       "source_url": "https://builtbyswift.com/products/olliepack-seat-bag",
       "alt": "Olliepack Seat Bag",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2513,6 +2680,7 @@
       "source_url": "https://www.wtb.com/products/kom-tough-i30",
       "alt": "KOM Tough i30",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2524,6 +2692,7 @@
       "source_url": "https://www.wtb.com/products/ranger-3-0",
       "alt": "Ranger 3.0",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2535,6 +2704,7 @@
       "source_url": "https://www.panaracerusa.com/products/gravelking-x1-plus-2024-folding-gravel-tire",
       "alt": "GRAVELKING X1 Plus + Folding Gravel Tire",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2546,6 +2716,7 @@
       "source_url": "https://www.teravail.com/products/updraft-tire",
       "alt": "Updraft Tire",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2557,6 +2728,7 @@
       "source_url": "https://www.teravail.com/products/ehline-tire",
       "alt": "Ehline Tire",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2568,6 +2740,7 @@
       "source_url": "https://www.challengetires.com/products/gravel-grinder-race-clincher",
       "alt": "GRAVEL GRINDER - Wire Bead Clincher",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2579,6 +2752,7 @@
       "source_url": "https://www.wildebikes.com/products/rambler-all-arounder-gravel",
       "alt": "Rambler - All-Arounder",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2590,6 +2764,7 @@
       "source_url": "https://www.raceface.com/products/aeffect-r-wheels",
       "alt": "Aeffect R Wheels",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2601,6 +2776,7 @@
       "source_url": "https://www.konaworld.com/products/rove-1",
       "alt": "Rove",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2612,6 +2788,7 @@
       "source_url": "https://surlybikes.com/products/ogre-frameset-orloks-shadow",
       "alt": "Ogre Frameset - Orlok's Shadow",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2623,6 +2800,7 @@
       "source_url": "https://surlybikes.com/products/bridge-club-frameset-trevors-closet-black",
       "alt": "Bridge Club Frameset - Trevor's Closet Black",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2634,6 +2812,7 @@
       "source_url": "https://surlybikes.com/products/midnight-special-frameset-black",
       "alt": "Midnight Special Frameset - Black",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2645,6 +2824,7 @@
       "source_url": "https://surlybikes.com/products/karate-monkey-frameset-lost-at-sea-blue-blue",
       "alt": "Karate Monkey Frameset - Lost at Sea Blue Blue",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2656,6 +2836,7 @@
       "source_url": "https://surlybikes.com/products/krampus-frameset-sage-green",
       "alt": "Krampus Frameset - Sage Green",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2667,6 +2848,7 @@
       "source_url": "https://surlybikes.com/products/preamble-frameset-black",
       "alt": "Preamble Frameset - Black",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2678,6 +2860,7 @@
       "source_url": "https://surlybikes.com/products/wednesday-frameset-og-algae",
       "alt": "Wednesday Frameset - OG Algae",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2689,6 +2872,7 @@
       "source_url": "https://surlybikes.com/products/ice-cream-truck-frameset-warm-cheese",
       "alt": "Ice Cream Truck Frameset - Warm Cheese",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2700,6 +2884,7 @@
       "source_url": "https://www.salsacycles.com/products/2012_mukluk_2_frame",
       "alt": "2012 Mukluk 2 Frame",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2711,6 +2896,7 @@
       "source_url": "https://www.wildebikes.com/products/supertramp",
       "alt": "Supertramp - Bikepacking",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2722,6 +2908,7 @@
       "source_url": "https://restrap.com/products/race-frame-bag",
       "alt": "Race Frame Bag - Small (3 Litres)",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2733,6 +2920,7 @@
       "source_url": "https://us.ortlieb.com/products/handlebar-pack-qr-inner-pocket",
       "alt": "Handlebar-Pack QR Inner Pocket",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2744,6 +2932,7 @@
       "source_url": "https://us.ortlieb.com/products/frame-pack-rc-clamping-rubbers",
       "alt": "Frame-Pack RC clamping rubbers",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2755,6 +2944,7 @@
       "source_url": "https://us.ortlieb.com/products/frame-pack-rc-toptube",
       "alt": "Frame-Pack RC Toptube",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2766,6 +2956,7 @@
       "source_url": "https://us.ortlieb.com/products/frame-pack-toptube",
       "alt": "Frame-Pack Toptube",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2777,6 +2968,7 @@
       "source_url": "https://us.ortlieb.com/products/seat-pack-qr",
       "alt": "Seat-Pack QR",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2788,6 +2980,7 @@
       "source_url": "https://us.ortlieb.com/products/seat-pack-support-strap",
       "alt": "Seat-Pack Support-Strap",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2799,6 +2992,7 @@
       "source_url": "https://restrap.com/products/frame-bag-small",
       "alt": "Frame bag - Small (2.5 Litres)",
       "credit_note": "Фото модели из каталога производителя",
+      "credit_note_en": "Model shown in the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2810,6 +3004,7 @@
       "source_url": "https://www.brothercycles.com/2019/07/mehteh-frame-spec-geometry-details/",
       "alt": "Mehteh | Frame Spec & Geometry Details | Brother Cycles",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2821,6 +3016,7 @@
       "source_url": "https://www.brothercycles.com/shop/frames/kepler/",
       "alt": "Kepler | Brother Cycles",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2832,6 +3028,7 @@
       "source_url": "https://www.brothercycles.com/2023/03/how-to-build-up-your-mr-wooden-frameset/",
       "alt": "How To Build Up Your Mr Wooden Frameset | Brother Cycles",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2843,6 +3040,7 @@
       "source_url": "https://www.brothercycles.com/2020/02/stroma-frame-spec-geometry-details/",
       "alt": "Stroma | Frame Spec & Geometry Details | Brother Cycles",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2854,6 +3052,7 @@
       "source_url": "https://otsocycles.com/products/waheela-c-frameset",
       "alt": "Waheela C Frameset",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2865,6 +3064,7 @@
       "source_url": "https://www.cervelo.com/products/aspero-5-frameset-2027",
       "alt": "Aspero-5 FRAMESET 2027",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2876,6 +3076,7 @@
       "source_url": "https://www.somafab.com/shop/soma-frame-wolverine-v4-1-a-type-pumpkin-orange-6507",
       "alt": "Soma Frame Wolverine v4.1 A-Type Pumpkin Orange",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2887,6 +3088,7 @@
       "source_url": "https://www.somafab.com/shop/soma-frameset-grand-randonneur-disc-moss-green-5688",
       "alt": "Soma Frameset Grand Randonneur Disc Moss Green | Soma Fab Shop",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2898,6 +3100,7 @@
       "source_url": "https://www.somafab.com/shop/soma-frame-jawbone-a-type-sage-green-5882",
       "alt": "Soma Frame Jawbone A-Type Sage Green",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2909,6 +3112,7 @@
       "source_url": "https://www.somafab.com/shop/soma-frame-double-cross-matte-blk-6936",
       "alt": "Soma Frame Double Cross Matte Blk",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2920,6 +3124,7 @@
       "source_url": "https://kinesisbikes.co.uk/products/kinesis-tripster-atr-v2-frame",
       "alt": "Kinesis Tripster ATR v2 Off-Road Adventure Frame",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2931,6 +3136,7 @@
       "source_url": "https://kinesisbikes.co.uk/products/kinesis-tripster-at-bike",
       "alt": "Kinesis Tripster AT All-Terrain Adventure Bike",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2942,6 +3148,7 @@
       "source_url": "https://kinesisbikes.co.uk/products/kinesis-tripster-at-plus",
       "alt": "Kinesis Tripster AT Plus Adventure Frameset",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2953,6 +3160,7 @@
       "source_url": "https://tout-terrain.de/en/blueridge-gt-custom/0305100101",
       "alt": "Tout Terrain Blueridge",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2964,6 +3172,7 @@
       "source_url": "https://pelagobicycles.com/stavanger-frameset/",
       "alt": "Pelago Stavanger Frameset - Pelago Bicycles",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2975,6 +3184,7 @@
       "source_url": "https://pelagobicycles.com/sibbo/",
       "alt": "Sibbo",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -2986,6 +3196,7 @@
       "source_url": "https://vitusbikes.com/products/substance-crs-1-adventure-road-bike",
       "alt": "Substance CRS 1 Adventure Road Bike",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false,
       "fallback_url": "https://vitusbikes.com/cdn/shop/products/prod185489_Blue-Ice_NE_01_1200x1200.jpg?v=1588152844"
@@ -2998,6 +3209,7 @@
       "source_url": "https://vitusbikes.com/products/substance-vrs-1-adventure-road-bike",
       "alt": "Substance VRS 1 Adventure Road Bike",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false,
       "fallback_url": "https://vitusbikes.com/cdn/shop/products/prod185543_Blue-Ice_NE_01_1200x1200.jpg?v=1588152989"
@@ -3010,6 +3222,7 @@
       "source_url": "https://tsunamibicycle.com/product/cx01-gravel-frameset-700c-disc-brake/",
       "alt": "Steel Touring Bike Frameset - TSUNAMI CX01 - Butted Crom Steel Tube",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3021,6 +3234,7 @@
       "source_url": "https://tsunamibicycle.com/product/cx03-gravel-frameset-steel-flatmount-disc-brake-700c/",
       "alt": "Thru Axle Steel gravel bike- CX03 - inner cabling, durable !!",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3032,6 +3246,7 @@
       "source_url": "https://tsunamibicycle.com/product/weapon-gc05-gravel-bike-raw-polish/",
       "alt": "WEAPON Steel gravel bike- GC05 Gravel inner cable - on sale now !!",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3043,6 +3258,7 @@
       "source_url": "https://icancycling.com/products/graro-eu",
       "alt": "ICAN Graro Carbon Gravel Bike Frame",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3054,6 +3270,7 @@
       "source_url": "https://sour.bike/shop/bikes/gravel/purple-haze/purple-haze-frame-set-bundle/",
       "alt": "PURPLE HAZE FRAMESET - Sour Bicycles",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3065,6 +3282,7 @@
       "source_url": "https://sour.bike/shop/bikes/crumble-frame-set-bundle/",
       "alt": "CRUMBLE FRAMESET - Sour Bicycles",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3076,6 +3294,7 @@
       "source_url": "https://www.stanforthbikes.co.uk/kibo-frame-forks",
       "alt": "Stanforth Kibo frame & forks",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3087,6 +3306,7 @@
       "source_url": "https://www.stanforthbikes.co.uk/product-page/skyelander-disc",
       "alt": "Stanforth Skyelander",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false,
       "fallback_url": "https://static.wixstatic.com/media/638e13_2292538130b3412abb766ab8d11eff18~mv2.jpeg/v1/fit/w_500,h_500,q_90/file.jpg"
@@ -3099,6 +3319,7 @@
       "source_url": "https://cinelli-milano.com/products/hobootleg-microshift",
       "alt": "HOBOOTLEG - MICROSHIFT",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3110,6 +3331,7 @@
       "source_url": "https://cinelli-milano.com/products/hobootleg-geo-frameset",
       "alt": "HOBOOTLEG GEO - FRAME KIT",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3121,6 +3343,7 @@
       "source_url": "https://cinelli-milano.com/products/tutto-mini-mutant-silver",
       "alt": "TUTTO MINI",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3132,6 +3355,7 @@
       "source_url": "https://www.apidura.com/shop/backcountry-full-frame-pack/",
       "alt": "Backcountry Full Frame Pack | MTB Large Frame Bag - Apidura",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3143,6 +3367,7 @@
       "source_url": "https://www.apidura.com/shop/expedition-handlebar-pack/",
       "alt": "Expedition Handlebar Pack | Apidura",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3154,6 +3379,7 @@
       "source_url": "https://vittoria.com/es/products/peyote-xc-race",
       "alt": "Peyote XC Race",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3165,6 +3391,7 @@
       "source_url": "https://vittoria.com/products/mezcal-xc",
       "alt": "Mezcal XC Sport TLR",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3176,6 +3403,7 @@
       "source_url": "https://vittoria.com/products/barzo-xc",
       "alt": "Barzo XC Sport TLR",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3187,6 +3415,7 @@
       "source_url": "https://vittoria.com/es/products/2-terreno-dry-gravel-endurance-1-air-liner-gravel",
       "alt": "2 Terreno Dry Gravel Endurance + 2 Air-Liner Gravel",
       "credit_note": "Фото из каталога производителя",
+      "credit_note_en": "From the manufacturer’s catalogue",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3198,6 +3427,7 @@
       "source_url": "https://marinbikes.com/products/2025-nicasio-1",
       "alt": "Marin Nicasio 1 в сборе",
       "credit_note": "Фото производителя",
+      "credit_note_en": "Manufacturer photo",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3209,6 +3439,7 @@
       "source_url": "https://www.poseidonbike.com/collections/the-redwood",
       "alt": "Poseidon Redwood в сборе",
       "credit_note": "Фото производителя",
+      "credit_note_en": "Manufacturer photo",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3220,6 +3451,7 @@
       "source_url": "https://www.cotic.co.uk/product/cascade",
       "alt": "Cotic Cascade в сборе",
       "credit_note": "Фото производителя",
+      "credit_note_en": "Manufacturer photo",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3231,6 +3463,7 @@
       "source_url": "https://www.cotic.co.uk/product/escapade",
       "alt": "Cotic Escapade в сборе",
       "credit_note": "Фото производителя",
+      "credit_note_en": "Manufacturer photo",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3242,6 +3475,7 @@
       "source_url": "https://www.cotic.co.uk/product/solaris",
       "alt": "Cotic Solaris в сборе",
       "credit_note": "Фото производителя",
+      "credit_note_en": "Manufacturer photo",
       "license": "разрешение не подтверждено",
       "verified": false
     }
@@ -3254,6 +3488,7 @@
       "license": "разрешение не подтверждено",
       "alt": "Canyon Grizl CF модельного года 2026",
       "credit_note": "Велосипед в сборе, фото из обзора",
+      "credit_note_en": "Complete bike, photographed for the review",
       "verified": false
     }
   ],
@@ -3283,7 +3518,8 @@
       "license": "Разрешение получено владельцем сайта",
       "alt": "Рама Tideace FM-GV208",
       "verified": true,
-      "credit_note": "На фото Tideace FM-GV208"
+      "credit_note": "На фото Tideace FM-GV208",
+      "credit_note_en": "Pictured: Tideace FM-GV208"
     }
   ],
   "news:tideace-cr060-2026-update": [
@@ -3294,7 +3530,8 @@
       "license": "Разрешение получено владельцем сайта",
       "alt": "Рама Tideace FM-CR060",
       "verified": true,
-      "credit_note": "На фото Tideace FM-CR060"
+      "credit_note": "На фото Tideace FM-CR060",
+      "credit_note_en": "Pictured: Tideace FM-CR060"
     }
   ]
 }

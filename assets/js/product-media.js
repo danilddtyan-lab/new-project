@@ -3,6 +3,7 @@
 const mediaRoot = document.body.dataset.root || './';
 const mediaEn = document.documentElement.lang==='en';
 const mediaUrl = raw => raw.startsWith('./') ? mediaRoot+raw.slice(2) : raw;
+const mediaText = (photo, key) => (mediaEn && photo[key+'_en']) || photo[key];
 const productMedia = fetch(mediaRoot+'data/product-media.json',{cache:'no-cache'})
   .then(response => response.ok ? response.json() : {})
   .catch(() => ({}));
@@ -53,7 +54,8 @@ productMedia.then(records => {
       const photo = photos[current];
       caption.replaceChildren(mediaEn?'Photo: ':'Фото: ');
       const sourceUrl = photo.source_url || (photo.image_url.startsWith('https://') ? photo.image_url : '');
-      for (const [name,url,prefix] of [[photo.source,sourceUrl,''],[photo.license,photo.license_url,' · ']]) {
+      const source = mediaText(photo,'source');
+      for (const [name,url,prefix] of [[source,sourceUrl,''],[photo.license,photo.license_url,' · ']]) {
         if (url) {
           const link = document.createElement('a');
           link.href = mediaUrl(url);
@@ -61,10 +63,11 @@ productMedia.then(records => {
           caption.append(prefix,link);
         } else if (!prefix) caption.append(name);
       }
-      if (photo.credit_note) caption.append(' · ',photo.credit_note);
-      const subject = photo.alt || fallback.textContent.replace(/^Схема · /,'');
+      const credit = mediaText(photo,'credit_note');
+      if (credit) caption.append(' · ',credit);
+      const subject = mediaText(photo,'alt') || fallback.textContent.replace(/^Схема · /,'');
       const site = sourceUrl ? new URL(sourceUrl,document.baseURI).hostname : '';
-      const photoSource = [photo.source,site].filter(Boolean).join(', ');
+      const photoSource = [source,site].filter(Boolean).join(', ');
       image.alt = photoSource ? subject+(mediaEn?' — source: ':' — источник: ')+photoSource : subject;
       image.src = mediaUrl(photo.image_url);
       for (const dot of controls.querySelectorAll('[data-photo-index]')) {

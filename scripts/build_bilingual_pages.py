@@ -2,6 +2,7 @@
 from html import escape
 from pathlib import Path
 import re
+from urllib.parse import urlsplit
 from weekend_section import render_weekend
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,7 +16,7 @@ TEXT = {
   'Перейти к содержимому':'Skip to content','Сайты проектов':'Project websites',
   'Магазин FreeTour ↗':'FreeTour shop ↗','Велобюро, главная':'Veloburo home',
   'Разделы сайта':'Site sections','Велобюро':'Veloburo','Маршруты':'Routes',
-  'Меню':'Menu','Подбор':'Bike finder','Рамы':'Frames (RU)','Детали':'Gear (RU)',
+  'Меню':'Menu','Подбор':'Bike finder','Рамы':'Frames (RU)','Детали':'Gear',
   'Новости':'News (RU)','Тренировки':'Training (RU)','Ещё':'More','Галерея':'Gallery (RU)',
   'Барахолка':'Marketplace (RU)','Для Льва':'For Lev (RU)',
   'Включить звук':'Play sound',
@@ -30,9 +31,9 @@ TEXT = {
   'Ультрагонки':'Ultra races','Seven Rivers Ultra 2027':'Seven Rivers Ultra 2027',
   'Маршрут дня':'Route of the day','Все маршруты':'All routes','Варианты сборок':'Build ideas',
   'Загружаем сборки…':'Loading build ideas…','Индивидуальный подбор':'Bike finder',
-  'Посадка на MTB-дропбаре':'Drop-bar MTB fit (RU)','Словарь':'Glossary (RU)',
+  'Посадка на MTB-дропбаре':'Drop-bar MTB fit (RU)','Словарь':'Glossary',
   'Как выбрать раму':'How to choose a frame','Как выбрать и уложить сумки':'How to choose and pack bags',
-  'Техника':'Equipment','Сравнение рам Tideace':'Compare Tideace frames (RU)','Покрышки':'Tyres (RU)','Сумки':'Bags (RU)',
+  'Техника':'Equipment','Сравнение рам Tideace':'Compare Tideace frames (RU)','Покрышки':'Tyres','Сумки':'Bags',
   'Фото Silk Road Mountain Race 2026':'Silk Road Mountain Race 2026 photos','Фото: 24.kg ↗':'Photos: 24.kg (RU) ↗',
   'Велосипеды участников на BIKEPACKING.com ↗':'Riders’ bikes on BIKEPACKING.com ↗','Каталог рам':'Frame catalogue (RU)', 'Архив Instagram':'Instagram archive',
   'Веломаршруты Кыргызстана':'Cycling routes in Kyrgyzstan',
@@ -58,12 +59,19 @@ TEXT = {
 ATTRS=re.compile(r'(\b(?:href|src)=")(\./[^"]*)(")')
 PHRASES = re.compile('|'.join(re.escape(x) for x in sorted(TEXT['en'],key=len,reverse=True)))
 
+
+def english_url(url):
+    path = urlsplit(url).path.removeprefix('./')
+    page = path + 'index.html' if path.endswith('/') else path
+    if (ROOT / 'en' / page).is_file():
+        return url
+    return '../' + url[2:]
+
+
 def translate(template,name):
     localized = PHRASES.sub(lambda m: escape(TEXT['en'][m[0]],quote=True),template)
     localized = localized.replace('lang="ru"', 'lang="en"',1)
-    localized = ATTRS.sub(lambda match: match[1]+(
-        match[2] if match[2].startswith(('./route-guides/', './field-notes/')) or match[2] in {'./index.html','./install.html','./routes.html','./selection.html','./map.html','./instagram.html','./self-supported-ultra.html','./spinta-osh.html','./champions-vlad-podofedov.html','./seven-rivers-ultra-2027.html'} else '../'+match[2][2:]
-    )+match[3], localized)
+    localized = ATTRS.sub(lambda match: match[1]+english_url(match[2])+match[3], localized)
     path = '../' if name == 'index.html' else '../routes.html'
     localized = re.sub(r'<a class="language-link"[^>]*>EN</a>',
         f'<a class="language-link" href="{path}" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a>',

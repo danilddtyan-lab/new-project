@@ -63,6 +63,8 @@ def build():
         for lang, (site, skip, source_heading) in LANGUAGES.items():
             locale = ROOT / "en" if lang == "en" else ROOT
             root_href = "../.." if lang == "en" else ".."
+            parent = guide["parent"]
+            back_root = ".." if (locale / parent).is_file() else root_href
             text = guide[lang]
             html = TEMPLATE.substitute(
                 lang=lang, root=root_href, site=escape(site), skip=escape(skip),
@@ -71,7 +73,7 @@ def build():
                 description=escape(text["desc"], quote=True), quick=escape(text["quick"]),
                 sections=render_sections(text["sections"]), sources=sources,
                 source_heading=escape(source_heading), back=escape(text["back"]),
-                back_url=f"{root_href}/{guide['parent']}", home="../index.html",
+                back_url=f"{back_root}/{parent}", home="../index.html",
             )
             target = locale / "field-notes" / f"{slug}.html"
             target.parent.mkdir(parents=True, exist_ok=True)
