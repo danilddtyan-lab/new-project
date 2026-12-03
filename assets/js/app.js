@@ -119,6 +119,9 @@ function render(event) {
   get('compare-bar').hidden = !compared.size;
   get('compare-open').disabled = compared.size < 2;
   get('compare-count').textContent = 'Рам для сравнения: '+compared.size+' / 3';
+  const compareHelp = compared.size === 3 ? 'Лимит: 3 рамы. Уберите одну из выбранных, чтобы добавить другую.' :
+    compared.size === 1 ? 'Добавьте ещё одну раму, чтобы сравнить.' : '';
+  if (get('compare-help').textContent !== compareHelp) get('compare-help').textContent = compareHelp;
   if (focusData) {
     const replacement = [...get('grid').querySelectorAll('[data-action][data-frame]')].find(button =>
       button.dataset.action === focusData.action && button.dataset.frame === focusData.frame);
