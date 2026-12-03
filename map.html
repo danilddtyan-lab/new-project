@@ -18,7 +18,7 @@
 <script defer src="./assets/js/elevation-profile.js?v=4"></script>
 <script defer src="./assets/js/terrain-places.js?v=2"></script>
 <script defer src="./assets/js/terrain-tiles.js"></script>
-<script defer src="./assets/js/terrain-profile.js?v=2"></script>
+<script defer src="./assets/js/terrain-profile.js?v=3"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script defer src="./assets/js/terrain-lite.js"></script>
 <script defer src="./assets/js/terrain-atlas.js?v=22"></script>
@@ -209,7 +209,7 @@
       </details>
     <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
       <h2 id="terrain-gpx-title">Ваш маршрут GPX</h2>
-      <label class="terrain-file">Показать свой GPX (до 3 МБ)<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
+      <label class="terrain-file">Показать свой GPX (до 5 МБ)<input type="file" accept=".gpx,.xml,application/gpx+xml,text/xml,application/xml" data-general-gpx></label>
       <p class="terrain-meta">Файл читается в браузере и никуда не отправляется.</p>
       <p class="terrain-meta" role="status" data-terrain-status></p>
       <details class="terrain-preset-box">
@@ -220,13 +220,19 @@
           <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">Сон-Куль через Кегеты · GPX</button>
           <button type="button" class="outline" data-gpx-replace hidden>Заменить файл</button>
         </div>
-        <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
+        <input type="file" accept=".gpx,.xml,application/gpx+xml,text/xml,application/xml" data-preset-file hidden
           aria-label="Файл GPX для выбранного маршрута">
         <p class="terrain-meta" data-gpx-preset-status role="status"></p>
         <p class="terrain-meta terrain-preset-sources">
           <a href="https://kyrgyzmap.com/ru/place/kegeti-pass-ru/">О перевале Кегеты</a> ·
           <a href="https://kyrgyzmap.com/ru/route/discovered-love2bike-2024-ru/">Отчёт о поездке через Кегеты и Сон-Куль</a>
         </p>
+      </details>
+      <details class="terrain-guide-list" id="terrain-gpx-sources">
+        <summary>Авторские треки: Кегеты и Сон-Куль</summary>
+        <p class="terrain-meta">Архивные прохождения не подтверждают сегодняшнюю проходимость. Файлы открываются у авторов; скачанный трек можно загрузить в форму выше.</p>
+        <ul><li id="source-kegety-2022"><strong>Перевал Кегеты с севера на юг</strong><p>Полевой отчёт 3–5 августа 2022 года и очищенный трек. От съезда к Отогону до Восточного Каракола, около 55 км по файлу. Асфальт на подходе, выше камни и грунт; на южном спуске часть пути группа проходила пешком. Кольца и подтверждённого обратного транспорта нет.</p><p class="terrain-meta">Если файл сохранился с расширением .xml, его можно выбрать в форме GPX.</p><a href="https://velotrex.ru/trackview.php?file=6124">Отчёт автора: П. С. Долотов / Velotrex</a> · <a href="https://velotrex.ru/files/1673209992_63bb2888f19e0.xml">Открыть GPX у Velotrex</a><p class="terrain-meta">Файл проверен: <time datetime="2026-12-04">2026-12-04</time></p></li>
+<li id="source-songkul-via-kegety-2024"><strong>Через Кегеты и Сон-Куль до Нарына</strong><p>Отчёт велопохода 2024 года с дневными записями и общим экспортом Komoot. Файл идёт от южной окраины Бишкека до Нарына (около 716 км по геометрии), а не обрывается у Сон-Куля. Кегеты — этап 3, северный подход к Сон-Кулю — этап 7.</p><p class="terrain-meta">Файл 4,13 МБ. Воду, состояние дороги, ночёвку и выезд от озера уточняйте отдельно.</p><a href="https://www.love2.bike/kirgistan/">Отчёт автора: Hana &amp; Peter Bergh / love2bike</a> · <a href="https://www.love2.bike/gpx/Kirgistan-2024.gpx">Открыть полный GPX у love2bike</a><p class="terrain-meta">Файл проверен: <time datetime="2026-12-04">2026-12-04</time></p></li></ul>
       </details>
     </section>
     <section class="elevation-results" hidden aria-labelledby="profile-title">

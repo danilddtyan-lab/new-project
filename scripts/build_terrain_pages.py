@@ -7,12 +7,28 @@ from build_route_guides import ROUTES, ENGLISH, measures
 ROOT=Path(__file__).resolve().parents[1]
 BASE='https://danilddtyan-lab.github.io/new-project/'
 TEXT={
- 'ru':dict(title='Бишкек и горы · 3D-карта',intro='Реальный рельеф в радиусе 300 км от центра Бишкека. Откройте свой GPX, чтобы увидеть высоты и примерный набор на маршруте. Карта не заменяет навигацию.',brand='Велобюро',routes='Маршруты',skip='Перейти к содержимому',region='Область',bishkek='Бишкек и предгорья',chuy='Чуйская долина',suusamyr='Суусамыр и Кызыл-Ой',activate='Открыть рельеф',canvas='Интерактивный рельеф. Стрелки влево и вправо поворачивают вид.',orbit='Запустить облёт',flat='Вид сверху',file='Показать свой GPX (до 3 МБ)',privacy='Файл читается в браузере и никуда не отправляется.',js='Для просмотра рельефа нужен JavaScript.',credit='Данные высот',source='источники и лицензии',note='Детализация рельефа и подписи растут при приближении. Карта подгружает только видимые участки. Высоты и профиль ориентировочные.'),
- 'en':dict(title='Bishkek and the mountains · 3D map',intro='Explore terrain within 300 km of central Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.',brand='Veloburo',routes='Routes',skip='Skip to content',region='Area',bishkek='Bishkek and the foothills',chuy='Chuy Valley',suusamyr='Suusamyr and Kyzyl-Oi',activate='Open terrain view',canvas='Interactive terrain. Left and right arrow keys rotate the view.',orbit='Start flyover',flat='Top-down view',file='Show your GPX (up to 3 MB)',privacy='Your file stays in your browser and is not uploaded.',js='JavaScript is needed for the terrain viewer.',credit='Elevation data',source='sources and licences',note='Terrain and labels become more detailed as you zoom. The map loads visible tiles only. Elevation and profile values are estimates.'),
+ 'ru':dict(title='Бишкек и горы · 3D-карта',intro='Реальный рельеф в радиусе 300 км от центра Бишкека. Откройте свой GPX, чтобы увидеть высоты и примерный набор на маршруте. Карта не заменяет навигацию.',brand='Велобюро',routes='Маршруты',skip='Перейти к содержимому',region='Область',bishkek='Бишкек и предгорья',chuy='Чуйская долина',suusamyr='Суусамыр и Кызыл-Ой',activate='Открыть рельеф',canvas='Интерактивный рельеф. Стрелки влево и вправо поворачивают вид.',orbit='Запустить облёт',flat='Вид сверху',file='Показать свой GPX (до 5 МБ)',privacy='Файл читается в браузере и никуда не отправляется.',js='Для просмотра рельефа нужен JavaScript.',credit='Данные высот',source='источники и лицензии',note='Детализация рельефа и подписи растут при приближении. Карта подгружает только видимые участки. Высоты и профиль ориентировочные.'),
+ 'en':dict(title='Bishkek and the mountains · 3D map',intro='Explore terrain within 300 km of central Bishkek. Open a GPX file to see its elevation profile and estimated climbing. This is not a navigation map.',brand='Veloburo',routes='Routes',skip='Skip to content',region='Area',bishkek='Bishkek and the foothills',chuy='Chuy Valley',suusamyr='Suusamyr and Kyzyl-Oi',activate='Open terrain view',canvas='Interactive terrain. Left and right arrow keys rotate the view.',orbit='Start flyover',flat='Top-down view',file='Show your GPX (up to 5 MB)',privacy='Your file stays in your browser and is not uploaded.',js='JavaScript is needed for the terrain viewer.',credit='Elevation data',source='sources and licences',note='Terrain and labels become more detailed as you zoom. The map loads visible tiles only. Elevation and profile values are estimates.'),
 }
 
 CYCLE_DATA=json.loads((ROOT/'data/terrain/cycling-routes.geojson').read_text(encoding='utf-8'))
 CYCLE_COUNT=len(CYCLE_DATA['features'])
+GPX_SOURCES=json.loads((ROOT/'data/terrain/gpx-sources.json').read_text(encoding='utf-8'))
+
+
+def render_gpx_sources(lang):
+    # Publisher links only. The actual tracks are not bundled or fetched by the page.
+    report='Отчёт автора' if lang=='ru' else 'Author’s report'
+    checked='Файл проверен' if lang=='ru' else 'File checked'
+    return '\n'.join(
+        f'<li id="source-{escape(row["id"])}"><strong>{escape(row[lang]["title"])}</strong>'
+        f'<p>{escape(row[lang]["detail"])}</p><p class="terrain-meta">{escape(row[lang]["note"])}</p>'
+        f'<a href="{escape(row["source"],quote=True)}">{report}: {escape(row["author"])}</a> · '
+        f'<a href="{escape(row["gpx"],quote=True)}">{escape(row[lang]["file"])}</a>'
+        f'<p class="terrain-meta">{checked}: <time datetime="{escape(row["verified"])}">{escape(row["verified"])}</time></p></li>'
+        for row in GPX_SOURCES
+    )
+
 CAMPS=json.loads((ROOT/'data/terrain/kegety-camps.geojson').read_text(encoding='utf-8'))
 SATELLITES=[
     (area, names, json.loads((ROOT/f'data/terrain/atlas/{area}-satellite.json').read_text(encoding='utf-8')))
@@ -105,7 +121,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
 <script defer src="{root}assets/js/terrain-places.js?v=2"></script>
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
-<script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
+<script defer src="{root}assets/js/terrain-profile.js?v=3"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script defer src="{root}assets/js/terrain-lite.js"></script>
 <script defer src="{root}assets/js/terrain-atlas.js?v=22"></script>
@@ -257,7 +273,7 @@ for lang, u in TEXT.items():
       </details>
     <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
       <h2 id="terrain-gpx-title">{'Ваш маршрут GPX' if lang=='ru' else 'Your GPX track'}</h2>
-      <label class="terrain-file">{u["file"]}<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
+      <label class="terrain-file">{u["file"]}<input type="file" accept=".gpx,.xml,application/gpx+xml,text/xml,application/xml" data-general-gpx></label>
       <p class="terrain-meta">{u["privacy"]}</p>
       <p class="terrain-meta" role="status" data-terrain-status></p>
       <details class="terrain-preset-box">
@@ -268,13 +284,18 @@ for lang, u in TEXT.items():
           <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">{'Сон-Куль через Кегеты · GPX' if lang=='ru' else 'Song-Kul via Kegety · GPX'}</button>
           <button type="button" class="outline" data-gpx-replace hidden>{'Заменить файл' if lang=='ru' else 'Replace file'}</button>
         </div>
-        <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
+        <input type="file" accept=".gpx,.xml,application/gpx+xml,text/xml,application/xml" data-preset-file hidden
           aria-label="{'Файл GPX для выбранного маршрута' if lang=='ru' else 'GPX file for selected route'}">
         <p class="terrain-meta" data-gpx-preset-status role="status"></p>
         <p class="terrain-meta terrain-preset-sources">
           <a href="https://kyrgyzmap.com/{'ru/place/kegeti-pass-ru/' if lang=='ru' else 'place/kegeti-pass/'}">{'О перевале Кегеты' if lang=='ru' else 'About Kegety Pass'}</a> ·
           <a href="https://kyrgyzmap.com/{'ru/route/discovered-love2bike-2024-ru/' if lang=='ru' else 'route/discovered-love2bike-2024/'}">{'Отчёт о поездке через Кегеты и Сон-Куль' if lang=='ru' else 'Ride report via Kegety and Song-Kul'}</a>
         </p>
+      </details>
+      <details class="terrain-guide-list" id="terrain-gpx-sources">
+        <summary>{'Авторские треки: Кегеты и Сон-Куль' if lang=='ru' else 'Author tracks: Kegety and Song-Kul'}</summary>
+        <p class="terrain-meta">{'Архивные прохождения не подтверждают сегодняшнюю проходимость. Файлы открываются у авторов; скачанный трек можно загрузить в форму выше.' if lang=='ru' else 'Historical rides do not establish current access. Files are hosted by their authors; you can open a downloaded track in the form above.'}</p>
+        <ul>{render_gpx_sources(lang)}</ul>
       </details>
     </section>
     <section class="elevation-results" hidden aria-labelledby="profile-title">

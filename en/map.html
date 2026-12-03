@@ -18,7 +18,7 @@
 <script defer src="../assets/js/elevation-profile.js?v=4"></script>
 <script defer src="../assets/js/terrain-places.js?v=2"></script>
 <script defer src="../assets/js/terrain-tiles.js"></script>
-<script defer src="../assets/js/terrain-profile.js?v=2"></script>
+<script defer src="../assets/js/terrain-profile.js?v=3"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script defer src="../assets/js/terrain-lite.js"></script>
 <script defer src="../assets/js/terrain-atlas.js?v=22"></script>
@@ -209,7 +209,7 @@
       </details>
     <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
       <h2 id="terrain-gpx-title">Your GPX track</h2>
-      <label class="terrain-file">Show your GPX (up to 3 MB)<input type="file" accept=".gpx,application/gpx+xml" data-general-gpx></label>
+      <label class="terrain-file">Show your GPX (up to 5 MB)<input type="file" accept=".gpx,.xml,application/gpx+xml,text/xml,application/xml" data-general-gpx></label>
       <p class="terrain-meta">Your file stays in your browser and is not uploaded.</p>
       <p class="terrain-meta" role="status" data-terrain-status></p>
       <details class="terrain-preset-box">
@@ -220,13 +220,19 @@
           <button type="button" class="outline" aria-pressed="false" data-gpx-preset="corridor">Song-Kul via Kegety · GPX</button>
           <button type="button" class="outline" data-gpx-replace hidden>Replace file</button>
         </div>
-        <input type="file" accept=".gpx,application/gpx+xml" data-preset-file hidden
+        <input type="file" accept=".gpx,.xml,application/gpx+xml,text/xml,application/xml" data-preset-file hidden
           aria-label="GPX file for selected route">
         <p class="terrain-meta" data-gpx-preset-status role="status"></p>
         <p class="terrain-meta terrain-preset-sources">
           <a href="https://kyrgyzmap.com/place/kegeti-pass/">About Kegety Pass</a> ·
           <a href="https://kyrgyzmap.com/route/discovered-love2bike-2024/">Ride report via Kegety and Song-Kul</a>
         </p>
+      </details>
+      <details class="terrain-guide-list" id="terrain-gpx-sources">
+        <summary>Author tracks: Kegety and Song-Kul</summary>
+        <p class="terrain-meta">Historical rides do not establish current access. Files are hosted by their authors; you can open a downloaded track in the form above.</p>
+        <ul><li id="source-kegety-2022"><strong>Kegety Pass from north to south</strong><p>Field report from 3–5 August 2022 and an edited track. About 55 km in the file, from the Otogon turnoff to the Eastern Karakol River. Paved approach, rock and dirt higher up; the party walked parts of the south descent. It is not a loop, and return transport is not verified.</p><p class="terrain-meta">If the file is saved with an .xml extension, select it in the GPX form.</p><a href="https://velotrex.ru/trackview.php?file=6124">Author’s report: П. С. Долотов / Velotrex</a> · <a href="https://velotrex.ru/files/1673209992_63bb2888f19e0.xml">Open GPX at Velotrex</a><p class="terrain-meta">File checked: <time datetime="2026-12-04">2026-12-04</time></p></li>
+<li id="source-songkul-via-kegety-2024"><strong>Via Kegety and Song-Kul to Naryn</strong><p>A 2024 bikepacking report with daily rides and a combined Komoot export. The file covers the southern edge of Bishkek to Naryn (about 716 km along the line); it does not end at Song-Kul. Kegety is stage 3 and the northern approach to Song-Kul is stage 7.</p><p class="terrain-meta">The file is 4.13 MB. Verify water, road conditions, overnight access and onward travel separately.</p><a href="https://www.love2.bike/kirgistan/">Author’s report: Hana &amp; Peter Bergh / love2bike</a> · <a href="https://www.love2.bike/gpx/Kirgistan-2024.gpx">Open the full GPX at love2bike</a><p class="terrain-meta">File checked: <time datetime="2026-12-04">2026-12-04</time></p></li></ul>
       </details>
     </section>
     <section class="elevation-results" hidden aria-labelledby="profile-title">

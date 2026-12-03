@@ -18,7 +18,7 @@ function point(lat, lon, elevation, name = 'trkpt') {
 
 // Exercise the real file-change path. Only DOM/XML plumbing is mocked;
 // the route distance and elevation calculations run unchanged.
-async function loadTrack(groups, language = 'ru') {
+async function loadTrack(groups, language = 'ru', size = 32) {
   const controls = new Map();
   const emitted = [];
   const results = {};
@@ -58,7 +58,7 @@ async function loadTrack(groups, language = 'ru') {
     plotElevation() {}
   });
   const input = node('[data-general-gpx]');
-  input.files = [{ size: 32, text: async () => 'stub' }];
+  input.files = [{ size, text: async () => 'stub' }];
   await input.change();
   const track = emitted.find(event => event.type === 'terrain-track')?.detail;
   return { track: track && JSON.parse(JSON.stringify(track)), results, status: node('[data-terrain-status]').textContent };
@@ -95,4 +95,28 @@ test('isolated good points cannot turn a damaged GPX into a line', async () => {
   ] }]);
   assert.equal(track, undefined);
   assert.match(status, /Не удалось открыть GPX/);
+});
+
+test('the documented 5 MB cap accepts the author tour export size and rejects larger files', async () => {
+  const groups=[{ name: 'trkseg', points: [point('42.87','74.56',0), point('42.88','74.57',30)] }];
+  const authorTourBytes=4131168;
+  assert.ok((await loadTrack(groups,'en',authorTourBytes)).track);
+  assert.ok((await loadTrack(groups,'en',5000000)).track);
+  const tooLarge=await loadTrack(groups,'en',5000001);
+  assert.equal(tooLarge.track,undefined);
+  assert.match(tooLarge.status,/up to 5 MB/);
+});
+
+test('both published atlases use author-hosted links and the same map upload cap', () => {
+  const records=require('../data/terrain/gpx-sources.json');
+  for(const lang of ['ru','en']) {
+    const page=readFileSync(require.resolve(lang==='ru'?'../map.html':'../en/map.html'),'utf8');
+    for(const row of records) {
+      assert.ok(page.includes(row[lang].title));
+      assert.ok(page.includes('href="' + row.gpx + '"'));
+      assert.ok(page.includes('href="' + row.source + '"'));
+      assert.ok(row.bytes<=5000000);
+    }
+    assert.match(page,lang==='ru'?/до 5 МБ/:/up to 5 MB/);
+  }
 });

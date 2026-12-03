@@ -13,6 +13,7 @@
   const presetFile=view.querySelector('[data-preset-file]'), presetStatus=view.querySelector('[data-gpx-preset-status]');
   const presets=[...view.querySelectorAll('[data-gpx-preset]')], presetReplace=view.querySelector('[data-gpx-replace]');
   const localTracks=new Map();
+  const maxFileBytes=5_000_000;
   let activePreset=null,wantedPreset=null,fileRequest=0;
   const language = document.documentElement.lang === 'en' ? 'en' : 'ru';
   const t = language === 'en' ? {
@@ -23,7 +24,7 @@
     outside:'The GPX lies outside the 300 km elevation coverage.',
     noHeights:'The GPX file opened. Elevation data was unavailable.',
     noClimbs:'No sustained climbs meet the thresholds on the covered part of this track.',
-    badTrack:'Could not open the GPX. Choose a track file up to 3 MB.',
+    badTrack:'Could not open the GPX. Choose a track file up to 5 MB.',
     presetShown:'GPX selected.', presetHidden:'GPX track hidden.',
     wrongKegety:'This file does not reach Kegety Gorge or the pass.',
     wrongCorridor:'This file must reach both Kegety Pass and the Song-Kul area.',
@@ -35,7 +36,7 @@
     outside:'Трек за пределами покрытия высот в радиусе 300 км.',
     noHeights:'Файл GPX открыт. Данные высот не загрузились.',
     noClimbs:'На покрытой части трека нет подъёмов, которые проходят эти пороги.',
-    badTrack:'Не удалось открыть GPX. Выберите файл трека до 3 МБ.',
+    badTrack:'Не удалось открыть GPX. Выберите файл трека до 5 МБ.',
     presetShown:'Трек GPX выбран.', presetHidden:'Трек GPX скрыт.',
     wrongKegety:'В этом файле нет линии у ущелья или перевала Кегеты.',
     wrongCorridor:'В файле нужны участки у перевала Кегеты и у Сон-Куля.',
@@ -212,7 +213,7 @@
     const chosen=presetFile.files[0],key=wantedPreset,token=++fileRequest;
     if(!chosen||!key)return;
     try{
-      if(chosen.size>3_000_000)throw Error('Large GPX');
+      if(chosen.size>maxFileBytes)throw Error('Large GPX');
       const segments=readSegments(await chosen.text());
       if(token!==fileRequest)return;
       if(!segments.length)throw Error('Invalid GPX');
@@ -226,7 +227,7 @@
     const chosen=file.files[0],token=++fileRequest;
     if(!chosen)return;
     try{
-      if(chosen.size>3_000_000)throw Error('Large GPX');
+      if(chosen.size>maxFileBytes)throw Error('Large GPX');
       const segments=readSegments(await chosen.text());
       if(token!==fileRequest)return;
       if(!segments.length)throw Error('Invalid GPX');

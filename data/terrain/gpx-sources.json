@@ -1,0 +1,48 @@
+[
+  {
+    "id": "kegety-2022",
+    "kind": "edited-field-track",
+    "recorded": "2022-08-03/2022-08-05",
+    "verified": "2026-12-04",
+    "author": "П. С. Долотов / Velotrex",
+    "source": "https://velotrex.ru/trackview.php?file=6124",
+    "gpx": "https://velotrex.ru/files/1673209992_63bb2888f19e0.xml",
+    "bytes": 162594,
+    "points": 1341,
+    "ru": {
+      "title": "Перевал Кегеты с севера на юг",
+      "detail": "Полевой отчёт 3–5 августа 2022 года и очищенный трек. От съезда к Отогону до Восточного Каракола, около 55 км по файлу. Асфальт на подходе, выше камни и грунт; на южном спуске часть пути группа проходила пешком. Кольца и подтверждённого обратного транспорта нет.",
+      "file": "Открыть GPX у Velotrex",
+      "note": "Если файл сохранился с расширением .xml, его можно выбрать в форме GPX."
+    },
+    "en": {
+      "title": "Kegety Pass from north to south",
+      "detail": "Field report from 3–5 August 2022 and an edited track. About 55 km in the file, from the Otogon turnoff to the Eastern Karakol River. Paved approach, rock and dirt higher up; the party walked parts of the south descent. It is not a loop, and return transport is not verified.",
+      "file": "Open GPX at Velotrex",
+      "note": "If the file is saved with an .xml extension, select it in the GPX form."
+    }
+  },
+  {
+    "id": "songkul-via-kegety-2024",
+    "kind": "author-tour-export",
+    "recorded": "2024-08-30/2024-09-13",
+    "verified": "2026-12-04",
+    "author": "Hana & Peter Bergh / love2bike",
+    "source": "https://www.love2.bike/kirgistan/",
+    "gpx": "https://www.love2.bike/gpx/Kirgistan-2024.gpx",
+    "bytes": 4131168,
+    "points": 29934,
+    "ru": {
+      "title": "Через Кегеты и Сон-Куль до Нарына",
+      "detail": "Отчёт велопохода 2024 года с дневными записями и общим экспортом Komoot. Файл идёт от южной окраины Бишкека до Нарына (около 716 км по геометрии), а не обрывается у Сон-Куля. Кегеты — этап 3, северный подход к Сон-Кулю — этап 7.",
+      "file": "Открыть полный GPX у love2bike",
+      "note": "Файл 4,13 МБ. Воду, состояние дороги, ночёвку и выезд от озера уточняйте отдельно."
+    },
+    "en": {
+      "title": "Via Kegety and Song-Kul to Naryn",
+      "detail": "A 2024 bikepacking report with daily rides and a combined Komoot export. The file covers the southern edge of Bishkek to Naryn (about 716 km along the line); it does not end at Song-Kul. Kegety is stage 3 and the northern approach to Song-Kul is stage 7.",
+      "file": "Open the full GPX at love2bike",
+      "note": "The file is 4.13 MB. Verify water, road conditions, overnight access and onward travel separately."
+    }
+  }
+]
