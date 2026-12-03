@@ -22,14 +22,16 @@ CDN = (
 COPY = {
     'ru': dict(BRAND='Велобюро', NAV='Путеводитель Велобюро', BIKES='Велосипеды',
                RIDES='Маршруты', SERVICE='Сервис', CONTACT='Контакты', SKIP='Пропустить вступление',
-               TAG='Мастерская', INTRO='Собери велосипед для поездки.', CTA='Поездки на выходные',
+               TAG='Мастерская', INTRO='Велосипед готов к поездке.', CTA='Поездки на выходные',
+               BIKE_ALT='Иллюстрация туристического велосипеда с сумками', LOADING='Подготовка 3D-сцены',
                DEMO='Условная карта и цифры, не для навигации',
                CITY='Городской', COUNTRY='Загородный', MOUNTAIN='Горный',
                METRICS='Дистанция, набор высоты, время', PROFILE='Условный профиль высоты',
                list_title='Что лежит в сумках'),
     'en': dict(BRAND='Veloburo', NAV='Veloburo guide', BIKES='Bikes',
                RIDES='Routes', SERVICE='Service', CONTACT='Contact', SKIP='Skip intro',
-               TAG='Workshop', INTRO='Build for the ride.', CTA='Weekend rides',
+               TAG='Workshop', INTRO='Packed for the ride.', CTA='Weekend rides',
+               BIKE_ALT='Illustration of a touring bike with bags attached', LOADING='Preparing the 3D scene',
                DEMO='Illustrative map and figures. Not for navigation.',
                CITY='City', COUNTRY='Countryside', MOUNTAIN='Mountain',
                METRICS='Distance, elevation gain, time', PROFILE='Illustrative elevation profile',
@@ -51,7 +53,8 @@ def render_scene(lang):
     for key, text in COPY[lang].items():
         scene = scene.replace(f'%%{key}%%', escape(text, quote=True))
     scripts = '\n'.join(f'<script defer crossorigin="anonymous" src="{url}"></script>' for url in CDN)
-    return scene.replace('%%CDN%%', scripts)
+    return (scene.replace('%%CDN%%', scripts)
+                 .replace('%%BASE%%', '..' if lang == 'en' else '.'))
 
 
 def render_home_packing(lang):
