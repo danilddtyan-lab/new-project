@@ -20,7 +20,7 @@
 <script defer src="./assets/js/terrain-tiles.js"></script>
 <script defer src="./assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=15"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=16"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=4">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -86,6 +86,9 @@
         10 м на пиксель в исходных данных.
         <a href="https://dataspace.copernicus.eu/terms-and-conditions">Contains modified Copernicus Sentinel data (2026)</a>.
       </p>
+      <p class="terrain-meta" data-world-satellite-credit hidden><a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017).</p>
+      <div class="terrain-meta"><label><input type="checkbox" data-cloud-toggle checked> Облачность Кегеты</label> · <a href="https://open-meteo.com/">Open-Meteo</a> · прогноз, не спутниковый снимок.
+        <p data-cloud-status role="status"></p></div>
       <p class="terrain-meta" role="status" data-satellite-status hidden></p>
       <section class="terrain-place" data-kegety-pilot hidden aria-labelledby="terrain-place-title">
         <div>

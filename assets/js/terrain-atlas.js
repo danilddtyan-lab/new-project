@@ -13,6 +13,13 @@
   const flight=view.querySelector('[data-kegety-flight]');
   const satelliteCredit=view.querySelector('[data-satellite-credit]');
   const satelliteStatus=view.querySelector('[data-satellite-status]');
+  const worldCredit=view.querySelector('[data-world-satellite-credit]');
+  const cloudToggle=view.querySelector('[data-cloud-toggle]');
+  const cloudStatus=view.querySelector('[data-cloud-status]');
+  // A small fixed forecast grid covers the pass and the entire gorge.
+  const cloudBounds=[74.84,42.30,75.32,42.70];
+  const cloudCorners=[[74.84,42.70],[75.32,42.70],[75.32,42.30],[74.84,42.30]];
+  let cloudData=null,cloudPending=false,cloudAttempt=0,paintedCloudTime=0;
   const satelliteCorners=JSON.parse(controls.dataset.satelliteCorners);
   const campButtons=[...view.querySelectorAll('[data-camp-focus]')];
   const weather=view.querySelector('[data-weather]');
@@ -70,7 +77,7 @@
   const layersFor={trails:['trails','tracks'],cycle:['cycleways','bike-route-base','bike-route','mtb-route'],
     camps:['camps-icon'],labels:['city-names','village-names','lake-names','river-names','road-numbers','street-names']};
   const inspected=['bike-route','mtb-route','cycleways','trails','tracks','roads-local','roads-main'];
-  let markers=[], popup, contours=false, failedSources=new Set();
+  let markers=[], popup, contours=false, localSatelliteFailed=false, failedSources=new Set();
   let map, opening=false, loaded=false, run=0, track=empty(), current=null, climb=[], fitPending=false;
   const rendererFiles=new Map();
   function loadRendererFile(origin,ext,timeoutMs){
@@ -310,21 +317,90 @@
   function updatePilot(){
     const local=pilotAreas.includes(area.value);
     pilot.hidden=!local;
-    controls.hidden=!local;
+    controls.hidden=false;
+    controls.querySelector('option[value="heights"]').disabled=!local;
+    if(!local&&controls.value==='heights')controls.value='relief';
     preview.src=asset('data/terrain/atlas/'+(local?'kegety':'overview')+'.webp');
     preview.alt=local?copy.previewKegety:copy.preview;
     preview.classList.toggle('is-kegety',local);
-    if(loaded)updateSurface();
+    if(loaded){updateSurface();updateClouds();}
+  }
+  // Render forecast percentages as a translucent georeferenced raster, not a
+  // satellite photograph or a physical model of individual clouds.
+  function cloudImage(values){
+    const canvas=document.createElement('canvas');
+    canvas.width=canvas.height=160;
+    const ctx=canvas.getContext('2d'),image=ctx.createImageData(160,160);
+    for(let y=0;y<160;y++)for(let x=0;x<160;x++){
+      const gx=x/159*2,gy=y/159*2,i=Math.min(1,Math.floor(gx)),j=Math.min(1,Math.floor(gy));
+      const u=gx-i,v=gy-j;
+      const value=(values[j*3+i]*(1-u)+values[j*3+i+1]*u)*(1-v)+(values[(j+1)*3+i]*(1-u)+values[(j+1)*3+i+1]*u)*v;
+      const edge=Math.min(1,x/12,y/12,(159-x)/12,(159-y)/12);
+      const k=(y*160+x)*4;
+      image.data[k]=245;image.data[k+1]=249;image.data[k+2]=255;
+      image.data[k+3]=Math.round(value/100*155*edge);
+    }
+    ctx.putImageData(image,0,0);
+    return canvas.toDataURL('image/png');
+  }
+  function paintClouds(){
+    if(!loaded||!cloudData)return;
+    if(!map.getSource('kegety-clouds')){
+      map.addSource('kegety-clouds',{type:'image',url:cloudData.image,coordinates:cloudCorners});
+      map.addLayer({id:'kegety-clouds',type:'raster',source:'kegety-clouds',minzoom:8,
+        paint:{'raster-opacity':1,'raster-fade-duration':0}},'rivers');
+    }else if(paintedCloudTime!==cloudData.fetched)map.getSource('kegety-clouds').updateImage({url:cloudData.image});
+    paintedCloudTime=cloudData.fetched;
+    map.setLayoutProperty('kegety-clouds','visibility',cloudToggle.checked?'visible':'none');
+    cloudStatus.textContent=(en?'Kegety Pass cloud cover: ':'Облачность у перевала Кегеты: ')+cloudData.pass+'% · '+cloudData.time+' UTC · Open-Meteo';
+  }
+  async function updateClouds(){
+    if(!loaded)return;
+    if(map.getLayer('kegety-clouds'))map.setLayoutProperty('kegety-clouds','visibility',cloudToggle.checked?'visible':'none');
+    if(!cloudToggle.checked){cloudStatus.textContent=en?'Cloud overlay disabled.':'Слой облачности отключён.';return;}
+    const b=map.getBounds();
+    const nearby=pilotAreas.includes(area.value)||(map.getZoom()>=8&&b.getWest()<=cloudBounds[2]&&b.getEast()>=cloudBounds[0]&&b.getSouth()<=cloudBounds[3]&&b.getNorth()>=cloudBounds[1]);
+    if(!nearby)return;
+    if(cloudData&&Date.now()-cloudData.fetched<15*60*1000){paintClouds();return;}
+    if(cloudPending||Date.now()-cloudAttempt<60*1000)return;
+    cloudPending=true;cloudAttempt=Date.now();
+    cloudStatus.textContent=en?'Loading cloud forecast…':'Загрузка прогноза облачности…';
+    try{
+      const lats=[],lons=[];
+      for(const lat of [42.70,42.50,42.30])for(const lon of [74.84,75.08,75.32]){lats.push(lat);lons.push(lon);}
+      // Request the pass itself separately within the same API call.
+      lats.push(terrainPlaces.kegetyPass.center[1]);lons.push(terrainPlaces.kegetyPass.center[0]);
+      const params=new URLSearchParams({latitude:lats.join(','),longitude:lons.join(','),current:'cloud_cover',timezone:'GMT',cell_selection:'nearest'});
+      const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:AbortSignal.timeout(12000)});
+      if(!response.ok)throw Error('Forecast unavailable');
+      const data=await response.json();
+      if(!Array.isArray(data)||data.length!==10)throw Error('Unexpected forecast grid');
+      const values=data.map(d=>d.current?.cloud_cover);
+      if(values.some(v=>!Number.isFinite(v)||v<0||v>100))throw Error('Invalid cloud cover');
+      cloudData={image:cloudImage(values.slice(0,9)),pass:values[9],time:data[9].current.time,fetched:Date.now()};
+      if(loaded&&cloudToggle.checked)paintClouds();
+    }catch{
+      if(loaded&&map.getLayer('kegety-clouds'))map.setLayoutProperty('kegety-clouds','visibility','none');
+      cloudStatus.textContent=en?'Cloud forecast unavailable.':'Прогноз облачности недоступен.';
+    }finally{cloudPending=false;}
   }
   function updateSurface(){
     if(!loaded)return;
     const local=pilotAreas.includes(area.value);
-    const photo=local&&controls.value==='satellite';
-    satelliteCredit.hidden=!photo;
-    if(photo&&!map.getSource('kegety-satellite')){
+    const photo=controls.value==='satellite';
+    satelliteCredit.hidden=!photo||localSatelliteFailed;
+    worldCredit.hidden=!photo;
+    const before=map.getLayer('kegety-clouds')?'kegety-clouds':'rivers';
+    // A global Sentinel-2 mosaic fills the map outside the detailed 2026 image.
+    if(photo&&!map.getSource('satellite-world')){
+      map.addSource('satellite-world',{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14});
+      map.addLayer({id:'satellite-world',type:'raster',source:'satellite-world',paint:{'raster-fade-duration':0}},before);
+    }
+    if(map.getLayer('satellite-world'))map.setLayoutProperty('satellite-world','visibility',photo?'visible':'none');
+    if(photo&&!map.getSource('kegety-satellite')&&!localSatelliteFailed){
       map.addSource('kegety-satellite',{type:'image',url:asset('data/terrain/atlas/kegety-satellite.webp'),coordinates:satelliteCorners});
       map.addLayer({id:'kegety-satellite',type:'raster',source:'kegety-satellite',
-        paint:{'raster-fade-duration':0,'raster-brightness-min':.04,'raster-brightness-max':.98}},'lakes');
+        paint:{'raster-fade-duration':0,'raster-brightness-min':.04,'raster-brightness-max':.98}},before);
     }
     if(map.getLayer('kegety-satellite'))map.setLayoutProperty('kegety-satellite','visibility',photo?'visible':'none');
     updateContours(local&&controls.value==='heights');
@@ -349,15 +425,25 @@
   function sourceFailure(event){
     if(!event.sourceId)return;
     if(event.sourceId==='kegety-satellite'&&loaded){
-      const wasVisible=controls.value==='satellite';
-      if(wasVisible)controls.value='relief';
+      localSatelliteFailed=true;
       if(map.getLayer('kegety-satellite'))map.removeLayer('kegety-satellite');
       if(map.getSource('kegety-satellite'))map.removeSource('kegety-satellite');
-      updateSurface();
-      if(wasVisible){
-        satelliteStatus.textContent=copy.satelliteError;
+      satelliteCredit.hidden=true;
+      if(controls.value==='satellite'){
+        satelliteStatus.textContent=en?'Local 2026 image unavailable; showing global mosaic.':'Локальный снимок 2026 года недоступен; показана глобальная мозаика.';
         satelliteStatus.hidden=false;
       }
+      return;
+    }
+    if(event.sourceId==='satellite-world'){
+      if(controls.value==='satellite'){
+        satelliteStatus.textContent=en?'Some satellite tiles are unavailable; relief is shown underneath.':'Некоторые спутниковые тайлы недоступны; под ними показан рельеф.';
+        satelliteStatus.hidden=false;
+      }
+      return;
+    }
+    if(event.sourceId==='kegety-clouds'){
+      cloudStatus.textContent=en?'Cloud overlay could not load.':'Не удалось отобразить слой облачности.';
       return;
     }
     if(event.sourceId==='base')failedSources.add('roads');
@@ -376,7 +462,7 @@
     setState('degraded',flat?copy.flat:copy.roadsOnly);
   }
   function fail(){
-    run++;loaded=false;opening=false;contours=false;failedSources=new Set();
+    run++;loaded=false;opening=false;contours=false;localSatelliteFailed=false;failedSources=new Set();
     tilt.disabled=false;
     popup?.remove();popup=null;
     markers.forEach(m=>m.remove());markers=[];
@@ -424,6 +510,7 @@
           if(!loaded)return;
           if(fitPending)fitTrack();
           map.on('click',inspectWay);
+          map.on('moveend',updateClouds);
           for(const [id,preset] of Object.entries(terrainPlaces)){
             if(!preset.label)continue;
             const label=document.createElement('span');
@@ -471,9 +558,11 @@
     if(loaded)fail();
     open();
   });
+  cloudToggle.addEventListener('change',updateClouds);
   controls.addEventListener('change',()=>{
     satelliteStatus.hidden=true;
     updateSurface();
+    updateClouds();
   });
   for(const button of campButtons){
     button.addEventListener('click',async()=>{

@@ -80,7 +80,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=15"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=16"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -135,6 +135,9 @@ for lang, u in TEXT.items():
         {'10 м на пиксель в исходных данных' if lang=='ru' else '10 m source pixels'}.
         <a href="{SATELLITE['licence']}">Contains modified Copernicus Sentinel data ({SATELLITE['captured'][:4]})</a>.
       </p>
+      <p class="terrain-meta" data-world-satellite-credit hidden><a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017).</p>
+      <div class="terrain-meta"><label><input type="checkbox" data-cloud-toggle checked> {'Облачность Кегеты' if lang=='ru' else 'Kegety cloud cover'}</label> · <a href="https://open-meteo.com/">Open-Meteo</a> · {'прогноз, не спутниковый снимок' if lang=='ru' else 'forecast, not satellite imagery'}.
+        <p data-cloud-status role="status"></p></div>
       <p class="terrain-meta" role="status" data-satellite-status hidden></p>
       <section class="terrain-place" data-kegety-pilot hidden aria-labelledby="terrain-place-title">
         <div>
