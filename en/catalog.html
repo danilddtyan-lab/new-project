@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Cycling and bikepacking in Kyrgyzstan.">
+<title>Frame catalogue — Veloburo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700;800;900&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/style.css?v=29">
+<script defer src="../assets/js/product-media.js?v=8"></script>
+<script defer src="../assets/js/site.js?v=14"></script>
+<script defer src="../assets/js/catalog.js?v=29"></script>
+<script defer src="../assets/js/market.js?v=12"></script>
+<script defer src="../assets/js/frame-photos.js"></script>
+<script defer src="../assets/js/frame-copy.en.js"></script>
+<script defer src="../assets/js/features.js?v=23"></script>
+<script defer src="../assets/js/popular.js?v=12"></script>
+<script defer src="../assets/js/frame-specs.js?v=7"></script>
+<script defer src="../assets/js/prices.js"></script>
+<script defer src="../assets/js/app.js?v=28"></script>
+<link rel="icon" type="image/png" sizes="64x64" href="../favicon.png?v=2">
+<link rel="stylesheet" href="../assets/css/tablet.css?v=2">
+<link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
+</head>
+<body data-root="../" data-page="catalog">
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="header journal-header shared-site-header" data-shared-header>
+  <a class="logo" href="./index.html" aria-label="Veloburo, home">Veloburo</a>
+  <button aria-pressed="false" class="outline" id="saved-toggle" type="button">♡ <span>Saved frames</span> <strong id="saved-count">0</strong></button>
+  <a class="language-link" href="../catalog.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Menu</button>
+  <div class="phone-quick-links" role="navigation" aria-label="Quick links"><a href="./routes.html">Routes</a><a class="nav-3d" href="./map.html">3D map</a><a href="./selection.html">Bike finder</a></div>
+  <nav id="journal-nav" aria-label="Site sections">
+    <a data-quick-entry href="./routes.html">Routes</a><a class="nav-3d" data-quick-entry href="./map.html">3D map</a><a data-quick-entry href="./selection.html">Bike finder</a>
+    <a aria-current="page" href="./catalog.html">Frames</a><a href="./gear.html">Gear</a><a href="./news.html">News</a>
+    <details class="nav-more"><summary>More</summary><div class="nav-more-links"><a href="./training.html">Training</a><a href="./gallery.html">Gallery</a><a href="./instagram.html">Instagram archive</a><a href="./glossary/index.html">Glossary</a><a href="./marketplace.html">Marketplace</a><a href="./lev.html">For Lev</a><a href="https://freetour-sigma.vercel.app/">FreeTour shop ↗</a></div></details>
+  </nav>
+</header>
+<main id="main-content" tabindex="-1">
+<header class="page-intro"><h1>Bikepacking frames</h1><p class="standfirst">Gravel, touring and mountain bike frames. Search by model, material or brand region.</p></header>
+<nav class="section-menu" aria-label="Frame guides"><a href="#dropbar">Drop-bar MTB picks</a><a href="#guide">How to choose a frame</a><a href="./fit-guide.html">Drop-bar MTB fit guide</a></nav><section class="catalog" id="catalog">
+<div class="section-head">
+<div><h2>Frame catalogue</h2></div>
+<p class="totals"><strong id="total"></strong> <span id="model-label"></span> <span> / </span> <strong id="brand-total"></strong> <span id="brand-label"></span></p>
+</div>
+<label class="search"><span aria-hidden="true">⌕</span><input aria-label="Search by model or brand" id="q" placeholder="Search by model or brand" type="search"/></label>
+<div aria-label="Frame collections" class="collections">
+<button aria-pressed="true" class="outline" data-collection="" type="button">All models</button>
+<button aria-pressed="false" class="outline" data-collection="popular" type="button">Popular frames</button>
+<button aria-pressed="false" class="outline" data-collection="rare" type="button">Hard-to-find Chinese frames</button>
+</div>
+<p class="caption" id="collection-note">Some entries include prices from the manufacturer. Check the date on each listing. Prices exclude shipping and duties.</p>
+<div aria-label="Frame use" class="tabs" id="tabs"></div>
+<div class="controls">
+
+<select aria-label="Frame material" id="material"><option value="">Any material</option></select>
+<select aria-label="Brand region" id="region"><option value="">All regions</option><option value="CN">China</option><option value="EU">Europe</option><option value="RU">Russia</option><option value="OTHER">Other regions</option></select>
+<select aria-label="Minimum 700C tyre clearance" id="clearance"><option value="">Any clearance</option><option value="45">45 mm or more</option><option value="50">50 mm or more</option><option value="55">55 mm or more</option></select>
+<select aria-label="Brand" id="brand"><option value="">All brands</option></select>
+<select aria-label="Sort order" id="sort"><option value="featured">Featured first</option><option value="az">Name A–Z</option><option value="za">Name Z–A</option></select>
+</div>
+<p class="market-note">Find on Pinduoduo searches for the model. You may need to sign in to see results.</p>
+<label class="photo-filter" id="photo-filter" hidden><input id="photos-only" type="checkbox"/> Only with photos</label>
+<div class="statusline"><p aria-live="polite" id="count"></p><button hidden="" id="reset" type="button">Reset filters</button></div>
+<div class="grid" id="grid"></div>
+<div class="more"><button aria-controls="grid" class="outline" id="more" type="button">Show more</button></div>
+</section>
+<section class="page-intro tideace-spotlight" aria-labelledby="catalog-tideace-title">
+  <div>
+    <h2 id="catalog-tideace-title">Tideace frames</h2>
+    <p>Five models with photographs, specifications and prices in KGS and USD. The FM‑GV208 fits tyres up to 57 mm.</p>
+    <div class="home-quick-links"><a class="solid" href="./catalog.html?brand=Tideace#catalog">View Tideace frames</a><a class="outline" href="./tideace.html">Comparisons and updates</a></div>
+  </div>
+  <figure class="tideace-visual"><img src="../data/images/tideace/tideace-gv208-front.webp" width="1080" height="1080" alt="Tideace FM-GV208 frame. Source: tideacebike.com"><figcaption>Photo: <a href="https://tideacebike.com/products/700-57c-carbon-gravel-bicycle-frameset-gv-028">tideacebike.com</a></figcaption></figure>
+</section>
+<section aria-labelledby="dropbar-title" class="dropbar" id="dropbar">
+
+<h2 id="dropbar-title">Drop-bar mountain bike frames</h2>
+<p class="standfirst">Six drop-bar platforms for rough surfaces. Choose for the route you ride and the luggage you carry.</p>
+<div class="grid" id="dropbar-grid"></div>
+<p class="caption">The photos show specific frame versions. Check the year, size, clearance and included parts before buying.</p>
+</section><section class="guide" id="guide">
+<h2>How to choose a frame</h2>
+<p><a href="./field-notes/frames.html">Practical guide to geometry, wheels and compatibility</a></p>
+<div class="tips">
+<article><h3>Route and fit</h3><p>Compare the geometry of your size with a bike that fits you. Consider an MTB for technical trails or a gravel or touring frame for tarmac and graded roads.</p></article>
+<article><h3>Wheels and components</h3><p>Check clearance with the chosen rim. Verify axle and bottom bracket standards and compatibility with the fork, brakes and drivetrain.</p></article>
+<article><h3>Luggage and included parts</h3><p>Check luggage mounts and weight limits. The catalogue includes older models and frames used on complete bikes. Ask the manufacturer whether the frame is sold separately and which parts come with it.</p></article>
+</div>
+</section><aside aria-label="Selected frames" class="compare-bar" hidden="" id="compare-bar">
+<strong id="compare-count"></strong><button class="solid" id="compare-open">Compare</button><button class="outline" id="compare-clear">Clear</button>
+</aside><dialog aria-labelledby="compare-title" id="compare-dialog"><div class="dialog-head"><h2 id="compare-title">Frame comparison</h2><form method="dialog"><button aria-label="Close" class="outline">×</button></form></div><div id="compare-content"></div></dialog>
+</main>
+<footer>
+  <a href="./index.html" class="logo">Veloburo</a>
+
+  <a href="./catalog.html">Frame catalogue</a>
+</footer>
+</body>
+</html>

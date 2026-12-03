@@ -57,9 +57,9 @@ const fitCopy = {
   fitGuide: ['Гайд по ростовке, выносу и рулю MTB-дропбара', 'Drop-bar MTB fit, stem and handlebar guide (RU)'],
   frameFieldNote: ['Как выбрать раму', 'How to choose a frame'],
   bagFieldNote: ['Как выбрать и уложить сумки', 'How to choose and pack bags'],
-  compare: ['Сравнить рамы', 'Compare frames (RU)'],
-  tireCatalog: ['Каталог покрышек', 'Tire catalog (RU)'],
-  bagCatalog: ['Каталог сумок', 'Bag catalog (RU)'],
+  compare: ['Сравнить рамы', 'Compare frames'],
+  tireCatalog: ['Каталог покрышек', 'Tyre catalogue'],
+  bagCatalog: ['Каталог сумок', 'Bag catalogue'],
   exampleRoute: ['Пример маршрута.', 'Example route.'],
   loadTitle: ['Проверьте нагрузку.', 'Check the load.'],
   loadChecks: ['Сверьте полную массу с лимитами производителя велосипеда, рамы и колёс, а нагрузку на багажник — с его отдельным лимитом.', 'Check the total weight against the limits published for the bike, frame and wheels, and check the rack against its own separate limit.']
