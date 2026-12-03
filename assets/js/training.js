@@ -4,11 +4,37 @@ const trainingForm = document.getElementById('training-form');
 const workoutSelect = document.getElementById('workout-select');
 const ftp = document.getElementById('training-ftp');
 const detail = document.getElementById('workout-detail');
-const formatPower = new Intl.NumberFormat('ru',{maximumFractionDigits:0});
+const trainingEn = document.documentElement.lang === 'en';
+const formatPower = new Intl.NumberFormat(trainingEn?'en':'ru',{maximumFractionDigits:0});
+const trainingText = trainingEn ? {
+  minute:'min', power:'W', stage:'Stage', time:'Time', custom:'custom',
+  adjustment:'Start with endurance work. ', file:'The plan and Zwift file are below.', join:'Join',
+  telegram:name=>`Join ${name} on Telegram`,
+  parts:(warmup,main,cooldown)=>`Warm up for ${warmup} min, ride for ${main} min and cool down for ${cooldown} min.`,
+  intervals:minutes=>` Ride two ${minutes}-minute intervals with easy riding between them and before the cooldown.`,
+  effort:{
+    recovery:'Keep the pace easy enough to talk freely.',
+    endurance:'Ride steadily at an effort that lets you speak in full sentences.',
+    tempo:'On a steady climb, hold a pace that lets you speak in short phrases.',
+  },
+} : {
+  minute:'мин', power:'Вт', stage:'Этап', time:'Время', custom:'подбор',
+  adjustment:'Начните с работы на выносливость. ', file:'План и файл Zwift доступны ниже.', join:'Вступить',
+  telegram:name=>`Вступить в ${name} в Telegram`,
+  parts:(warmup,main,cooldown)=>`${warmup} мин разминки, ${main} мин основной работы, ${cooldown} мин заминки.`,
+  intervals:minutes=>` Сделайте два отрезка по ${minutes} мин с лёгкой ездой между ними и до заминки.`,
+  effort:outdoorEffort,
+};
+const englishBlocks = {
+  'Разминка':'Warm-up', 'Ровная прокрутка':'Easy spin', 'Ровная работа':'Steady effort',
+  'Темп':'Tempo', 'Восстановление':'Recovery', 'Заминка':'Cooldown',
+};
+const workoutTitle = workout => trainingEn ? workout.en.title : workout.title;
+const workoutName = (workout,minutes) => `${workoutTitle(workout)} · ${minutes} ${trainingText.minute}`;
 
 for (const workout of workouts) {
   const minutes = workout.blocks.reduce((total,[,duration]) => total+duration,0);
-  workoutSelect.add(new Option(workout.title+' · '+minutes+' мин',workout.id));
+  workoutSelect.add(new Option(workoutName(workout,minutes),workout.id));
 }
 
 function currentWorkout() {
@@ -22,12 +48,12 @@ function renderWorkout() {
   const chart = workout.blocks.map(([,minutes,percent]) =>
     `<span style="flex-grow:${minutes};height:${percent}%"></span>`).join('');
   const rows = workout.blocks.map(([label,minutes,percent]) =>
-    `<tr><th scope="row">${label}</th><td>${minutes} мин</td><td>${percent}%</td>
-      ${watts === null ? '' : `<td>${formatPower.format(watts*percent/100)} Вт</td>`}</tr>`).join('');
-  detail.innerHTML = `<h3>${workout.title} · ${totalMinutes} мин</h3><p>${workout.description}</p>
+    `<tr><th scope="row">${trainingEn?englishBlocks[label]:label}</th><td>${minutes} ${trainingText.minute}</td><td>${percent}%</td>
+      ${watts === null ? '' : `<td>${formatPower.format(watts*percent/100)} ${trainingText.power}</td>`}</tr>`).join('');
+  detail.innerHTML = `<h3>${workoutName(workout,totalMinutes)}</h3><p>${trainingEn?workout.en.description:workout.description}</p>
     <div class="workout-profile" aria-hidden="true">${chart}</div>
-    <table><thead><tr><th scope="col">Этап</th><th scope="col">Время</th><th scope="col">% FTP</th>
-      ${watts === null ? '' : '<th scope="col">Вт</th>'}</tr></thead><tbody>${rows}</tbody></table>`;
+    <table><thead><tr><th scope="col">${trainingText.stage}</th><th scope="col">${trainingText.time}</th><th scope="col">% FTP</th>
+      ${watts === null ? '' : `<th scope="col">${trainingText.power}</th>`}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 trainingForm.addEventListener('submit',event => event.preventDefault());
@@ -68,15 +94,14 @@ customWorkout.addEventListener('submit',event => {
   const actualGoal = goal === 'tempo' && (level === 'beginner' || duration < 35) ? 'endurance' : goal;
   const plan = workouts.find(workout => workout.id === workoutGoals[actualGoal]);
   const total = plan.blocks.reduce((sum,[,time]) => sum + time,0);
-  const adjustment = actualGoal !== goal ? 'Начните с работы на выносливость. ' : '';
+  const adjustment = actualGoal !== goal ? trainingText.adjustment : '';
+  const name = workoutName(plan,duration);
   if (equipment === 'outdoors') {
     const warmup = Math.floor(duration * .2);
     const cooldown = Math.floor(duration * .15);
     const main = duration - warmup - cooldown;
-    const effort = actualGoal === 'tempo'
-      ? ' Сделайте два отрезка по '+Math.floor(main / 3)+' мин с лёгкой ездой между ними и до заминки.'
-      : '';
-    customResult.textContent = adjustment+plan.title+' · '+duration+' мин. '+warmup+' мин разминки, '+main+' мин основной работы, '+cooldown+' мин заминки. '+outdoorEffort[actualGoal]+effort;
+    const intervals = actualGoal === 'tempo' ? trainingText.intervals(Math.floor(main / 3)) : '';
+    customResult.textContent = `${adjustment}${name}. ${trainingText.parts(warmup,main,cooldown)} ${trainingText.effort[actualGoal]}${intervals}`;
     return;
   }
   const previous = workouts.findIndex(workout => workout.id === 'personal');
@@ -94,10 +119,10 @@ customWorkout.addEventListener('submit',event => {
     return [label,length,power];
   }).filter(([,length]) => length > 0);
   workouts.push({...plan,id:'personal',blocks});
-  workoutSelect.add(new Option(plan.title+' · '+duration+' мин (подбор)','personal'));
+  workoutSelect.add(new Option(`${name} (${trainingText.custom})`,'personal'));
   workoutSelect.value = 'personal';
   renderWorkout();
-  customResult.textContent = adjustment+plan.title+' · '+duration+' мин. План и файл Zwift доступны ниже.';
+  customResult.textContent = `${adjustment}${name}. ${trainingText.file}`;
 });
 
 if (trainingCommunities.length) {
@@ -109,12 +134,12 @@ if (trainingCommunities.length) {
     const title = document.createElement('h3');
     title.textContent = group.name;
     const description = document.createElement('p');
-    description.textContent = group.description;
+    description.textContent = trainingEn ? group.en : group.description;
     const link = document.createElement('a');
     link.className = 'outline';
     link.href = group.url;
-    link.textContent = 'Вступить';
-    link.setAttribute('aria-label','Вступить в '+group.name+' в Telegram');
+    link.textContent = trainingText.join;
+    link.setAttribute('aria-label',trainingText.telegram(group.name));
     card.append(title,description,link);
     links.append(card);
   }
