@@ -16,6 +16,7 @@ BUILD_STEPS = (
     "build_terrain_pages.py",
     "build_pwa_pages.py",
     "build_field_notes.py",
+    "build_tire_compare.py",
     "apply_shared_header.py",
 )
 

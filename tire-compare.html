@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сравнить покрышки | Велобюро</title>
+<meta name="description" content="Сравни ширину и наружный диаметр двух покрышек. Начни с маркировки на боковине.">
+<link rel="canonical" href="https://danilddtyan-lab.github.io/new-project/tire-compare.html">
+<link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/tire-compare.html">
+<link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/tire-compare.html">
+<link rel="icon" href="./favicon.png?v=2">
+<link rel="stylesheet" href="./assets/css/style.css?v=33">
+<link rel="stylesheet" href="./assets/css/tire-compare.css">
+<script defer src="./assets/js/tire-compare.js"></script>
+<link rel="stylesheet" href="./assets/css/tablet.css?v=2">
+<link rel="stylesheet" href="./assets/css/shared-header.css?v=4">
+<script defer src="./assets/js/site.js?v=14"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Перейти к содержимому</a>
+<header class="header journal-header shared-site-header" data-shared-header>
+  <a class="logo" href="./index.html" aria-label="Велобюро, главная">Велобюро</a>
+  <a class="language-link" href="./en/tire-compare.html" hreflang="en" lang="en" aria-label="English version">EN</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Меню</button>
+  <div class="phone-quick-links" role="navigation" aria-label="Быстрые ссылки"><a href="./routes.html">Маршруты</a><a class="nav-3d" href="./map.html">3D-карта</a><a href="./selection.html">Подбор</a></div>
+  <nav id="journal-nav" aria-label="Разделы сайта">
+    <a data-quick-entry href="./routes.html">Маршруты</a><a class="nav-3d" data-quick-entry href="./map.html">3D-карта</a><a data-quick-entry href="./selection.html">Подбор</a>
+    <a href="./catalog.html">Рамы</a><a href="./gear.html">Детали</a><a href="./news.html">Новости</a>
+    <details class="nav-more"><summary>Ещё</summary><div class="nav-more-links"><a href="./training.html">Тренировки</a><a href="./gallery.html">Галерея</a><a href="./instagram.html">Архив Instagram</a><a href="./glossary/index.html">Словарь</a><a href="./marketplace.html">Барахолка</a><a href="./lev.html">Для Льва</a><a href="https://freetour-sigma.vercel.app/">Магазин FreeTour ↗</a></div></details>
+  </nav>
+</header>
+<main id="main-content" class="tyre-lab" tabindex="-1" data-tyre-lab>
+<header class="page-intro"><p class="meta">ВЕЛОБЮРО / ТЕХНИКА</p><h1>Сравнить покрышки</h1><p>Сравни ширину и наружный диаметр двух покрышек. Начни с маркировки на боковине.</p></header>
+<noscript><p>Для расчёта нужен JavaScript. Маркировку можно расшифровать по ссылке ниже.</p></noscript>
+<form data-tyre-form hidden>
+  <div class="tyre-input-pair">
+    <label><span>Текущая покрышка</span><input name="current" value="45-622" type="text" aria-describedby="tyre-format" maxlength="16" autocomplete="off" required></label>
+    <label><span>Новая покрышка</span><input name="next" value="50-622" type="text" aria-describedby="tyre-format" maxlength="16" autocomplete="off" required></label>
+  </div>
+  <p class="meta" id="tyre-format">Например, 45-622: 45 мм номинальной ширины, 622 мм посадочного диаметра.</p>
+  <details class="tyre-details">
+    <summary>Добавить фактические замеры</summary>
+    <p class="meta" id="tyre-measure-note">Замеры установленной и накачанной покрышки в миллиметрах. Пустое поле оставляет приблизительный размер по маркировке.</p>
+    <div class="tyre-input-pair">
+      <fieldset><legend>Текущая покрышка</legend>
+        <label><span>Фактическая ширина, мм</span><input name="currentWidth" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+        <label><span>Фактический наружный диаметр, мм</span><input name="currentDiameter" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+      </fieldset>
+      <fieldset><legend>Новая покрышка</legend>
+        <label><span>Фактическая ширина, мм</span><input name="nextWidth" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+        <label><span>Фактический наружный диаметр, мм</span><input name="nextDiameter" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+      </fieldset>
+    </div>
+    <fieldset class="tyre-input-pair"><legend>Зазоры с текущей покрышкой</legend>
+      <label><span>С меньшей стороны, мм</span><input name="sideGap" inputmode="decimal" maxlength="8"></label>
+      <label><span>Над протектором, мм</span><input name="topGap" inputmode="decimal" maxlength="8"></label>
+    </fieldset>
+    <p class="meta">Сравнение зазора только для одинакового посадочного диаметра и парных фактических замеров. Боковой расчёт предполагает, что колесо и обе покрышки отцентрированы.</p>
+  </details>
+</form>
+<p data-tyre-error role="status" hidden></p>
+<section data-tyre-result hidden aria-labelledby="tyre-comparison">
+  <h2 id="tyre-comparison">Сравнение размеров</h2>
+  <div class="tyre-input-pair tyre-views">
+    <figure><figcaption>Вид сбоку</figcaption>
+      <svg viewBox="0 0 280 213" aria-hidden="true" data-tyre-side>
+        <path class="tyre-grid" d="M35 106h210M140 8v196"/>
+        <circle class="tyre-base" cx="140" cy="106" data-tyre-a-bsd/>
+        <circle class="tyre-base" cx="140" cy="106" data-tyre-b-bsd/>
+        <circle class="tyre-current" cx="140" cy="106" data-tyre-a-outer/>
+        <circle class="tyre-next" cx="140" cy="106" data-tyre-b-outer/>
+      </svg>
+    </figure>
+    <figure><figcaption>Условный поперечный разрез</figcaption>
+      <svg viewBox="0 0 280 213" aria-hidden="true">
+        <path class="tyre-grid" d="M35 186h210M140 8v196"/>
+        <ellipse class="tyre-current" cx="140" data-tyre-a-cross/>
+        <ellipse class="tyre-next" cx="140" data-tyre-b-cross/>
+      </svg>
+    </figure>
+  </div>
+  <p class="meta tyre-legend"><span>Текущая покрышка</span><span>Новая покрышка</span></p>
+  <p data-tyre-summary aria-live="polite"></p>
+  <p data-tyre-clearance hidden></p>
+</section>
+<p class="meta">Контур приблизительный: без замеров высота шины принята равной её ширине. Не используйте расчёт как подтверждение совместимости. Сверьте ограничения рамы, вилки и обода и измерьте зазоры после установки.</p>
+<p><a href="./tires.html">К каталогу покрышек</a> · <a href="https://www.schwalbe.com/en/technology-faq/tire-sizes/">Как читать ETRTO · Schwalbe</a></p>
+</main>
+</body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="$lang">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>$title | $brand</title>
+<meta name="description" content="$intro">
+<link rel="canonical" href="$canonical">
+<link rel="alternate" hreflang="ru" href="$base/tire-compare.html">
+<link rel="alternate" hreflang="en" href="$base/en/tire-compare.html">
+<link rel="icon" href="${root}favicon.png?v=2">
+<link rel="stylesheet" href="${root}assets/css/style.css?v=33">
+<link rel="stylesheet" href="${root}assets/css/tire-compare.css">
+<script defer src="${root}assets/js/tire-compare.js"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">$skip</a>
+<header class="header"><a class="logo" href="./index.html">$brand</a><a class="language-link" href="$other" hreflang="$other_lang">$other_badge</a></header>
+<main id="main-content" class="tyre-lab" tabindex="-1" data-tyre-lab>
+<header class="page-intro"><p class="meta">$section</p><h1>$title</h1><p>$intro</p></header>
+<noscript><p>$noscript</p></noscript>
+<form data-tyre-form hidden>
+  <div class="tyre-input-pair">
+    <label><span>$current</span><input name="current" value="45-622" type="text" aria-describedby="tyre-format" maxlength="16" autocomplete="off" required></label>
+    <label><span>$next</span><input name="next" value="50-622" type="text" aria-describedby="tyre-format" maxlength="16" autocomplete="off" required></label>
+  </div>
+  <p class="meta" id="tyre-format">$format</p>
+  <details class="tyre-details">
+    <summary>$measure</summary>
+    <p class="meta" id="tyre-measure-note">$measure_note</p>
+    <div class="tyre-input-pair">
+      <fieldset><legend>$current</legend>
+        <label><span>$width</span><input name="currentWidth" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+        <label><span>$diameter</span><input name="currentDiameter" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+      </fieldset>
+      <fieldset><legend>$next</legend>
+        <label><span>$width</span><input name="nextWidth" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+        <label><span>$diameter</span><input name="nextDiameter" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+      </fieldset>
+    </div>
+    <fieldset class="tyre-input-pair"><legend>$clearance</legend>
+      <label><span>$side_gap</span><input name="sideGap" inputmode="decimal" maxlength="8"></label>
+      <label><span>$top_gap</span><input name="topGap" inputmode="decimal" maxlength="8"></label>
+    </fieldset>
+    <p class="meta">$clearance_note</p>
+  </details>
+</form>
+<p data-tyre-error role="status" hidden></p>
+<section data-tyre-result hidden aria-labelledby="tyre-comparison">
+  <h2 id="tyre-comparison">$result</h2>
+  <div class="tyre-input-pair tyre-views">
+    <figure><figcaption>$side</figcaption>
+      <svg viewBox="0 0 280 213" aria-hidden="true" data-tyre-side>
+        <path class="tyre-grid" d="M35 106h210M140 8v196"/>
+        <circle class="tyre-base" cx="140" cy="106" data-tyre-a-bsd/>
+        <circle class="tyre-base" cx="140" cy="106" data-tyre-b-bsd/>
+        <circle class="tyre-current" cx="140" cy="106" data-tyre-a-outer/>
+        <circle class="tyre-next" cx="140" cy="106" data-tyre-b-outer/>
+      </svg>
+    </figure>
+    <figure><figcaption>$cross</figcaption>
+      <svg viewBox="0 0 280 213" aria-hidden="true">
+        <path class="tyre-grid" d="M35 186h210M140 8v196"/>
+        <ellipse class="tyre-current" cx="140" data-tyre-a-cross/>
+        <ellipse class="tyre-next" cx="140" data-tyre-b-cross/>
+      </svg>
+    </figure>
+  </div>
+  <p class="meta tyre-legend"><span>$current</span><span>$next</span></p>
+  <p data-tyre-summary aria-live="polite"></p>
+  <p data-tyre-clearance hidden></p>
+</section>
+<p class="meta">$disclaimer</p>
+<p><a href="./tires.html">$catalog</a> · <a href="https://www.schwalbe.com/en/technology-faq/tire-sizes/">$source</a></p>
+</main>
+</body></html>

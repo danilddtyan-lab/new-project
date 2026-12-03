@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare tyres | Veloburo</title>
+<meta name="description" content="Compare the width and outer diameter of two tyres. Start with the markings on the sidewall.">
+<link rel="canonical" href="https://danilddtyan-lab.github.io/new-project/en/tire-compare.html">
+<link rel="alternate" hreflang="ru" href="https://danilddtyan-lab.github.io/new-project/tire-compare.html">
+<link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/tire-compare.html">
+<link rel="icon" href="../favicon.png?v=2">
+<link rel="stylesheet" href="../assets/css/style.css?v=33">
+<link rel="stylesheet" href="../assets/css/tire-compare.css">
+<script defer src="../assets/js/tire-compare.js"></script>
+<link rel="stylesheet" href="../assets/css/tablet.css?v=2">
+<link rel="stylesheet" href="../assets/css/shared-header.css?v=4">
+<script defer src="../assets/js/site.js?v=14"></script>
+</head>
+<body>
+<a class="skip" href="#main-content">Skip to content</a>
+<header class="header journal-header shared-site-header" data-shared-header>
+  <a class="logo" href="./index.html" aria-label="Veloburo, home">Veloburo</a>
+  <a class="language-link" href="../tire-compare.html" hreflang="ru" lang="ru" aria-label="Русская версия">RU</a>
+  <button type="button" class="journal-toggle" aria-expanded="false" aria-controls="journal-nav" hidden>Menu</button>
+  <div class="phone-quick-links" role="navigation" aria-label="Quick links"><a href="./routes.html">Routes</a><a class="nav-3d" href="./map.html">3D map</a><a href="./selection.html">Bike finder</a></div>
+  <nav id="journal-nav" aria-label="Site sections">
+    <a data-quick-entry href="./routes.html">Routes</a><a class="nav-3d" data-quick-entry href="./map.html">3D map</a><a data-quick-entry href="./selection.html">Bike finder</a>
+    <a href="./catalog.html">Frames</a><a href="./gear.html">Gear</a><a href="./news.html">News</a>
+    <details class="nav-more"><summary>More</summary><div class="nav-more-links"><a href="./training.html">Training</a><a href="./gallery.html">Gallery</a><a href="./instagram.html">Instagram archive</a><a href="./glossary/index.html">Glossary</a><a href="./marketplace.html">Marketplace</a><a href="./lev.html">For Lev</a><a href="https://freetour-sigma.vercel.app/">FreeTour shop ↗</a></div></details>
+  </nav>
+</header>
+<main id="main-content" class="tyre-lab" tabindex="-1" data-tyre-lab>
+<header class="page-intro"><p class="meta">VELOBURO / TECH</p><h1>Compare tyres</h1><p>Compare the width and outer diameter of two tyres. Start with the markings on the sidewall.</p></header>
+<noscript><p>The calculator needs JavaScript. The sizing reference below is still available.</p></noscript>
+<form data-tyre-form hidden>
+  <div class="tyre-input-pair">
+    <label><span>Current tyre</span><input name="current" value="45-622" type="text" aria-describedby="tyre-format" maxlength="16" autocomplete="off" required></label>
+    <label><span>New tyre</span><input name="next" value="50-622" type="text" aria-describedby="tyre-format" maxlength="16" autocomplete="off" required></label>
+  </div>
+  <p class="meta" id="tyre-format">For example, 45-622 means a nominal width of 45 mm and a bead-seat diameter of 622 mm.</p>
+  <details class="tyre-details">
+    <summary>Add actual measurements</summary>
+    <p class="meta" id="tyre-measure-note">Enter measurements of inflated, mounted tyres in millimetres. Leave a field empty to use the nominal estimate.</p>
+    <div class="tyre-input-pair">
+      <fieldset><legend>Current tyre</legend>
+        <label><span>Measured width, mm</span><input name="currentWidth" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+        <label><span>Measured outer diameter, mm</span><input name="currentDiameter" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+      </fieldset>
+      <fieldset><legend>New tyre</legend>
+        <label><span>Measured width, mm</span><input name="nextWidth" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+        <label><span>Measured outer diameter, mm</span><input name="nextDiameter" inputmode="decimal" maxlength="8" aria-describedby="tyre-measure-note"></label>
+      </fieldset>
+    </div>
+    <fieldset class="tyre-input-pair"><legend>Clearance with your current tyre</legend>
+      <label><span>Narrower side, mm</span><input name="sideGap" inputmode="decimal" maxlength="8"></label>
+      <label><span>Above the tread, mm</span><input name="topGap" inputmode="decimal" maxlength="8"></label>
+    </fieldset>
+    <p class="meta">Clearance compares matching bead-seat diameters and paired actual measurements only. Side clearance assumes a centred wheel and tyres.</p>
+  </details>
+</form>
+<p data-tyre-error role="status" hidden></p>
+<section data-tyre-result hidden aria-labelledby="tyre-comparison">
+  <h2 id="tyre-comparison">Size comparison</h2>
+  <div class="tyre-input-pair tyre-views">
+    <figure><figcaption>Side view</figcaption>
+      <svg viewBox="0 0 280 213" aria-hidden="true" data-tyre-side>
+        <path class="tyre-grid" d="M35 106h210M140 8v196"/>
+        <circle class="tyre-base" cx="140" cy="106" data-tyre-a-bsd/>
+        <circle class="tyre-base" cx="140" cy="106" data-tyre-b-bsd/>
+        <circle class="tyre-current" cx="140" cy="106" data-tyre-a-outer/>
+        <circle class="tyre-next" cx="140" cy="106" data-tyre-b-outer/>
+      </svg>
+    </figure>
+    <figure><figcaption>Illustrative cross-section</figcaption>
+      <svg viewBox="0 0 280 213" aria-hidden="true">
+        <path class="tyre-grid" d="M35 186h210M140 8v196"/>
+        <ellipse class="tyre-current" cx="140" data-tyre-a-cross/>
+        <ellipse class="tyre-next" cx="140" data-tyre-b-cross/>
+      </svg>
+    </figure>
+  </div>
+  <p class="meta tyre-legend"><span>Current tyre</span><span>New tyre</span></p>
+  <p data-tyre-summary aria-live="polite"></p>
+  <p data-tyre-clearance hidden></p>
+</section>
+<p class="meta">The outline is approximate: without measurements, tyre height is assumed to equal its width. Do not use this to confirm fit. Check the frame, fork and rim limits and measure clearance after mounting.</p>
+<p><a href="./tires.html">Tyre catalogue</a> · <a href="https://www.schwalbe.com/en/technology-faq/tire-sizes/">How to read ETRTO · Schwalbe</a></p>
+</main>
+</body></html>

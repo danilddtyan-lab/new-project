@@ -1,0 +1,22 @@
+/* Two dimensions, one scale per diagram. Use the site's editorial colours. */
+.tyre-lab { width:min(calc(100% - 28px), 850px); margin-inline:auto; padding-block:1rem 3rem; }
+.tyre-lab .page-intro { margin-bottom:1.2rem; }
+.tyre-input-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.tyre-lab fieldset { min-width:0; border:1px solid var(--line); border-radius:10px; padding:.6rem; }
+.tyre-lab label { display:grid; gap:.2rem; font-weight:700; min-width:0; }
+.tyre-lab input { min-height:44px; width:100%; min-width:0; font:inherit; }
+.tyre-details { border-block:1px solid var(--line); padding-block:.45rem; margin-block:.75rem; }
+.tyre-details summary { min-height:44px; align-content:center; font-weight:700; cursor:pointer; }
+.tyre-views figure { margin:0; min-width:0; background:var(--surface); border:1px solid var(--line); padding:.45rem; border-radius:10px; }
+.tyre-views figcaption { font-size:.9rem; font-weight:700; }
+.tyre-views svg { display:block; width:100%; height:auto; max-height:240px; fill:none; }
+.tyre-grid { stroke:#a6a8a1; stroke-width:.75; }
+.tyre-base { stroke:#a6a8a1; stroke-width:.8; }
+.tyre-current { stroke:#485e6c; stroke-width:2; stroke-dasharray:4 2; }
+.tyre-next { stroke:#a34c34; stroke-width:2; }
+.tyre-legend { display:flex; flex-wrap:wrap; gap:.4rem 1rem; }
+.tyre-legend span::before { display:inline-block; width:1.1rem; border-top:2px dashed #485e6c; margin-inline-end:.35rem; vertical-align:middle; content:""; }
+.tyre-legend span+span::before { border-top:2px solid #a34c34; }
+[data-tyre-error] { color:#8d3325; font-weight:700; }
+[data-tyre-summary] { font-weight:700; font-variant-numeric:tabular-nums; }
+@media(max-width:550px) { .tyre-input-pair:not(.tyre-views) { grid-template-columns:1fr; } }
