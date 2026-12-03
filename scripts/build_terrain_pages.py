@@ -21,6 +21,7 @@ SATELLITES=[
         ('chunkurchak', ('Чункурчак', 'Chunkurchak')),
         ('alaarcha', ('Ала-Арча', 'Ala-Archa')),
         ('ortosai', ('Ортосайские холмы', 'Orto-Sai hills')),
+        ('songkul', ('Сон-Куль', 'Song-Kul')),
     ]
 ]
 
@@ -35,8 +36,11 @@ def render_satellite_credits(lang):
         description=(f'{name} на снимке Sentinel‑2 от' if lang=='ru' else f'Sentinel‑2 image of {name} from')
         metres=metadata['nativePixelMetres']
         resolution=(f'Исходное разрешение {metres} м на пиксель' if lang=='ru' else f'Source resolution {metres} m per pixel')
+        if display_metres:=metadata.get('displayPixelMetres'):
+            resolution+=(f'. На карте около {display_metres} м на пиксель' if lang=='ru' else
+                         f'. About {display_metres} m per pixel on the map')
         rows.append(f'''<p class="terrain-meta terrain-satellite-credit" data-satellite-credit="{area}-satellite"
-        data-satellite-bounds="{bounds}" hidden>
+        data-satellite-bounds="{bounds}" data-satellite-min-zoom="{metadata.get('minZoom', 9)}" hidden>
         {description} <time datetime="{date}">{date}</time>. {resolution}.
         <a href="{escape(metadata['licence'],quote=True)}">{escape(metadata['credit'])}</a>.
       </p>''')
@@ -103,7 +107,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=18"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=19"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>

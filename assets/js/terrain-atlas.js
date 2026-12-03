@@ -15,6 +15,7 @@
   const worldCredit=view.querySelector('[data-world-satellite-credit]');
   const satelliteImages=[...view.querySelectorAll('[data-satellite-credit]')].map(credit=>({
     credit,id:credit.dataset.satelliteCredit,bounds:JSON.parse(credit.dataset.satelliteBounds),
+    minZoom:Number(credit.dataset.satelliteMinZoom??9),
   }));
   const heatLegend=view.querySelector('[data-height-legend]');
   const naturalColors=['interpolate',['linear'],['elevation'],
@@ -344,8 +345,8 @@
     if(map.getLayer('satellite-world'))map.setLayoutProperty('satellite-world','visibility',photo?'visible':'none');
     const viewport=map.getBounds();
     let localGap=false;
-    for(const {id,credit,bounds:[west,south,east,north]} of satelliteImages){
-      const inView=photo&&map.getZoom()>=9&&viewport.getWest()<=east&&viewport.getEast()>=west&&
+    for(const {id,credit,minZoom,bounds:[west,south,east,north]} of satelliteImages){
+      const inView=photo&&map.getZoom()>=minZoom&&viewport.getWest()<=east&&viewport.getEast()>=west&&
         viewport.getSouth()<=north&&viewport.getNorth()>=south;
       const failed=failedSatelliteImages.has(id);
       const visible=inView&&!failed;

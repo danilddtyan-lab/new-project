@@ -30,7 +30,7 @@ def feather_edges(source, destination, fade_pixels):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('area', nargs='?', default='kegety', choices=('kegety', 'chunkurchak', 'alaarcha', 'ortosai'))
+    parser.add_argument('area', nargs='?', default='kegety', choices=('kegety', 'chunkurchak', 'alaarcha', 'ortosai', 'songkul'))
     area = parser.parse_args().area
     acquisition = json.loads((ASSETS / f'{area}-satellite.json').read_text(encoding='utf-8'))
     bounds = [str(value) for value in acquisition['bounds']]

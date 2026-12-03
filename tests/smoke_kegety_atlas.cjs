@@ -187,6 +187,26 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     await hills.close();
     console.log('RU: Orto-Sai guide opens the local scene, and its satellite layer keeps the GPX profile');
 
+    const lake = await setup(context);
+    await lake.setViewportSize({width: 320, height: 800});
+    await lake.goto(site + 'map.html?area=songkul', {waitUntil: 'domcontentloaded'});
+    await lake.locator('[data-atlas][data-state=ready]').waitFor({timeout: 45000});
+    const lakeCredit = lake.locator('[data-satellite-credit="songkul-satellite"]');
+    assert(await lakeCredit.isHidden());
+    assert(await lake.evaluate(() => window.mapUnderTest.getZoom() < 9));
+    await lake.locator('[data-atlas-view]').selectOption('satellite');
+    await lake.waitForFunction(() => {
+      const map = window.mapUnderTest;
+      return map.getSource('songkul-satellite') && map.isSourceLoaded('songkul-satellite');
+    }, null, {timeout: 60000, polling: 150});
+    assert.match(await lakeCredit.innerText(), /Сон-Куль.*2026-09-11.*23 м/);
+    assert.match(await lake.locator('.language-link').getAttribute('href'), /en\/map\.html\?area=songkul$/);
+    await importTrack(lake, true, {start: [75.15, 41.79], step: [.004, .001]});
+    assert.match(await lake.locator('[data-profile-coverage]').innerText(), /Высоты из GPX/);
+    assert(await lakeCredit.isVisible());
+    await lake.close();
+    console.log('RU: Song-Kul satellite is available at the whole-lake scale on 320px and keeps the GPX profile');
+
     const blocked = await setup(context, {blockElevation: true});
     await blocked.goto(site + 'en/route-guides/ortosai-hills.html', {waitUntil: 'domcontentloaded'});
     await blocked.locator('.terrain-map-link').press('Enter');
