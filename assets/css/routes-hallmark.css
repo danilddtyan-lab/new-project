@@ -64,3 +64,33 @@ body[data-page="routes"] summary:focus-visible { outline:3px solid var(--green);
 @media(prefers-reduced-motion:reduce) {
   html:has(body[data-page="routes"]) { scroll-behavior:auto; }
 }
+
+
+/* Route discovery: local styles only; no effect on the independently built hero. */
+.route-catalog .ride-filters { max-width:100%; }
+.route-discovery { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:.75rem; grid-column:1/-1; }
+.route-discovery label { display:grid; gap:.25rem; }
+.route-discovery input,.route-discovery select,.route-catalog .ride-filters :is(button,select,input[type=number]) {
+  min-height:44px; max-width:100%; box-sizing:border-box;
+}
+.route-discovery input { width:100%; min-width:0; border:1px solid var(--soft-border); border-radius:7px; padding:.5rem .65rem; background:var(--paper); color:var(--ink); }
+.route-comparison { border-block:1px solid var(--soft-border); padding:.9rem 0; margin:.8rem 0 1.1rem; }
+.route-comparison-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.4rem .75rem; }
+.route-comparison-head h3 { font-size:clamp(1.15rem,2vw,1.55rem); margin:0; }
+.route-comparison [data-compare-status] { margin:.45rem 0; color:var(--muted); font-size:.88rem; }
+.route-comparison-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; }
+.route-comparison-grid:empty { display:none; }
+.route-comparison-grid article { min-width:0; border-top:2px solid var(--green); padding:.65rem 0; overflow-wrap:anywhere; }
+.route-comparison-grid h4 { margin:0 0 .6rem; line-height:1.3; }
+.route-comparison-grid dl { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.35rem .7rem; margin:0; font-size:.9rem; }
+.route-comparison-grid dt { color:var(--muted); }
+.route-comparison-grid dd { margin:0; font-weight:700; font-variant-numeric:tabular-nums; }
+.route-comparison-grid a { display:inline-flex; align-items:center; min-height:44px; font-weight:700; }
+.route-comparison button,.route-row .route-compare-toggle,.route-row [data-save-ride] { min-height:44px; }
+.route-row .route-compare-toggle { margin:.2rem .3rem .2rem 0; }
+.route-row .route-compare-toggle[aria-pressed=true] { border-color:var(--green); color:var(--green); font-weight:750; }
+.route-row .route-compare-toggle:disabled { opacity:.65; cursor:not-allowed; }
+.route-catalog [hidden] { display:none !important; }
+@media(max-width:670px) {
+  .route-discovery,.route-comparison-grid { grid-template-columns:minmax(0,1fr); }
+}
