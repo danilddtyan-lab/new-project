@@ -8,7 +8,27 @@ function newsPriority(item) {
   return item.region === 'Кыргызстан' ? 0 : 1;
 }
 
-const formatter = new Intl.DateTimeFormat('ru',{dateStyle:'long',timeZone:'UTC'});
+const newsEn = document.documentElement.lang === 'en';
+const newsRoot = document.body.dataset.root || './';
+const newsCopy = newsEn ? {
+  category:{'гонки':'Races','гонщики':'Riders','снаряжение':'Equipment','маршруты':'Routes',
+    'события':'Events','новинки':'New products','запчасти':'Parts'},
+  region:{'Кыргызстан':'Kyrgyzstan','международные':'International'},
+  source:{'Велобюро в Instagram':'Veloburo on Instagram','проверено владельцем сайта':'Verified by the site owner',
+    'Федерация велоспорта Кыргызстана':'Cycling Federation of Kyrgyzstan'},
+  newTab:' (opens in a new tab)', unverified:'Unverified', read:'Read the source', article:'Read the article',
+  count:(shown,total)=>`Showing ${shown} of ${total}`, empty:'No news matches those filters.',
+  noNews:'No news yet.', slide:(index,total)=>`Story ${index} of ${total}`,
+  error:'Could not load news. Reload the page to try again.',
+} : {
+  category:{},region:{},source:{},newTab:' (откроется в новой вкладке)',unverified:'Не проверено',
+  read:'Читать',article:'Читать статью',count:(shown,total)=>`Показано: ${shown} из ${total}`,
+  empty:'По вашему запросу новостей нет.',noNews:'Новостей пока нет.',
+  slide:(index,total)=>`Новость ${index} из ${total}`,error:'Не удалось загрузить новости. Обновите страницу.',
+};
+const newsTitle = item => item.en?.title || item.title;
+const newsAsset = path => path?.startsWith('./') ? newsRoot+path.slice(2) : path;
+const formatter = new Intl.DateTimeFormat(newsEn?'en-GB':'ru',{dateStyle:'long',timeZone:'UTC'});
 const carousel = document.getElementById('headline-news');
 const archive = document.getElementById('news-list');
 const newsStatus = document.getElementById('feed-status');
@@ -21,7 +41,7 @@ function sourceLink(item,label,newTab = false) {
   if (newTab) {
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label',label+' (откроется в новой вкладке)');
+    link.setAttribute('aria-label',label+newsCopy.newTab);
   }
   return link;
 }
@@ -35,18 +55,20 @@ function createNewsCard(item,headline = false) {
   const time = document.createElement('time');
   time.dateTime = item.date;
   time.textContent = formatter.format(new Date(item.date+'T00:00:00Z'));
-  meta.append(time,' · '+item.category+' · '+item.region);
+  meta.append(time,' · '+(newsCopy.category[item.category] || item.category)+' · '+(newsCopy.region[item.region] || item.region));
   const title = document.createElement(headline ? 'h3' : 'h2');
-  title.textContent = item.title;
+  title.textContent = newsTitle(item);
   const summary = document.createElement('p');
   if (headline) summary.className = 'headline-summary';
-  summary.textContent = item.summary;
+  summary.textContent = item.en?.summary || item.summary;
+  if (newsEn && !item.en) title.lang = summary.lang = 'ru';
   let illustration;
   if (item.image_url) {
     illustration = document.createElement('img');
     illustration.className = 'news-illustration news-photo';
-    illustration.src = item.image_url;
-    illustration.alt = item.image_alt;
+    illustration.src = newsAsset(item.image_url);
+    illustration.alt = item.en?.image_alt || item.image_alt;
+    if (newsEn && !item.en?.image_alt) illustration.lang = 'ru';
     illustration.loading = headline ? 'eager' : 'lazy';
     illustration.decoding = 'async';
   } else {
@@ -62,17 +84,23 @@ function createNewsCard(item,headline = false) {
   if (!item.verified) {
     const badge = document.createElement('span');
     badge.className = 'feed-unverified';
-    badge.textContent = 'Не проверено';
+    badge.textContent = newsCopy.unverified;
     card.append(badge);
   }
+  const sourceName = newsCopy.source[item.source_name] || item.source_name;
+  const articleRu = newsEn && !item.en?.article;
+  const articleLabel = newsCopy.article+(articleRu?' (RU)':'');
   const link = item.article_path
-    ? sourceLink({url: item.article_path},'Читать статью')
-    : sourceLink(item,headline ? 'Читать' : item.source_name,headline);
-  if (item.article_path) link.setAttribute('aria-label','Читать статью: '+item.title);
+    ? sourceLink({url:articleRu?newsAsset(item.article_path):item.article_path},articleLabel)
+    : sourceLink({url:newsAsset(item.url)},headline?newsCopy.read:sourceName,headline);
+  if (item.article_path) {
+    link.setAttribute('aria-label',articleLabel+': '+newsTitle(item));
+    if (articleRu) link.hreflang = 'ru';
+  }
   if (!link && !headline) {
     const source = document.createElement('p');
     source.className = 'meta';
-    source.textContent = item.source_name;
+    source.textContent = sourceName;
     card.append(source);
   }
   if (link) {
@@ -87,8 +115,7 @@ function showArchive(items) {
   const more = document.getElementById('news-more');
   const {category,region,search} = form.elements;
   const query = new URLSearchParams(location.search);
-  const hash = location.hash.slice(1);
-  const id = hash === 'vlad-podofedov' ? 'srmr-2026-kyrgyz-pair-win' : hash;
+  const languageLink = document.querySelector('.language-link');
   for (const name of ['category','region']) {
     const field = form.elements[name];
     const value = query.get(name);
@@ -103,20 +130,34 @@ function showArchive(items) {
     archive.append(...filtered.slice(offset,limit).map(item => createNewsCard(item)));
     more.hidden = archive.children.length >= filtered.length;
     newsStatus.textContent = filtered.length
-      ? 'Показано: '+archive.children.length+' из '+filtered.length
-      : 'По вашему запросу новостей нет.';
+      ? newsCopy.count(archive.children.length,filtered.length)
+      : newsCopy.empty;
   }
 
   function render(target) {
-    const titleQuery = search.value.trim().toLocaleLowerCase('ru');
+    const titleQuery = search.value.trim().toLocaleLowerCase();
     filtered = items.filter(item =>
       (!category.value || category.value === item.category) &&
       (!region.value || region.value === item.region) &&
-      item.title.toLocaleLowerCase('ru').includes(titleQuery));
+      [item.title,newsTitle(item)].some(title=>title.toLocaleLowerCase().includes(titleQuery)));
     const targetIndex = target ? filtered.findIndex(item => item.id === target) : -1;
     limit = Math.max(1,Math.ceil((targetIndex+1)/pageSize))*pageSize;
     archive.replaceChildren();
     appendPage();
+  }
+
+  function showTarget() {
+    const hash = location.hash.slice(1);
+    const id = hash === 'vlad-podofedov' ? 'srmr-2026-kyrgyz-pair-win' : hash;
+    if (languageLink) {
+      const destination = new URL(languageLink.href);
+      destination.hash = id;
+      languageLink.href = destination.href;
+    }
+    if (!id || !items.some(item=>item.id===id)) return;
+    if (!filtered.some(item=>item.id===id)) form.reset();
+    if (!document.getElementById(id)) render(id);
+    document.getElementById(id)?.scrollIntoView();
   }
 
   form.addEventListener('change',() => render());
@@ -131,13 +172,14 @@ function showArchive(items) {
     card.focus();
   });
   form.hidden = false;
-  render(id);
-  if (id) document.getElementById(id)?.scrollIntoView();
+  render();
+  showTarget();
+  window.addEventListener('hashchange',showTarget);
 }
 
 function showCarousel(items) {
   if (!items.length) {
-    newsStatus.textContent = 'Новостей пока нет.';
+    newsStatus.textContent = newsCopy.noNews;
     return;
   }
   const slide = document.getElementById('headline-slide');
@@ -172,7 +214,7 @@ function showCarousel(items) {
     });
     document.getElementById('headline-count').textContent = (position+1)+' / '+items.length;
     if (announce) {
-      newsStatus.textContent = (position+1)+' из '+items.length+'. '+items[position].title;
+      newsStatus.textContent = newsCopy.slide(position+1,items.length)+'. '+newsTitle(items[position]);
       restart();
     }
   }
@@ -181,7 +223,7 @@ function showCarousel(items) {
     items.forEach((item,index) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.setAttribute('aria-label','Новость '+(index+1)+' из '+items.length+': '+item.title);
+      button.setAttribute('aria-label',newsCopy.slide(index+1,items.length)+': '+newsTitle(item));
       button.addEventListener('click',() => show(index,true));
       dots.append(button);
     });
@@ -251,17 +293,21 @@ function showCarousel(items) {
   restart();
 }
 
-fetch('./data/news.json', { cache: 'no-cache' })
-  .then(response => {
+function fetchNews(name) {
+  return fetch(newsRoot+'data/'+name+'.json', {cache:'no-cache'}).then(response => {
     if (!response.ok) throw new Error('News request failed: '+response.status);
     return response.json();
-  })
-  .then(items => {
+  });
+}
+
+Promise.all([fetchNews('news'),newsEn?fetchNews('news.en'):null])
+  .then(([items,english]) => {
+    if (english) items = items.map(item=>({...item,en:english[item.id]}));
     items.sort((a,b) => newsPriority(a)-newsPriority(b) || b.date.localeCompare(a.date));
     if (carousel) showCarousel(items);
     if (archive) showArchive(items);
   })
   .catch(() => {
-    newsStatus.textContent = 'Не удалось загрузить новости. Обновите страницу.';
+    newsStatus.textContent = newsCopy.error;
     newsStatus.classList.remove('feed-sr-only');
   });

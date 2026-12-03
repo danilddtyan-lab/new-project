@@ -17,7 +17,7 @@ TEXT = {
   'Магазин FreeTour ↗':'FreeTour shop ↗','Велобюро, главная':'Veloburo home',
   'Разделы сайта':'Site sections','Велобюро':'Veloburo','Маршруты':'Routes',
   'Меню':'Menu','Подбор':'Bike finder','Рамы':'Frames (RU)','Детали':'Gear',
-  'Новости':'News (RU)','Тренировки':'Training','Ещё':'More','Галерея':'Gallery',
+  'Новости':'News','Тренировки':'Training','Ещё':'More','Галерея':'Gallery',
   'Барахолка':'Marketplace','Для Льва':'For Lev',
   'Включить звук':'Play sound',
   'Установить на Android':'Install on Android',
@@ -25,7 +25,7 @@ TEXT = {
   'Как устроена ультрагонка →':'How ultra races work →',
   'Быстрые ссылки':'Quick links','3D-карта':'3D map',
   'Найти маршрут':'Find a route','Поездки на выходные':'Weekend rides',
-  'Истории Велобюро':'Veloburo stories','Все новости →':'All news (RU) →',
+  'Истории Велобюро':'Veloburo stories','Все новости →':'All news →',
   'Мастерские Кыргызстана':'Bike workshops in Kyrgyzstan','Spinta в Оше':'Spinta in Osh',
   'На чём едут чемпионы':'What champions ride','Влад Подофедов и его титановый MTB':'Vlad Podofedov’s titanium MTB',
   'Ультрагонки':'Ultra races','Seven Rivers Ultra 2027':'Seven Rivers Ultra 2027',
@@ -53,7 +53,7 @@ TEXT = {
   'Гравий и асфальт':'Gravel and paved','Полный гравий':'Unpaved','Один день':'One day',
   'До двух дней':'Up to two days','Сбросить':'Reset','Многодневные экспедиции':'Multi-day expeditions',
   'Треки Bikepacking Kyrgyzstan':'Bikepacking Kyrgyzstan tracks','Каталог KyrgyzMap':'KyrgyzMap catalogue',
-  'Пользовательские треки Wikiloc':'Wikiloc community tracks','Отчёт о гонке Silk Road Mountain Race':'Silk Road Mountain Race report (RU)',
+  'Пользовательские треки Wikiloc':'Wikiloc community tracks','Отчёт о гонке Silk Road Mountain Race':'Silk Road Mountain Race report',
  }
 }
 ATTRS=re.compile(r'(\b(?:href|src)=")(\./[^"]*)(")')
