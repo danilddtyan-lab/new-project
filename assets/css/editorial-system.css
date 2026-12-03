@@ -83,14 +83,6 @@ body main .ride-gallery .ride-clip:first-child { grid-row: span 2; }
 body main .ride-gallery .ride-clip video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
 body main .ride-gallery .ride-clip h3 { margin: 0; }
 
-/* The schematic trace stays in the gutter, never behind text. */
-@media (min-width: 1310px) {
-  body {
-    background-size: 70px 420px, 70px 420px;
-    background-position: left max(10px, calc((100% - 1296px) / 2)) top 90px,
-                         right max(10px, calc((100% - 1296px) / 2)) top 210px;
-  }
-}
 @media (max-width: 760px) {
   body main .ride-gallery .enhancement-grid,
   body main .tideace-spotlight { grid-template-columns: minmax(0, 1fr); }

@@ -67,11 +67,16 @@ body footer { border-top:1px solid var(--hall-divider); }
   }
 }
 
-/* A schematic route texture, never a data layer. Keep it within the wide-screen gutters. */
-@media(min-width:1310px){
-  body { background-image:url('../ui/route-motif.svg'),url('../ui/route-motif.svg');
-    background-repeat:repeat-y;
-    background-position:left max(10px,calc((100vw - 1300px)/2)) top 90px,right max(10px,calc((100vw - 1300px)/2)) top 210px; }
+/* Endless schematic route texture. Real GPX and map layers are separate. */
+body {
+  background-image:url('../ui/route-diagonal-tile.svg');
+  background-size:clamp(240px,36vw,384px) clamp(240px,36vw,384px);
+  background-repeat:repeat;
+  background-position:top left;
+  background-attachment:scroll;
+}
+@media (forced-colors:active) {
+  body { background-image:none; }
 }
 @media(max-width:1309px){
   body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after {

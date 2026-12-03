@@ -32,11 +32,15 @@ const widths=[360,820,1180,1440];
              const html=document.documentElement;
              return {
                token:getComputedStyle(html).getPropertyValue('--hall-wide').trim(),
+               background:getComputedStyle(document.body).backgroundImage,
+               repeat:getComputedStyle(document.body).backgroundRepeat,
                bodyWidth:document.body.scrollWidth, viewport:innerWidth,
                missing:[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getBoundingClientRect().width>0).map(i=>i.getAttribute('src'))
              };
            });
            assert.equal(state.token,'1120px');
+           assert(state.background.includes('route-diagonal-tile.svg'),'missing site-wide decoration');
+           assert.equal(state.repeat,'repeat');
            assert(state.bodyWidth<=state.viewport+3,'body overflow '+state.bodyWidth);
            assert.deepEqual(state.missing,[]);
            assert.deepEqual(issues,[]);

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
+  <!-- Original decorative paths. The right edge continues at the left, one tile higher. -->
+  <defs>
+    <path id="a" d="M0 56L20 36 42 17 58 16 79 -5 102 -30 116 -33 146 -60 164 -82 185 -91 204 -111 218 -136 241 -152 256 -176 270 -187 285 -218 300 -244 320 -264"/>
+    <path id="b" d="M0 138L20 118 36 102 56 94 79 65 96 63 119 39 138 12 156 9 181 -10 198 -38 212 -41 233 -60 248 -88 265 -105 281 -115 300 -162 320 -182"/>
+    <path id="c" d="M0 222L20 202 38 181 62 174 76 162 95 131 111 126 136 101 153 94 176 78 196 51 215 36 237 15 254 -16 270 -29 284 -46 300 -78 320 -98"/>
+    <path id="d" d="M0 295L20 275 40 242 56 235 74 223 97 202 118 174 135 166 157 136 178 120 193 110 210 88 232 76 246 57 264 50 284 24 300 -5 320 -25"/>
+  </defs>
+  <g fill="none" stroke="#a3341f" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="1.85" opacity=".20">
+      <use href="#a"/><use href="#a" y="320"/>
+      <use href="#c"/><use href="#c" y="320"/>
+    </g>
+    <g stroke-width="1.4" opacity=".17">
+      <use href="#b"/><use href="#b" y="320"/>
+      <use href="#d"/><use href="#d" y="320"/>
+    </g>
+  </g>
+</svg>
