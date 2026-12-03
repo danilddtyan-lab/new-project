@@ -49,7 +49,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-map.js?v=9"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=9"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=10"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>

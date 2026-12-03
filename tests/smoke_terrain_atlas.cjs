@@ -115,8 +115,14 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   await climb.click();
   A(await event>1);
   A.equal(await climb.getAttribute('aria-pressed'),'true');
+  if(!live)await p.evaluate(()=>{
+   const prototype=window.maplibregl.GeoJSONSource.prototype,original=prototype.setData;
+   window.profileSourceUpdates=[];
+   prototype.setData=function(...args){window.profileSourceUpdates.push(this.id);return original.apply(this,args);};
+  });
   await p.locator('.elevation-chart').press('ArrowRight');
   A(await p.locator('[data-profile-point]').textContent());
+  if(!live)A.deepEqual(await p.evaluate(()=>window.profileSourceUpdates),['gpx-current']);
   await climb.click();
   A.equal(await climb.getAttribute('aria-pressed'),'false');
   if(w<500&&!live){

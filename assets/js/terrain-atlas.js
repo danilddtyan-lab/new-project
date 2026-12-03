@@ -42,7 +42,7 @@
   const layersFor={trails:['trails','tracks'],cycle:['cycleways','bike-route-base','bike-route','mtb-route']};
   const inspected=['bike-route','mtb-route','cycleways','trails','tracks'];
   let markers=[], popup;
-  let map, active=false, loaded=false, run=0, track=[], current=null, climb=[];
+  let map, active=false, loaded=false, run=0, track=empty(), current=null, climb=[];
   const rendererFiles=new Map();
   function loadRendererFile(origin,ext,timeoutMs){
     return new Promise((resolve,reject)=>{
@@ -91,9 +91,9 @@
     return config;
   }
   const inRange=point=>kmBetween(bishkekCenter,point)<=terrainRadiusKm+.001;
-  function trackData(){
+  function trackData(segments){
     const lines=[];
-    for(const segment of track){
+    for(const segment of segments){
       let part=[];
       for(const point of segment){
         if(inRange(point)){part.push(point);continue;}
@@ -104,10 +104,16 @@
     }
     return coll(lines);
   }
-  function showTrack(){
-    map?.getSource('gpx')?.setData(trackData());
-    map?.getSource('gpx-climb')?.setData(climb.length>1?coll([geo('LineString',climb)]):empty());
+  function showPoint(){
     map?.getSource('gpx-current')?.setData(current&&inRange(current)?coll([geo('Point',current)]):empty());
+  }
+  function showClimb(){
+    map?.getSource('gpx-climb')?.setData(climb.length>1?coll([geo('LineString',climb)]):empty());
+  }
+  function showTrack(){
+    map?.getSource('gpx')?.setData(track);
+    showClimb();
+    showPoint();
   }
   function ring(){
     const [lon,lat]=bishkekCenter.map(n=>n*Math.PI/180), d=terrainRadiusKm/6371.0088;
@@ -281,7 +287,7 @@
   tilt.addEventListener('click',()=>map?.easeTo({pitch:map.getPitch()>0?0:46,duration:reduce.matches?0:430}));
   function fitTrack(){
     if(!loaded)return;
-    const points=trackData().features.flatMap(f=>f.geometry.coordinates);
+    const points=track.features.flatMap(f=>f.geometry.coordinates);
     if(!points.length){info.textContent=copy.noTrack;return;}
     const bounds=new maplibregl.LngLatBounds(points[0],points[0]);points.forEach(p=>bounds.extend(p));
     map.fitBounds(bounds,{padding:55,maxZoom:14,duration:reduce.matches?0:700});
@@ -289,15 +295,19 @@
   }
   fit.addEventListener('click',fitTrack);
   view.addEventListener('terrain-fit-track',fitTrack);
-  view.addEventListener('terrain-track',event=>{track=event.detail;current=null;climb=[];showTrack();fit.disabled=!trackData().features.length;});
+  // Cache clipped GPX geometry on import. Profiling a point only moves
+  // the marker; the renderer does not rebuild either route line.
+  view.addEventListener('terrain-track',event=>{
+    track=trackData(event.detail);current=null;climb=[];showTrack();fit.disabled=!track.features.length;
+  });
   view.addEventListener('terrain-climb',event=>{
-    climb=event.detail;showTrack();
+    climb=event.detail;showClimb();
     if(loaded&&climb.length>1){
       const bounds=new maplibregl.LngLatBounds(climb[0],climb[0]);climb.forEach(p=>bounds.extend(p));
       map.fitBounds(bounds,{padding:48,maxZoom:14,duration:reduce.matches?0:600});
     }
   });
-  view.addEventListener('terrain-profile-point',event=>{current=event.detail;showTrack();});
+  view.addEventListener('terrain-profile-point',event=>{current=event.detail;showPoint();});
   function showArea(id,first=false){
     area.value=id;
     info.textContent=id==='corridor'?copy.corridor:copy.help;
