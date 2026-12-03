@@ -51,8 +51,9 @@ function frameClearance(spec) {
 }
 
 function render(event) {
-  const focus = event?.target.closest?.('button[data-action]');
-  const focusData = focus?.dataset;
+  // Media can arrive after a keyboard user has entered the results.
+  const focusedCardAction = (event?.target || document.activeElement)?.closest?.('[data-action][data-frame]');
+  const focusData = focusedCardAction && get('grid').contains(focusedCardAction) ? focusedCardAction.dataset : null;
   const filters = [get('q'), get('material'), get('brand'), get('region'), get('sort')];
   const [query, frameMaterial, brand, region, sort] = filters.map(input => input.value.trim());
   const photosOnly = get('photos-only').checked;
@@ -92,6 +93,7 @@ function render(event) {
     const details = frameDetails[frame.id];
     const spec = frameSpecs[frame.id];
     const id = escapeHtml(frame.id);
+    const label = escapeHtml(frame.brand+' '+frame.model);
     const selected = compared.has(frame.id);
     const starred = saved.has(frame.id);
     return `<article class="card">
@@ -107,9 +109,9 @@ function render(event) {
       ${(spec?.note || details?.note) ? `<p>${escapeHtml(spec?.note || details.note)}</p>` : ''}
       ${spec?.priceUsd ? `<p class="catalog-price">${dualPrice(spec.priceUsd,'USD')} <span>по данным производителя на ${priceRates.date}</span></p>` : details?.price ? `<p class="catalog-price">${escapeHtml(archivePrice(details.price))} <span>архивная цена производителя</span></p>` : ''}
       <div class="card-actions">
-        <button class="outline" type="button" data-action="save" data-frame="${id}" aria-label="В избранное: ${id}" aria-pressed="${starred}">${starred?'♥':'♡'}</button>
-        <button class="outline" type="button" data-action="compare" data-frame="${id}" aria-label="В сравнение: ${id}" aria-pressed="${selected}" ${compared.size === 3 && !selected ? 'disabled' : ''}>${selected?'В сравнении':'Сравнить'}</button>
-        <a href="${escapeHtml(frameSpec(frame))}" aria-label="Сайт производителя ${escapeHtml(frame.brand)}">Подробнее</a>
+        <button class="outline" type="button" data-action="save" data-frame="${id}" aria-label="Избранное: ${label}" aria-pressed="${starred}"><span aria-hidden="true">${starred?'♥':'♡'}</span></button>
+        <button class="outline" type="button" data-action="compare" data-frame="${id}" aria-label="Сравнить: ${label}" aria-pressed="${selected}" ${compared.size === 3 && !selected ? 'disabled' : ''}>${selected?'<span aria-hidden="true">✓</span> ':''}Сравнить</button>
+        <a href="${escapeHtml(frameSpec(frame))}" data-action="manufacturer" data-frame="${id}" aria-label="Подробнее о ${label} на сайте производителя">Подробнее</a>
       </div>${renderMarketLink(frame.id)}</article>`;
     }).join('');
   }).join('');
@@ -118,9 +120,9 @@ function render(event) {
   get('compare-open').disabled = compared.size < 2;
   get('compare-count').textContent = 'Рам для сравнения: '+compared.size+' / 3';
   if (focusData) {
-    const replacement = [...get('grid').querySelectorAll('button[data-action]')].find(button =>
+    const replacement = [...get('grid').querySelectorAll('[data-action][data-frame]')].find(button =>
       button.dataset.action === focusData.action && button.dataset.frame === focusData.frame);
-    (replacement || get('saved-toggle')).focus({preventScroll:true});
+    (replacement && !replacement.disabled ? replacement : get(savedOnly?'saved-toggle':'q')).focus({preventScroll:true});
   }
 }
 function refilter() {
