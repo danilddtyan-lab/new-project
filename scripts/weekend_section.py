@@ -28,7 +28,7 @@ def render_weekend(lang):
   <div class="weekend-actions"><a href="./route-guides/{slug}.html">{open_guide}</a>
   <button type="button" class="outline" data-save-ride="{slug}" aria-pressed="false" hidden>{'Сохранить' if lang=='ru' else 'Save'}</button></div>
 </article>''')
-    return f'''<section class="weekend-section" aria-labelledby="weekend-title" id="route-day">
+    return f'''<section class="weekend-section" aria-labelledby="weekend-title" id="route-day" tabindex="-1">
  <div class="weekend-heading"><div><h2 id="weekend-title">{title}</h2><p>{intro}</p></div><a href="./routes.html">{all_routes}</a></div>
  <div class="weekend-grid">{''.join(cards)}</div>
  <details class="weekend-profile" data-weekend-profile data-bad="{bad}" data-title="{graph}" hidden>

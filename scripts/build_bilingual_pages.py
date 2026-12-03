@@ -23,7 +23,7 @@ TEXT = {
   'Путеводитель Велобюро':'Veloburo guide',
   'Как устроена ультрагонка →':'How ultra races work →',
   'Быстрые ссылки':'Quick links','3D-карта':'3D map',
-  'Найти маршрут':'Find a route',
+  'Найти маршрут':'Find a route','Поездки на выходные':'Weekend rides',
   'Истории Велобюро':'Veloburo stories','Все новости →':'All news (RU) →',
   'Мастерские Кыргызстана':'Bike workshops in Kyrgyzstan','Spinta в Оше':'Spinta in Osh',
   'На чём едут чемпионы':'What champions ride','Влад Подофедов и его титановый MTB':'Vlad Podofedov’s titanium MTB',
