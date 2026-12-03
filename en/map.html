@@ -8,15 +8,15 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="../assets/css/style.css?v=33">
 <link rel="stylesheet" href="../assets/css/route-guide.css">
-<link rel="stylesheet" href="../assets/css/terrain-map.css?v=9">
+<link rel="stylesheet" href="../assets/css/terrain-map.css?v=10">
 <link rel="stylesheet" href="../assets/css/tablet.css">
 <link rel="icon" href="../favicon.png?v=2">
 <script defer src="../assets/js/elevation-profile.js?v=3"></script>
 <script defer src="../assets/js/terrain-places.js"></script>
 <script defer src="../assets/js/terrain-tiles.js"></script>
-<script defer src="../assets/js/terrain-map.js?v=8"></script>
+<script defer src="../assets/js/terrain-map.js?v=9"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="../assets/js/terrain-atlas.js?v=8"></script>
+<script defer src="../assets/js/terrain-atlas.js?v=9"></script>
 <link rel="stylesheet" href="../assets/css/shared-header.css?v=1">
 <script defer src="../assets/js/site.js?v=14"></script>
 </head><body>
@@ -33,13 +33,27 @@
   </nav>
 </header>
 <main id="main-content" class="route-guide terrain-guide" tabindex="-1">
-<header class="route-guide-intro"><h1>Bishkek and the mountains · 3D map</h1><p>Explore terrain within 300 km of Bishkek. Open the detailed map or load a GPX track to see elevation gain.</p></header>
+<header class="route-guide-intro"><h1>Bishkek and the mountains · 3D map</h1><p>Terrain, roads and trails within 300 km of Bishkek. See the elevation profile of your GPX track.</p></header>
 <section class="terrain-map" data-terrain-map data-root="../" aria-label="Bishkek and the mountains · 3D map">
   <button type="button" data-action="activate" class="solid" hidden>Open terrain view</button>
   <div class="terrain-panel" hidden>
     <div class="terrain-mode">
-      <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">Open detailed map</button>
-      <a class="outline terrain-gpx-link" href="#terrain-gpx">Open a GPX file</a>
+      <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">Detailed map</button>
+      <a class="outline terrain-gpx-link" href="#terrain-gpx">Load GPX</a>
+      <label class="terrain-area">
+        <span>Area</span>
+        <select data-terrain-area aria-describedby="terrain-area-note">
+          <option value="overview">300 km radius</option>
+          <option value="chunkurchak">Chunkurchak</option>
+          <option value="kegety">Kegety</option>
+          <option value="ortosai">Orto-Sai hills</option>
+          <option value="alaarcha">Ala-Archa</option>
+          <option value="songkul">Song-Kul</option>
+          <option value="corridor">Kegety → Song-Kul (overview)</option>
+          <option value="detail" disabled hidden>Custom area</option>
+        </select>
+      </label>
+      <span id="terrain-area-note" hidden>An area overview is not a verified route.</span>
       <p class="terrain-meta" data-atlas-status role="status"></p>
     </div>
     <canvas width="900" height="500" role="img" aria-label="Interactive terrain. Left and right arrow keys rotate the view." tabindex="0"></canvas>
@@ -88,23 +102,6 @@
       <button type="button" data-zoom="-0.2" class="outline" aria-label="Zoom out">−</button>
       <button type="button" data-action="detail" class="outline" aria-pressed="false">Detailed terrain</button>
     </div>
-    <section class="terrain-regions" aria-labelledby="terrain-regions-title">
-      <h2 id="terrain-regions-title">Map areas</h2>
-      <div class="terrain-places" role="group" aria-label="Map area">
-        <button type="button" class="outline" data-place="overview" aria-pressed="true">300 km radius</button>
-        <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">Chunkurchak</button>
-        <button type="button" class="outline" data-place="kegety" aria-pressed="false">Kegety</button>
-        <button type="button" class="outline" data-place="ortosai" aria-pressed="false">Orto-Sai hills</button>
-      </div>
-      <details class="terrain-more-places">
-        <summary>More areas: Ala-Archa and Song-Kul</summary>
-        <div class="terrain-places terrain-extra-places" role="group" aria-label="More areas">
-          <button type="button" class="outline" data-place="alaarcha" aria-pressed="false">Ala-Archa</button>
-          <button type="button" class="outline" data-place="songkul" aria-pressed="false">Song-Kul</button>
-          <button type="button" class="outline" data-place="corridor" aria-pressed="false">Kegety → Song-Kul: area overview</button>
-        </div>
-      </details>
-    </section>
     <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">Pick an area on the map</button>
     <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
       <h2 id="terrain-gpx-title">Your GPX track</h2>

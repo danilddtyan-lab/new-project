@@ -8,7 +8,7 @@
   const root=view.dataset.root, en=document.documentElement.lang==='en';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const copy=en?{
-    start:'Open detailed map', back:'Back to light map', load:'Loading 3D terrain and roads…',
+    start:'Detailed map', back:'Light map', load:'Loading 3D terrain and roads…',
     fail:'The detailed map could not load. The light map is still available.',
     partial:'Some terrain or road tiles are unavailable. Try another area or use the light map.',
     help:'Drag to move. Pinch or use + and − to zoom. The dashed circle marks 300 km from Bishkek.',
@@ -17,7 +17,7 @@
       yes:'Marked as allowed; verify locally',no:'Tagged as prohibited',limited:'Limited; verify locally',source:'Open OSM relation'},
     corridor:'Area overview only. It does not show a verified cycling route.',noTrack:'Open a GPX file that intersects the 300 km area first.'
   }:{
-    start:'Открыть подробную карту', back:'Вернуться к лёгкой карте', load:'Загружаем рельеф и дороги…',
+    start:'Подробная карта', back:'Лёгкая карта', load:'Загружаем рельеф и дороги…',
     fail:'Подробная карта не загрузилась. Лёгкая карта по-прежнему доступна.',
     partial:'Часть рельефа или дорог не загрузилась. Попробуйте другой участок или лёгкую карту.',
     help:'Перетаскивайте карту. Приближайте двумя пальцами или кнопками + и −. Пунктир отмечает 300 км от Бишкека.',
@@ -37,12 +37,11 @@
   const empty=()=>({type:'FeatureCollection',features:[]});
   const geo=(type,coordinates)=>({type:'Feature',properties:{},geometry:{type,coordinates}});
   const coll=features=>({type:'FeatureCollection',features});
-  const placeButtons=[...view.querySelectorAll('[data-place]')];
-  const setPlace=id=>placeButtons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.place===id)));
+  const area=view.querySelector('[data-terrain-area]');
   const layerControls=[...view.querySelectorAll('[data-map-layer]')];
   const layersFor={trails:['trails','tracks'],cycle:['cycleways','bike-route-base','bike-route','mtb-route']};
   const inspected=['bike-route','mtb-route','cycleways','trails','tracks'];
-  let markers=[], lightPlace, popup;
+  let markers=[], popup;
   let map, active=false, loaded=false, run=0, track=[], current=null, climb=[];
   const rendererFiles=new Map();
   function loadRendererFile(origin,ext,timeoutMs){
@@ -213,7 +212,7 @@
     popup?.remove();popup=null;
     markers.forEach(m=>m.remove());markers=[];
     map?.remove();map=null;
-    if(lightPlace)setPlace(lightPlace);
+    area.value=view.dataset.lightArea||'overview';
     panel.hidden=true;view.classList.remove('atlas-active');
     toggle.disabled=false;toggle.textContent=copy.start;toggle.setAttribute('aria-expanded','false');
     info.textContent=failed?copy.fail:'';
@@ -247,8 +246,9 @@
         map.once('load',()=>{
           if(token!==run)return;
           clearTimeout(timer);loaded=true;
-          lightPlace=placeButtons.find(b=>b.getAttribute('aria-pressed')==='true')?.dataset.place||'overview';
-          view.classList.add('atlas-active');map.resize();setPlace('overview');showOverview(true);showTrack();applyLayers();
+          // A named region chosen before opening the atlas stays in view.
+          const id=Object.hasOwn(terrainPlaces,area.value)?area.value:'overview';
+          view.classList.add('atlas-active');map.resize();showArea(id,true);showTrack();applyLayers();
           map.on('click',inspectWay);
           for(const [id,preset] of Object.entries(terrainPlaces)){
             if(!preset.label)continue;
@@ -267,7 +267,6 @@
           }
           map.on('zoom',showPins);showPins();
           map.getCanvas().setAttribute('aria-label',en?'Interactive 3D terrain and roads':'Интерактивная 3D-карта с дорогами');
-          info.textContent=copy.help;
         });
         map.on('error',()=>{
           if(token!==run)return;
@@ -299,19 +298,18 @@
     }
   });
   view.addEventListener('terrain-profile-point',event=>{current=event.detail;showTrack();});
-  for(const button of view.querySelectorAll('[data-place]'))button.addEventListener('click',()=>{
-    if(!loaded)return;
-    const id=button.dataset.place;
-    setPlace(id);
+  function showArea(id,first=false){
+    area.value=id;
     info.textContent=id==='corridor'?copy.corridor:copy.help;
-    if(id==='overview')showOverview();
-    else{
-      const preset=terrainPlaces[id];
-      const bounds=preset?.atlasBounds||preset?.bounds;
-      if(bounds){
-        const [w,s,e,n]=bounds;
-        map.fitBounds([[w,s],[e,n]],{padding:22,maxZoom:13,duration:reduce.matches?0:650});
-      }else if(preset?.center)camera(preset.center,preset.zoom);
+    if(id==='overview'){showOverview(first);return;}
+    const preset=terrainPlaces[id],bounds=preset?.atlasBounds||preset?.bounds;
+    if(bounds){
+      const [w,s,e,n]=bounds;
+      map.fitBounds([[w,s],[e,n]],{padding:22,maxZoom:13,duration:first||reduce.matches?0:650});
+    }else if(preset?.center){
+      if(first)map.jumpTo({center:preset.center,zoom:preset.zoom});
+      else camera(preset.center,preset.zoom);
     }
-  });
+  }
+  area.addEventListener('change',()=>{if(loaded)showArea(area.value);});
 })();

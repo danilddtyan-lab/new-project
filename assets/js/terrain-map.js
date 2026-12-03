@@ -9,6 +9,7 @@
   const flat = view.querySelector('[data-action=flat]');
   const picker = view.querySelector('[data-action=pick]');
   const detail = view.querySelector('[data-action=detail]');
+  const area = view.querySelector('[data-terrain-area]');
   const reportBox = view.querySelector('.elevation-results');
   const chart = view.querySelector('.elevation-chart');
   const climbList=view.querySelector('[data-climb-list]');
@@ -267,7 +268,8 @@
       const link=document.createElement('a');link.href=roads.source;link.textContent=t.source+' ↗';
       routeSource.append(link);
     }
-    for(const button of view.querySelectorAll('[data-place]'))button.setAttribute('aria-pressed',String(button.dataset.place===place));
+    if(!view.classList.contains('atlas-active'))area.value=place;
+    view.dataset.lightArea=place;
   }
   async function load() {
     const token=++request;
@@ -335,7 +337,10 @@
         flatView=Boolean(region);angle=flatView?0:-.32;flat.setAttribute('aria-pressed',String(flatView));
         install(mesh,region||null,key);
       }
-    }catch{if(token===request)report(t.areaFail);}
+    }catch{if(token===request){
+      if(!view.classList.contains('atlas-active'))area.value=place;
+      report(t.areaFail);
+    }}
   }
   function profileChart(){
     if(profile)plotElevation(chart,profile.sections,profile,profile.total,selection,{m:t.m,km:t.km,locale:language});
@@ -420,7 +425,9 @@
   }
 
   activate.addEventListener('click',load);
-  for(const button of view.querySelectorAll('[data-place]'))button.addEventListener('click',()=>{if(!view.classList.contains('atlas-active'))void openArea(button.dataset.place);});
+  area.addEventListener('change',()=>{
+    if(!view.classList.contains('atlas-active'))void openArea(area.value);
+  });
   picker.addEventListener('click',()=>{
     if(picking){resetPick();report(description(draw()));return;}
     stop();

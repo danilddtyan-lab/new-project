@@ -8,15 +8,15 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <link rel="stylesheet" href="./assets/css/route-guide.css">
-<link rel="stylesheet" href="./assets/css/terrain-map.css?v=9">
+<link rel="stylesheet" href="./assets/css/terrain-map.css?v=10">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
 <script defer src="./assets/js/elevation-profile.js?v=3"></script>
 <script defer src="./assets/js/terrain-places.js"></script>
 <script defer src="./assets/js/terrain-tiles.js"></script>
-<script defer src="./assets/js/terrain-map.js?v=8"></script>
+<script defer src="./assets/js/terrain-map.js?v=9"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=8"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=9"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=1">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -33,13 +33,27 @@
   </nav>
 </header>
 <main id="main-content" class="route-guide terrain-guide" tabindex="-1">
-<header class="route-guide-intro"><h1>Бишкек и горы · 3D-карта</h1><p>Рельеф в радиусе 300 км от Бишкека. Откройте подробную карту или загрузите GPX, чтобы посмотреть набор высоты.</p></header>
+<header class="route-guide-intro"><h1>Бишкек и горы · 3D-карта</h1><p>Рельеф, дороги и тропы в радиусе 300 км от Бишкека. Профиль высот по вашему GPX.</p></header>
 <section class="terrain-map" data-terrain-map data-root="./" aria-label="Бишкек и горы · 3D-карта">
   <button type="button" data-action="activate" class="solid" hidden>Открыть рельеф</button>
   <div class="terrain-panel" hidden>
     <div class="terrain-mode">
-      <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">Открыть подробную карту</button>
-      <a class="outline terrain-gpx-link" href="#terrain-gpx">Открыть файл GPX</a>
+      <button type="button" class="solid" data-atlas-toggle aria-controls="terrain-atlas" aria-expanded="false">Подробная карта</button>
+      <a class="outline terrain-gpx-link" href="#terrain-gpx">Загрузить GPX</a>
+      <label class="terrain-area">
+        <span>Район</span>
+        <select data-terrain-area aria-describedby="terrain-area-note">
+          <option value="overview">Радиус 300 км</option>
+          <option value="chunkurchak">Чункурчак</option>
+          <option value="kegety">Кегеты</option>
+          <option value="ortosai">Ортосайские холмы</option>
+          <option value="alaarcha">Ала-Арча</option>
+          <option value="songkul">Сон-Куль</option>
+          <option value="corridor">Кегеты → Сон-Куль (обзор)</option>
+          <option value="detail" disabled hidden>Участок на карте</option>
+        </select>
+      </label>
+      <span id="terrain-area-note" hidden>Обзор района не показывает проверенный маршрут.</span>
       <p class="terrain-meta" data-atlas-status role="status"></p>
     </div>
     <canvas width="900" height="500" role="img" aria-label="Интерактивный рельеф. Стрелки влево и вправо поворачивают вид." tabindex="0"></canvas>
@@ -88,23 +102,6 @@
       <button type="button" data-zoom="-0.2" class="outline" aria-label="Отдалить">−</button>
       <button type="button" data-action="detail" class="outline" aria-pressed="false">Детальный рельеф</button>
     </div>
-    <section class="terrain-regions" aria-labelledby="terrain-regions-title">
-      <h2 id="terrain-regions-title">Районы на карте</h2>
-      <div class="terrain-places" role="group" aria-label="Область карты">
-        <button type="button" class="outline" data-place="overview" aria-pressed="true">Радиус 300 км</button>
-        <button type="button" class="outline" data-place="chunkurchak" aria-pressed="false">Чункурчак</button>
-        <button type="button" class="outline" data-place="kegety" aria-pressed="false">Кегеты</button>
-        <button type="button" class="outline" data-place="ortosai" aria-pressed="false">Ортосайские холмы</button>
-      </div>
-      <details class="terrain-more-places">
-        <summary>Ещё районы: Ала-Арча и Сон-Куль</summary>
-        <div class="terrain-places terrain-extra-places" role="group" aria-label="Другие районы">
-          <button type="button" class="outline" data-place="alaarcha" aria-pressed="false">Ала-Арча</button>
-          <button type="button" class="outline" data-place="songkul" aria-pressed="false">Сон-Куль</button>
-          <button type="button" class="outline" data-place="corridor" aria-pressed="false">Кегеты → Сон-Куль: обзор района</button>
-        </div>
-      </details>
-    </section>
     <button type="button" class="outline terrain-pick" data-action="pick" aria-pressed="false">Выбрать участок на карте</button>
     <section class="terrain-gpx" id="terrain-gpx" tabindex="-1" aria-labelledby="terrain-gpx-title">
       <h2 id="terrain-gpx-title">Ваш маршрут GPX</h2>

@@ -22,7 +22,7 @@ const root = process.env.REGIONAL_MAP_URL || 'http://127.0.0.1:8753/new-project/
       const canvas=p.locator('.terrain-panel canvas').first();
       const pick=p.locator('[data-action=pick]');
       const detail=p.locator('[data-action=detail]');
-      const region=p.locator('[data-place=overview]');
+      const region=p.locator('[data-terrain-area]');
       await open();
       await canvas.waitFor({state:'visible'});
       assert.match(await region.textContent(),/300/);
@@ -36,7 +36,7 @@ const root = process.env.REGIONAL_MAP_URL || 'http://127.0.0.1:8753/new-project/
         await canvas.press('Enter');
         await p.waitForFunction(()=>document.querySelector('[data-action=detail]').getAttribute('aria-pressed')==='true',{},{timeout:23000}).catch(async e=>{console.log('detail debug', requested,errors, await p.locator('[role=status]').textContent());throw e;});
         assert(requested.some(u=>u.includes('/10/')));
-        await region.click();
+        await region.selectOption('overview');
         await pick.waitFor({state:'visible'});
         const gpx='<gpx version="1.1"><trk><trkseg><trkpt lat="42.50" lon="76.55"/><trkpt lat="42.50" lon="76.63"/></trkseg></trk></gpx>';
         await p.locator('[data-general-gpx]').setInputFiles({name:'external-area.gpx',mimeType:'application/gpx+xml',buffer:Buffer.from(gpx)});
@@ -48,8 +48,13 @@ const root = process.env.REGIONAL_MAP_URL || 'http://127.0.0.1:8753/new-project/
         const r=await canvas.boundingBox();
         await p.touchscreen.tap(r.x+r.width*.5,r.y+r.height*.54);
         await p.waitForFunction(()=>document.querySelector('[data-action=detail]').getAttribute('aria-pressed')==='true');
-        await region.click();
-        await p.locator('[data-place=kegety]').click();
+        await region.selectOption('overview');
+        await region.focus();
+        await region.press('Home');
+        await region.press('ArrowDown');
+        await region.press('ArrowDown');
+        await region.press('Enter');
+        assert.equal(await region.inputValue(),'kegety');;
         await p.locator('[data-road-legend]').waitFor({state:'visible'});
         await detail.click();
         await pick.waitFor({state:'visible'});

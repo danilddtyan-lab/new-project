@@ -58,9 +58,17 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
     links=>links.map(link=>link.href).filter(href=>href.endsWith('/tilejson.json')).sort()
   );
   A.deepEqual(await sourceHints(),[]);
+  const region=p.locator('[data-terrain-area]');
+  A.equal(await region.inputValue(),'overview');
+  const regionRect=await region.boundingBox(), lightRect=await old.boundingBox();
+  A(regionRect.height>=44&&regionRect.y<lightRect.y);
+  await region.selectOption('kegety');
+  await p.waitForFunction(()=>document.querySelector('[data-terrain-map]').dataset.lightArea==='kegety');
   await toggle.click();
   await p.waitForFunction(()=>document.querySelector('[data-terrain-map]').classList.contains('atlas-active'),null,{timeout:40000}).catch(async e=>{console.log(errors,await p.locator('[data-atlas-status]').textContent(),tileReq.slice(0,12));throw e;});
   A.equal(await old.isVisible(),false);
+  A.equal(await region.inputValue(),'kegety');
+  await p.locator('[data-atlas-pin=kegety]').waitFor({state:'visible'});
   if(!live)A.deepEqual(await sourceHints(),[
     'https://tiles.mapterhorn.com/tilejson.json',
     'https://vector.openstreetmap.org/shortbread_v1/tilejson.json'
@@ -71,14 +79,12 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   A(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.locator('[data-atlas-tilt]').click();
   await p.waitForFunction(()=>document.querySelector('[data-atlas-tilt]').getAttribute('aria-pressed')==='false');
-  await p.locator('[data-place=kegety]').click();
   await atlas.locator('button').first().click();
-  await p.locator('.terrain-more-places summary').click();
   for(const name of ['alaarcha','songkul','corridor','ortosai','chunkurchak','kegety']){
     if(live&&name!=='kegety')continue;
-    const place=p.locator('[data-place='+name+']');
-    await place.click();
-    A.equal(await place.getAttribute('aria-pressed'),'true');
+    await region.selectOption(name);
+    A.equal(await region.inputValue(),name);
+    if(name==='corridor')A.match(await p.locator('[data-atlas-status]').textContent(),/обзор района|area overview/i);
   }
   await p.locator('[data-atlas-pin=kegety]').waitFor({state:'visible'});
   await p.locator('[data-atlas-pin=kegetyPass]').waitFor({state:'visible'});
@@ -152,8 +158,10 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   const unexpected=testMirror?errors.filter(x=>!x.includes('net::ERR_BLOCKED_BY_CLIENT')):errors;
   console.log(w,h,unexpected);
   A.deepEqual(unexpected,[]);
+  if(!live)await region.selectOption('chunkurchak');
   await toggle.click();
   A.equal(await old.isVisible(),true);A.equal(await atlas.isVisible(),false);
+  A.equal(await region.inputValue(),'kegety');
   await p.close();
  }
  if(!process.env.MAP_TEST_URL){
