@@ -10,6 +10,7 @@ from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
+# GitHub Pages serves the same tree as local preview, under this extra prefix.
 PAGES_PREFIX = "/new-project/"
 CSS_URL = re.compile(
     r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"]*?))\s*\)""", re.IGNORECASE)
@@ -18,6 +19,7 @@ CSS_COMMENT = re.compile(r"/\*[^*]*(?:\*(?!/)[^*]*)*\*/", re.DOTALL)
 
 
 def files(root, suffixes):
+    """Walk public markup and styles without inspecting caches or hidden folders."""
     for directory, names, filenames in os.walk(root):
         names[:] = sorted(name for name in names if not name.startswith(".")
                          and name not in {"node_modules", "__pycache__"})
@@ -39,9 +41,13 @@ class Markup(HTMLParser):
     def __init__(self):
         super().__init__()
         self.references = []
+        self.in_style = False
 
     def handle_starttag(self, tag, attrs):
+        # Attribute targets are relative to the page, even for inline CSS.
         line = self.getpos()[0]
+        if tag == "style":
+            self.in_style = True
         for attr, value in attrs:
             if value is None:
                 continue
@@ -55,13 +61,29 @@ class Markup(HTMLParser):
             elif attr == "style":
                 self.references.extend((url, line) for url, _ in stylesheet_paths(value))
 
+    def handle_endtag(self, tag):
+        if tag == "style":
+            self.in_style = False
+
+    def handle_data(self, data):
+        # HTMLParser supplies the raw style text and the line where it begins.
+        # Script text does not enter this branch.
+        if self.in_style:
+            first_line = self.getpos()[0]
+            self.references.extend(
+                (url, first_line + offset - 1)
+                for url, offset in stylesheet_paths(data)
+            )
+
 
 def find_missing(root):
+    """Yield unresolved local file references as (source, line, raw URL)."""
     for path in files(root, {".html", ".css"}):
         source = path.read_text(encoding="utf-8")
         if path.suffix == ".html":
             markup = Markup()
             markup.feed(source)
+            markup.close()
             references = markup.references
         else:
             references = stylesheet_paths(source)
@@ -74,6 +96,7 @@ def find_missing(root):
             except ValueError:
                 yield path.relative_to(root), line, raw
                 continue
+            # Leave network URLs and fragment-only navigation to browser checks.
             if parsed.scheme or parsed.netloc or not parsed.path:
                 continue
             ref = unquote(parsed.path)
@@ -83,6 +106,7 @@ def find_missing(root):
                 target = root / ref.lstrip("/")
             else:
                 target = path.parent / ref
+            # Directory routes may resolve to index.html; reject paths outside the site.
             if not target.resolve().is_relative_to(root) or not (
                 (not ref.endswith("/") and target.is_file()) or (target / "index.html").is_file()
             ):
@@ -90,6 +114,7 @@ def find_missing(root):
 
 
 def main():
+    """Print unique, clickable file-and-line diagnostics for local checks."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
     root = parser.parse_args().root.resolve()
