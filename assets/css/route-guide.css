@@ -17,3 +17,7 @@
 .route-guide-nav .route-guide-actions { display:flex; align-items:center; gap:1rem; }
 .route-guide-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); gap:1rem; margin-top:1.65rem; }
 .route-guide-grid .card a { min-height:44px; display:inline-flex; align-items:center; }
+
+/* A source link next to the file stays reachable without competing with the download. */
+.route-guide-intro > .route-track-help { margin-top:.45rem; }
+.route-track-help a { display:inline-flex; align-items:center; min-height:44px; }

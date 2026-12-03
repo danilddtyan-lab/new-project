@@ -38,6 +38,20 @@ class RouteCatalogTests(unittest.TestCase):
                 self.assertIn(f'<a class="solid" href="{route["gpx"]}">', page)
                 self.assertIn(f'<a href="{route["url"]}">{route["source"]}</a>', page)
 
+    def test_external_track_offers_a_nearby_source_without_duplicate_actions(self):
+        for route in ROUTES:
+            for language in ('ru', 'en'):
+                with self.subTest(route=route['slug'], language=language):
+                    page = render(route, language)
+                    intro = page.split('<header class="route-guide-intro">', 1)[1].split('</header>', 1)[0]
+                    target = route.get('gpx') or route.get('track', route['url'])
+                    self.assertIn(f'<a class="solid" href="{target.replace("&", "&amp;")}">', intro)
+                    if target != route['url']:
+                        self.assertIn('class="meta route-track-help"', intro)
+                        self.assertIn(f'<a href="{route["url"]}">', intro)
+                    else:
+                        self.assertNotIn('route-track-help', intro)
+
     def test_invalid_later_route_does_not_overwrite_earlier_guides(self):
         # Simulate an editor typo in the last row after a previous valid build.
         bad_routes = [*ROUTES[:-1], {**ROUTES[-1], 'distanceKm': 0}]

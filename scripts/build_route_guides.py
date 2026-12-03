@@ -19,12 +19,16 @@ UI = {
                surface='Покрытие', notes='Перед выездом', start='Старт',
                character='Что учесть', water='Вода', back='Возвращение', source='Источник',
                review='Сверено с источником', date='2 декабря 2026',
+               track_fallback='Трек не открывается?',
+               track_source='Открыть описание у источника',
                caveat='Это не проверка состояния дороги на месте.'),
     'en': dict(brand='Veloburo', routes='Cycling in Kyrgyzstan', all='All routes',
                skip='Skip to content', distance='Distance', climb='Elevation gain',
                surface='Surface', notes='Before you ride', start='Start',
                character='What to expect', water='Water', back='Getting back', source='Source',
                review='Source checked on', date='2 December 2026',
+               track_fallback='Track not opening?',
+               track_source='Open the original route description',
                caveat='This is not a field check of current road conditions.'),
 }
 
@@ -65,6 +69,14 @@ def render(raw, language, translations=None):
     # Prefer a confirmed direct GPX; otherwise send readers to the source.
     link = r.get('gpx') or r.get('track', r['url'])
     button = r['button'] if 'gpx' in r else r['button'] + ' ↗'
+    # File hosts can require an account or decline a request. Keep the
+    # publisher's route page at the point of action, not only in the notes.
+    track_help = ''
+    if link != r['url']:
+        track_help = (
+            f'<p class="meta route-track-help">{loc["track_fallback"]} '
+            f'<a href="{r["url"]}">{loc["track_source"]}</a>.</p>'
+        )
     return f'''<!doctype html>
 <html lang="{language}">
 <head>
@@ -102,7 +114,7 @@ def render(raw, language, translations=None):
       <div><dt>{loc["climb"]}</dt><dd>{r["climb"]}</dd></div>
       <div><dt>{loc["surface"]}</dt><dd>{r["surface"]}</dd></div>
     </dl>
-    <a class="solid" href="{link}">{button}</a>
+    <a class="solid" href="{link}">{button}</a>{track_help}
     <p><a class="terrain-map-link" href="../map.html">{'Обзор рельефа Кыргызстана в 3D' if language == 'ru' else 'Explore Kyrgyzstan in 3D'} →</a></p>
   </header>
   <section class="route-guide-notes" aria-labelledby="notes-title">
