@@ -1,0 +1,48 @@
+{
+  "frames": [
+    {
+      "name": "Fairlight Secan 3.0",
+      "spec": "700 × 53 mm (1×) / 48 mm (2×)",
+      "source": "https://fairlightcycles.com/secan-3-0/",
+      "ru": ["Гравий и асфальт в одной поездке.", "Это предельная измеренная ширина по Fairlight, не маркировка покрышки. Уточни зазор с выбранным ободом и крыльями."],
+      "en": ["Gravel and paved roads on the same ride.", "These are Fairlight’s maximum measured widths, not tyre labels. Check clearance with your chosen rim and mudguards."]
+    },
+    {
+      "name": "Surly Grappler Frameset",
+      "spec": "27.5″ / 29″",
+      "source": "https://surlybikes.com/products/grappler-frameset-purple-dust-bunny",
+      "ru": ["Грубый грунт и тропы с рулём-бараном.", "Допуски рамы и вилки различаются. Для 29″ задний зазор зависит от положения оси; проверь оба колеса и наличие крыльев."],
+      "en": ["Rough dirt and trails with drop bars.", "The frame and fork have different limits. With 29-inch wheels, rear clearance depends on axle position; check both wheels and any mudguards."]
+    },
+    {
+      "name": "Salsa Fargo Steel Frameset 2026",
+      "spec": "29 × 3.0″ / XS: 29 × 2.6″",
+      "source": "https://www.salsacycles.com/products/2026-fargo-steel-frameset",
+      "ru": ["Многодневный байкпакинг на широких покрышках.", "Показан лимит рамы для 29″; у XS он ниже. Если собираешь с другой вилкой, отдельно сверь её зазор и допустимую геометрию в спецификации."],
+      "en": ["Multi-day bikepacking on wide tyres.", "These are the frame limits for 29-inch wheels; XS has less clearance. For a different fork, check its clearance and the permitted geometry separately."]
+    }
+  ],
+  "bags": [
+    {
+      "name": "Restrap Race Frame Bag Small",
+      "spec": "3 L",
+      "source": "https://restrap.com/collections/frame-bags/products/race-frame-bag",
+      "ru": ["Инструменты, еда и мелочи в основном треугольнике.", "Приложи схему Small к раме. Проверь, вынимаются ли фляги и не попадают ли ремни на проводку."],
+      "en": ["Tools, food and small items in the frame triangle.", "Compare the Small size guide with your frame. Check bottle removal and where the straps sit near the cables."]
+    },
+    {
+      "name": "ORTLIEB Seat-Pack 11 L",
+      "spec": "11 L · ≥ 6 cm",
+      "source": "https://downloads.ortlieb.com/datasheet/en/seat_pack.pdf",
+      "ru": ["Лёгкие объёмные вещи под седлом.", "Производитель указывает минимум 6 см свободного штыря для крепления версии 11 л. Отдельно проверь зазор до шины и совместимость штыря и седла."],
+      "en": ["Light, bulky kit under the saddle.", "ORTLIEB specifies at least 6 cm of exposed post for mounting the 11 L version. Check tyre clearance and seatpost and saddle compatibility separately."]
+    },
+    {
+      "name": "Apidura Expedition Handlebar Pack",
+      "spec": "9 L / 14 L",
+      "source": "https://www.apidura.com/shop/expedition-handlebar-pack/",
+      "ru": ["Спальник или лёгкая одежда на руле.", "Для обычного руля-барана Apidura предлагает начать с 9 л. Измерь просвет между манетками, зазор до передней шины и проверь полный поворот руля с грузом."],
+      "en": ["A sleeping bag or light clothing on the bars.", "Apidura suggests starting with 9 L on standard drop bars. Measure between the shifters and above the front tyre, then check full steering movement with the bag packed."]
+    }
+  ]
+}

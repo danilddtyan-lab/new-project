@@ -1,0 +1,110 @@
+/* Hallmark · Veloburo · full redesign, foundation · editorial · brand locked */
+/* Critique: one reading axis; catalogues lead with tools, media with a real frame. */
+:root {
+  --journal-measure: 1120px;
+  --journal-gutter: clamp(16px, 3vw, 36px);
+  --journal-rhythm: clamp(32px, 5vw, 76px);
+  --journal-line: color-mix(in srgb, var(--ink) 21%, var(--paper));
+  --journal-control: 44px;
+  --journal-press: color-mix(in srgb, var(--ink) 9%, transparent);
+}
+
+/* Reading views and working indexes share an edge, not a card recipe. */
+body main > :is(.page-intro, .section-menu, .routes-library, .news-page, .catalog, .dropbar, .guide),
+#gear-sections > .gear {
+  width: min(var(--journal-measure), calc(100% - 2 * var(--journal-gutter)));
+  margin-inline: auto;
+}
+body main :is(.page-intro, .section-menu, .routes-library, .news-page, .catalog, .dropbar, .guide) :is(h1, h2, h3) {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+body main :is(.page-intro, .route-guide-intro, .ig-intro) .standfirst {
+  font-family: var(--heading-font);
+  font-size: clamp(1rem, 2vw, 1.18rem);
+  font-style: normal;
+  line-height: 1.5;
+  max-width: 55ch;
+}
+body main :is(.standfirst, .route-guide-copy p, .article-copy p) { text-wrap: pretty; }
+body main :is(.caption, figcaption) { font-family: var(--hall-body); }
+body main :is(.totals, .price, .elevation-stats dd, td) { font-variant-numeric: tabular-nums; }
+body main :is(button, summary, input, select, textarea, a, video, iframe):focus-visible {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+body main :is(button, .solid, .outline):not(:disabled):active {
+  box-shadow: inset 0 0 0 3px var(--journal-press);
+}
+
+/* Subnavigation is an index, not a second site header. */
+main > .section-menu { border-bottom: 1px solid var(--journal-line); gap: 0 24px; }
+main > .section-menu a { min-height: var(--journal-control); text-underline-offset: .25em; }
+
+/* Working catalogue: search first, then editorial highlights. */
+#catalog { padding-top: 20px; scroll-margin-top: 24px; }
+body main .tideace-spotlight {
+  margin-block: var(--journal-rhythm) 0;
+  padding: clamp(16px, 3vw, 32px);
+  border: 1px solid var(--journal-line);
+  gap: clamp(16px, 3vw, 32px);
+}
+body main .tideace-spotlight::after { content: none; }
+body main .tideace-spotlight .tideace-visual { min-width: 0; }
+body main .tideace-spotlight .tideace-visual img { object-fit: contain; width: 100%; }
+body main .tideace-spotlight .home-quick-links { display: flex; flex-wrap: wrap; gap: 8px; }
+body main #catalog > .search { display: block; position: relative; margin-block: 12px 16px; max-width: 36rem; }
+body main #catalog > .search input { min-height: var(--journal-control); }
+body main #catalog .collections [aria-pressed=true] {
+  background: var(--green);
+  color: var(--cream);
+  border-color: var(--green);
+}
+body main #catalog .controls { gap: 8px; }
+body main #catalog .controls :is(input, select) { min-height: var(--journal-control); }
+
+/* Documentary opening: one lead clip and two quieter clips. */
+body main .ride-gallery .enhancement-grid {
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  column-gap: clamp(16px, 3vw, 32px);
+  row-gap: 20px;
+  align-items: start;
+}
+body main .ride-gallery .ride-clip {
+  padding: 0 0 12px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--journal-line);
+  border-radius: 0;
+  gap: 8px;
+}
+body main .ride-gallery .ride-clip:first-child { grid-row: span 2; }
+body main .ride-gallery .ride-clip video { width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; }
+body main .ride-gallery .ride-clip h3 { margin: 0; }
+
+/* The schematic trace stays in the gutter, never behind text. */
+@media (min-width: 1310px) {
+  body {
+    background-size: 70px 420px, 70px 420px;
+    background-position: left max(10px, calc((100% - 1296px) / 2)) top 90px,
+                         right max(10px, calc((100% - 1296px) / 2)) top 210px;
+  }
+}
+@media (max-width: 760px) {
+  body main .ride-gallery .enhancement-grid,
+  body main .tideace-spotlight { grid-template-columns: minmax(0, 1fr); }
+  body main .ride-gallery .ride-clip:first-child { grid-row: auto; }
+}
+
+/* Photo and navy bands need a light focus outline, not the paper-green one. */
+body main .ride-cover :is(a, button):focus-visible {
+  outline-color: var(--header-ink);
+  box-shadow: 0 0 0 2px var(--header);
+}
+body main .outline:disabled, body main .board-toolbar [disabled] {
+  background: var(--surface);
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 1;
+}

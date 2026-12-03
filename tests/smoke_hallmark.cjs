@@ -53,8 +53,11 @@ const widths=[360,820,1180,1440];
    await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
    await p.goto(root+'index.html');
    if(process.env.HALLMARK_URL)assert.equal(await p.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--hall-wide').trim()),'1120px');
-   // The main CTA was moved to the cover; keep the old live-baseline selector until release.
-   await p.locator('.cover-action[href="./routes.html"], .home-start-links a[href="./routes.html"]').first().click();
+   // The cover opens the weekend shortlist; the catalogue remains one step away.
+   await p.locator('.cover-action[href="#route-day"]').click();
+   await p.waitForURL(url=>url.hash==='#route-day');
+   assert.equal(await p.locator('.weekend-card').count(),3);
+   await p.locator('.weekend-heading a[href="./routes.html"]').click();
    await p.waitForURL('**/routes.html');
    await p.locator('.route-row:visible').first().waitFor();
    assert.equal(await p.locator('.route-row:visible').count(),10);
