@@ -67,33 +67,22 @@ body footer { border-top:1px solid var(--hall-divider); }
   }
 }
 
-/* Hallmark v2 · continuous atlas linework · ornament only, not GPS or measured terrain. */
+/* Hallmark v2 · quiet editorial paper · photographs and real route data lead. */
 :root {
   --hall-contour-rule: color-mix(in srgb,var(--red) 66%,var(--paper));
-  --hall-contour-tile: url('../ui/terracotta-contours-tile.svg?v=1');
-  --hall-contour-size: clamp(290px,31vw,420px);
 }
 body {
-  background-color:var(--paper);
-  background-image:var(--hall-contour-tile);
-  background-repeat:repeat;
-  background-size:var(--hall-contour-size) var(--hall-contour-size);
-  background-position:top left;
-  background-attachment:scroll;
+  background:var(--paper);
 }
-body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after {
+body main :is(.page-intro,.route-guide-intro,.ig-intro)::after {
   content:"";
   display:block;
-  width:clamp(40px,8vw,92px);
+  width:48px;
   height:2px;
   margin-top:1rem;
   background:var(--hall-contour-rule);
   pointer-events:none;
 }
-@media(max-width:760px) {
-  body { --hall-contour-size: 290px; }
-}
 @media(forced-colors:active) {
-  body { background-image:none; }
-  body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after { display:none; }
+  body main :is(.page-intro,.route-guide-intro,.ig-intro)::after { display:none; }
 }

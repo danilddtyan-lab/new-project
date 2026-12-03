@@ -18,7 +18,7 @@ OLD_STRIP = re.compile(r'<div\b[^>]*class=["\']project-strip["\'][^>]*>.*?</div\
 SKIP = re.compile(r'<a\b[^>]*class=["\']skip["\'][^>]*>.*?</a\s*>', re.I | re.S)
 SAVED = re.compile(r'<button\b[^>]*\bid=["\']saved-toggle["\'][^>]*>.*?</button\s*>', re.I | re.S)
 LEGACY = re.compile(r'<nav\b[^>]*aria-label="Разделы"[^>]*>(.*?)</nav\s*>', re.I | re.S)
-ASSETS = (('css/tablet.css', '2'), ('css/shared-header.css', '3'), ('js/site.js', '14'))
+ASSETS = (('css/tablet.css', '2'), ('css/shared-header.css', '4'), ('js/site.js', '14'))
 
 QUICK = (
     ('routes.html', 'Маршруты', 'Routes'),
