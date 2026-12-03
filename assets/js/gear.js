@@ -57,6 +57,22 @@ function renderGearSection({id,title,caption,items}) {
 }
 
 gearRoot.innerHTML = gearRequested.map(renderGearSection).join('');
+
+// The translated page renders the same catalogue anchors. Preserve the active
+// catalogue section, but do not carry the skip link or unrelated fragments.
+const gearLanguageLink = document.querySelector('.language-link');
+if (gearLanguageLink) {
+  const languageUrl = new URL(gearLanguageLink.href);
+  const sectionHashes = new Set(gearRequested.map(({id}) => '#' + id));
+  if (gearIds.has('bags')) sectionHashes.add('#freetour-bags');
+  const syncGearLanguageLink = () => {
+    languageUrl.hash = sectionHashes.has(location.hash) ? location.hash : '';
+    gearLanguageLink.href = languageUrl.href;
+  };
+  syncGearLanguageLink();
+  window.addEventListener('hashchange', syncGearLanguageLink);
+}
+
 for (const {id,items} of gearRequested) {
   const section = document.getElementById(id);
   const select = section.querySelector('select');
