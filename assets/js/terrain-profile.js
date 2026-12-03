@@ -18,6 +18,7 @@
   const t = language === 'en' ? {
     km:'km', m:'m', coverage:'Elevation coverage', current:'At',
     reading:'Calculating the profile…',
+    recorded:'Elevations are from the GPX file. Gaps are left blank.',
     estimate:'Elevation is estimated from the terrain model. Short bumps and tunnels may differ.',
     outside:'The GPX lies outside the 300 km elevation coverage.',
     noHeights:'The GPX file opened. Elevation data was unavailable.',
@@ -29,6 +30,7 @@
   } : {
     km:'км', m:'м', coverage:'Покрытие высотами', current:'На отметке',
     reading:'Считаем профиль…',
+    recorded:'Высоты из GPX. Пропуски не заполняются.',
     estimate:'Высоты рассчитаны по модели рельефа. Короткие перегибы и тоннели могут отличаться.',
     outside:'Трек за пределами покрытия высот в радиусе 300 км.',
     noHeights:'Файл GPX открыт. Данные высот не загрузились.',
@@ -94,14 +96,20 @@
     const inRange=samples.segments.flat().filter(x=>x.inside);
     if(!inRange.length){report(t.outside);return;}
     try{
-      const measures=await profileHeights(inRange.map(p=>p.point));
-      if(token!==profileRequest)return;
-      inRange.forEach((p,i)=>{p.elevation=measures[i];});
-      profile={...elevationSummary(samples.segments),total:samples.total};
+      const recorded=elevationSummary(recordedElevationSegments(track));
+      const useRecorded=recorded.covered>0;
+      if(useRecorded){
+        profile={...recorded,total:samples.total};
+      }else{
+        const measures=await profileHeights(inRange.map(p=>p.point));
+        if(token!==profileRequest)return;
+        inRange.forEach((p,i)=>{p.elevation=measures[i];});
+        profile={...elevationSummary(samples.segments),total:samples.total};
+      }
       if(profile.covered<=0){report(t.noHeights);return;}
       for(const [name,value] of Object.entries({distance:kmText(profile.total),ascent:'+'+mText(profile.gain),descent:'−'+mText(profile.loss)}))
         reportBox.querySelector('[data-profile-stat="'+name+'"]').textContent=value;
-      coverage.textContent=t.coverage+': '+kmText(profile.covered)+' / '+kmText(profile.total)+'. '+t.estimate;
+      coverage.textContent=t.coverage+': '+kmText(profile.covered)+' / '+kmText(profile.total)+'. '+(useRecorded?t.recorded:t.estimate);
       range.textContent='';profilePoints=profile.sections.flat();renderClimbs();reportBox.hidden=false;
       profileChart();report('');
     }catch{if(token===profileRequest)report(t.noHeights);}
@@ -131,10 +139,17 @@
       const coords=[];
       const all=[...group.children].filter(n=>n.localName==='trkpt'||n.localName==='rtept');
       const stride=Math.max(1,Math.ceil(all.length/6000));
+      const elevations=all.map(point=>{
+        const raw=[...point.children].find(node=>node.localName==='ele')?.textContent.trim();
+        return raw && Number.isFinite(Number(raw)) && /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) ? Number(raw) : null;
+      });
       for (let n=0;n<all.length;n++) {
-        if(n%stride && n!==all.length-1) continue;
+        const elevation=elevations[n], hasHeight=Number.isFinite(elevation);
+        const boundary=n>0&&Number.isFinite(elevations[n-1])!==hasHeight||
+          n+1<all.length&&Number.isFinite(elevations[n+1])!==hasHeight;
+        if(n%stride && n!==all.length-1 && !boundary) continue;
         const lat=all[n].getAttribute('lat'),lon=all[n].getAttribute('lon');
-        if(lat!==null&&lon!==null&&lat.trim()&&lon.trim()&&Number.isFinite(+lat)&&Number.isFinite(+lon)&&Math.abs(+lat)<=90&&Math.abs(+lon)<=180) coords.push([+lon,+lat]);
+        if(lat!==null&&lon!==null&&lat.trim()&&lon.trim()&&Number.isFinite(+lat)&&Number.isFinite(+lon)&&Math.abs(+lat)<=90&&Math.abs(+lon)<=180) coords.push([+lon,+lat,elevation]);
       }
       return coords;
     }).filter(segment=>segment.length>1);
@@ -153,7 +168,7 @@
   }
   function applyTrack(segments,key){
     presetState(key);track=segments;
-    view.dispatchEvent(new CustomEvent('terrain-track',{detail:segments}));
+    view.dispatchEvent(new CustomEvent('terrain-track',{detail:segments.map(segment=>segment.map(point=>point.slice(0,2)))}));
     if(key){
       presetStatus.textContent=t.presetShown;
     }else presetStatus.textContent='';
