@@ -16,8 +16,9 @@ const routeWords = routeLang === 'en' ? {
   failure:'Маршрут дня не загрузился. Все маршруты доступны в каталоге.',expedition:'Карта и описание маршрута',
   road:'Асфальт',gravel:'Гравий и асфальт',rough:'Полный гравий'
 };
+// Guides keep a stable key when their external source changes.
 const routeText = ride => routeLang === 'en' && typeof englishRoutes !== 'undefined' ?
-  {...ride,...englishRoutes[ride.url]} : ride;
+  {...ride,...englishRoutes[ride.guide || ride.url]} : ride;
 
 const kyrgyzRoutes = {
   road: {

@@ -15,22 +15,22 @@ const englishRoutes = {
     "points": "Sary-Mogol → Daroot-Korgon",
     "detail": "Ride west through the Alay Valley with views of the Trans-Alay Range. The distance is one way."
   },
-  "https://www.komoot.com/smarttour/20163204": {
+  "bishkek-flagpole": {
     "title": "Loop to the Flagpole Viewpoint",
     "points": "Bishkek-2 → flagpole viewpoint → Bishkek",
     "detail": "A loop from the city into the foothills. You may need to dismount on the steep section."
   },
-  "https://kyrgyzmap.com/route/suusamyr-kozhomkul-kyzyl-oi-cycle/": {
+  "suusamyr-kyzyl-oi": {
     "title": "Suusamyr to Kyzyl-Oi via Kozhomkul",
     "points": "Suusamyr → Kozhomkul → Kyzyl-Oi",
     "detail": "Ride from the open valley into the Kokomeren Gorge. Check conditions after rain and plan transport from the finish."
   },
-  "https://bikepackingkyrgyzstan.cc/silk_road_ancient_cities_eng": {
+  "chuy-ancient-cities": {
     "title": "Bishkek and the Ancient Cities of the Chuy Valley",
     "points": "Bishkek → Krasnaya Rechka → Ak-Beshim → Burana → Bishkek.",
     "detail": "Malik Alymkulov’s one- or two-day route includes 90.5 km of unpaved riding according to his guide. Download the track from the route page and confirm overnight stops in advance."
   },
-  "https://velomesto.kg/ortosairace": {
+  "ortosai-hills": {
     "title": "Orto-Sai Hills Loop",
     "points": "Hills beyond the flagpole → dirt roads → hills beyond the flagpole",
     "detail": "A self-guided loop following the published track. The course markers were for race day."
@@ -45,7 +45,7 @@ const englishRoutes = {
     "points": "West shore of Kara-Suu Lake → junction with the Toktogul road",
     "detail": "An unpaved mountain ride. Arrange transport to the start and check the track for possible river crossings."
   },
-  "https://www.komoot.com/smarttour/15097615": {
+  "bishkek-yntymak-loop": {
     "title": "Loop to Yntymak-2 Park",
     "points": "Microdistrict 8 → Yntymak-2 → Microdistrict 8",
     "detail": "A short city loop. You’ll need to walk your bike on some sections."

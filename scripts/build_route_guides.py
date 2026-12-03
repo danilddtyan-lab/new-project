@@ -1,6 +1,7 @@
 """Render the shareable Russian and English route guides."""
 import json
 from html import escape
+from math import isfinite
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -26,12 +27,22 @@ UI = {
 }
 
 
+def validate_measurements(distance, climb, slug):
+    """Require numeric kilometres and whole metres; null is not zero."""
+    if type(distance) not in (int, float) or not isfinite(distance) or distance <= 0:
+        raise ValueError(f'Invalid distance in kilometres: {slug}')
+    if climb is not None and (type(climb) is not int or climb < 0):
+        raise ValueError(f'Invalid elevation gain in metres: {slug}')
+
+
 def measures(raw, language):
-    result = {k: raw[k] for k in ('distance', 'climb')}
+    """Format shared numeric route data for rendered surfaces."""
+    km = str(raw['distanceKm']).removesuffix('.0')
+    climb = raw['climbM']
     if language == 'en':
-        result['distance'] = result['distance'].replace(',', '.').replace(' км', ' km')
-        result['climb'] = 'Not listed' if result['climb'] == 'Не указан' else result['climb'].replace(' м', ' m')
-    return result
+        return {'distance': f'{km} km', 'climb': 'Not listed' if climb is None else f'{climb} m'}
+    return {'distance': f'{km.replace(".", ",")} км',
+            'climb': 'Не указан' if climb is None else f'{climb} м'}
 
 
 def render(raw, language):
@@ -40,7 +51,7 @@ def render(raw, language):
     status = {**raw, **measures(raw, language)}
     if language == 'en':
         status.update(ENGLISH[slug])
-    r = {key: escape(value, quote=True) for key, value in status.items()}
+    r = {key: escape(value, quote=True) for key, value in status.items() if isinstance(value, str)}
     root = '../' if language == 'ru' else '../../'
     russian = f'route-guides/{slug}.html'
     english = f'en/{russian}'
@@ -112,6 +123,7 @@ def main():
         raise ValueError('The RU and EN route IDs must match')
     for raw in ROUTES:
         slug = raw['slug']
+        validate_measurements(raw['distanceKm'], raw['climbM'], slug)
         if not slug or not all(c.isascii() and (c.isalnum() or c == '-') for c in slug):
             raise ValueError('Invalid route slug')
         if ENGLISH[slug].keys() != TEXT_KEYS or any(not value.strip() for value in ENGLISH[slug].values()):
