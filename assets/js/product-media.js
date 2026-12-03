@@ -55,7 +55,7 @@ productMedia.then(records => {
       caption.replaceChildren(mediaEn?'Photo: ':'Фото: ');
       const sourceUrl = photo.source_url || (photo.image_url.startsWith('https://') ? photo.image_url : '');
       const source = mediaText(photo,'source');
-      for (const [name,url,prefix] of [[source,sourceUrl,''],[photo.license,photo.license_url,' · ']]) {
+      for (const [name,url,prefix] of [[source,sourceUrl,''],[mediaText(photo,'license'),photo.license_url,' · ']]) {
         if (url) {
           const link = document.createElement('a');
           link.href = mediaUrl(url);

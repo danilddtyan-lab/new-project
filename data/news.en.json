@@ -1,0 +1,455 @@
+{
+  "champions-vlad-podofedov": {
+    "title": "What champions ride: Vlad Podofedov",
+    "summary": "A custom titanium frame, Fox 32 fork and SRAM GX T-Type drivetrain.",
+    "image_alt": "Vlad Podofedov’s bike featured in What Champions Ride",
+    "article": true
+  },
+  "spinta-osh": {
+    "title": "Spinta in Osh: A bike workshop in southern Kyrgyzstan",
+    "summary": "Nikita’s workshop in Osh repairs kids’, racing and touring bikes. Touring cyclists have praised its help with repairs on the Pamir Highway.",
+    "image_alt": "Spinta in Osh cover showing a mechanic at a workbench",
+    "article": true
+  },
+  "meet-veloburo": {
+    "title": "Meet Veloburo",
+    "summary": "Veloburo brings together cycling routes in Kyrgyzstan, bikepacking frames and ideas for builds.",
+    "image_alt": "Veloburo cover showing a cyclist in the mountains",
+    "article": true
+  },
+  "kollegin-seven-rivers": {
+    "title": "Anton Kollegin plans to ride Seven Rivers Ultra",
+    "summary": "Anton Kollegin plans to start in Almaty on 26 June 2027. The roughly 1,075 km course finishes in Konaev.",
+    "image_alt": "Seven Rivers Ultra route map and distance details"
+  },
+  "lev-broken-brakes-hype-67": {
+    "title": "Brakes for 67,000, zero kilometres ridden: Lev’s Broken Brakes purchase",
+    "summary": "According to the site owner, Lev, the founder of Broken Brakes, bought Lewis brakes for 67,000 and found a fault before the first ride. As the press might say, “sources close to the hex key” put the mileage at zero and the fit with the project’s name at 100 percent."
+  },
+  "kyrgyz-pro-teams": {
+    "title": "Kyrgyzstan’s professional cycling teams for 2027",
+    "summary": "The cycling federation presented Kyrgyzstan’s professional teams for the 2027 season."
+  },
+  "srmr-2026-kyrgyz-pair-win": {
+    "title": "Kyrgyz riders win the Silk Road Mountain Race pairs category",
+    "summary": "Vladislav Podofedov and Sergei Cherepanov won the pairs category, riding the 2,052 km mountain course from Talas to Cholpon-Ata in 10 days, 12 hours and 14 minutes."
+  },
+  "srmr-2026-vlad-podofedov-progress": {
+    "title": "Vladislav Podofedov: From 11th place to a win in the pairs",
+    "summary": "Vladislav Podofedov finished 11th at the Silk Road Mountain Race in 2022 and sixth in 2025. He rode with Sergei Cherepanov in 2026 and finished first in the pairs category.",
+    "image_alt": "Vladislav Podofedov walks his bike along a mountain road"
+  },
+  "srmr-2026-start": {
+    "title": "Silk Road Mountain Race 2026 starts in Talas",
+    "summary": "About 300 riders from 45 countries, including 11 from Kyrgyzstan, started in Talas on 15 August. The course to Cholpon-Ata covered 2,052 km with more than 35,000 m of climbing."
+  },
+  "goncharov-fornasiero": {
+    "title": "Vladimir Goncharov wins Italy’s Memorial Fornasiero",
+    "summary": "Vladimir Goncharov of Lokomotiv Manas won the Elite/U23 category at the Italian one-day race Memorial Fornasiero."
+  },
+  "shichkin-italy": {
+    "title": "Lokomotiv Manas takes a win in Italy",
+    "summary": "Vlas Shichkin of Lokomotiv Manas won a points race at a meet in Italy."
+  },
+  "tiutiunnikov-korea": {
+    "title": "Artur Tyutyunnikov to race in South Korea with WCC Korea",
+    "summary": "Artur Tyutyunnikov earned a place with WCC Korea for the national road race in Gimcheon."
+  },
+  "kyrgyz-asia-downhill": {
+    "title": "Kyrgyzstan makes its Asian MTB downhill debut",
+    "summary": "Three riders represented Kyrgyzstan in downhill for the first time at the Asian MTB Championships in Tashkent."
+  },
+  "ortosai-race-2026": {
+    "title": "OrtoSai Race 2026 near Bishkek",
+    "summary": "VeloMesto’s amateur race took place near Bishkek on 9 May on a 14 km dirt loop with at least 210 m of climbing. The amateur MTB category rode two laps, covering 28 km."
+  },
+  "grand-prix-issyk-kul-2026": {
+    "title": "Issyk-Kul Grand Prix 2026",
+    "summary": "About 200 riders from four countries raced over 122 km at the Issyk-Kul Grand Prix in Balykchy on 11–12 April. Kyrgyz rider Kirill Shafronov placed second in the junior category."
+  },
+  "lokomotiv-slovenia": {
+    "title": "Silver for Lokomotiv Manas in Slovenia",
+    "summary": "A Lokomotiv Manas rider finished second at the Grand Prix Slovenia Istria, a UCI 1.2 one-day race."
+  },
+  "kyrgyz-road-championship-2025": {
+    "title": "Kyrgyzstan holds its first full road championships since 1992",
+    "summary": "Balykchy hosted a time trial and road race on 5–6 July at Kyrgyzstan’s first full national road championships since 1992."
+  },
+  "navigation-bike-computers": {
+    "title": "GPS bike computers for different budgets",
+    "summary": "Twelve models from KGS 4,000 with course following or offline maps.",
+    "image_alt": "Cover for the guide to GPS bike computers",
+    "article": true
+  },
+  "self-supported-ultra": {
+    "title": "How does a self-supported ultra race work?",
+    "summary": "Rules for self-supported races, plus navigation, food and rest.",
+    "image_alt": "Cover for the guide to self-supported ultra races",
+    "article": true
+  },
+  "bikepacking-aerobars": {
+    "title": "Why use aerobars for bikepacking?",
+    "summary": "Another riding position and extra mounting space for equipment.",
+    "image_alt": "Cover for the guide to aerobars for bikepacking",
+    "article": true
+  },
+  "seven-rivers-ultra-2027": {
+    "title": "Seven Rivers Ultra 2027: A self-supported race across Semirechye",
+    "summary": "The race starts in Almaty on 26 June 2027. Riders cover 1,075 km to Konaev with more than 14,000 m of climbing.",
+    "image_alt": "Seven Rivers Ultra cover featuring a cyclist",
+    "article": true
+  },
+  "across-andes-2026": {
+    "title": "Across Andes 2026",
+    "summary": "The self-supported race started in Pucón, southern Chile, on 22 November. Riders had 130 hours to cover 800 km through the volcanic Araucanía region."
+  },
+  "friday-debrief-248": {
+    "title": "Friday Debrief 248",
+    "summary": "BIKEPACKING.com featured a ride across the Americas and new equipment for long trips, including an ultralight folding Helinox chair, an extended top tube bag and custom Salsa Beargrease frame bags."
+  },
+  "foldee-folding-cargo-bike": {
+    "title": "FOLDEE’s folding cargo bike",
+    "summary": "FOLDEE designed a bike with a front cargo platform and a hinged frame that folds for transport. It comes in steel and titanium."
+  },
+  "neuhaus-hummingbird-titanium-intro": {
+    "title": "Neuhaus releases titanium Hummingbird frames",
+    "summary": "Neuhaus Metalworks made a small run of Hummingbird frames for 29-inch and 32-inch wheels. The larger-wheel version gets a 32-inch X-Fusion fork."
+  },
+  "tideace-november-frame-roundup": {
+    "title": "Tideace publishes its November frame roundup",
+    "summary": "The manufacturer’s November roundup covers carbon frames for several disciplines. Compare the GV208, GV201 and CR060 gravel models on Veloburo.",
+    "image_alt": "Cover featuring the Tideace FM-GV208 frame"
+  },
+  "edgware-mile-0-intro": {
+    "title": "Edgware introduces the Mile 0",
+    "summary": "New Jersey’s Edgware released its first bike, the Mile 0, with a temporary launch price of $900."
+  },
+  "nordest-arisco-ti-intro": {
+    "title": "Nordest Arisco Ti goes to 32-inch wheels",
+    "summary": "Nordest introduced a titanium gravel bike with a carbon fork for the new wheel size. There are two stock sizes and a custom geometry option."
+  },
+  "thomson-in-house-framebuilding": {
+    "title": "Thomson starts building steel frames in-house",
+    "summary": "Thomson bought machinery to make steel bikes in-house. The first episode of its video series covers the start of the project."
+  },
+  "45nrth-leather-wolvhammer-ragnarok-boots-update": {
+    "title": "45NRTH updates its winter cycling footwear",
+    "summary": "45NRTH revised its Ragnarok and Wolvhammer cold-weather footwear lines."
+  },
+  "exposure-joystick-19-intro": {
+    "title": "Exposure Joystick 19 for off-road rides",
+    "summary": "Exposure introduced a lightweight, bright light for gravel and singletrack that can mount on the bar or helmet."
+  },
+  "strangers-bikepack-patagonia-video": {
+    "title": "Stephan Wieser’s Patagonia bikepacking film",
+    "summary": "German photographer Stephan Wieser filmed a ride across Patagonia with a new riding partner and presented it as a slideshow."
+  },
+  "ramble-rides-return": {
+    "title": "Ramble Rides returns to Colorado",
+    "summary": "After a pause of several years, organisers planned a minimally supported group ride and a race from Fort Collins for 2027."
+  },
+  "bikepacking-overnight-in-catalonia-video": {
+    "title": "From Barcelona to an overnight in the Catalan hills",
+    "summary": "Ian Whitmore took a train out of Barcelona and continued across rough terrain on a loaded Singular Swift."
+  },
+  "eichkatz-bumper-intro": {
+    "title": "Eichkatz Bumper supports a handlebar bag",
+    "summary": "German maker Karsten Will used Dyneema cord between the fork crown and stem to support luggage at the handlebar."
+  },
+  "2027-pedaled-odyssey-collection-intro": {
+    "title": "PEdALED introduces its winter Odyssey collection",
+    "summary": "The 2027 collection includes clothing for cold rides. The launch video was shot in Arctic tundra."
+  },
+  "2027-reeb-sst-update": {
+    "title": "REEB revises the steel SST",
+    "summary": "The short-travel full-suspension REEB SST gets revised geometry, frame construction and rear suspension kinematics."
+  },
+  "clorofilla-arcadia-cradle-intro": {
+    "title": "Clorofilla Arcadia Cradle for handlebar luggage",
+    "summary": "The carbon-tube platform mounts to the steerer and includes an accessory mount and a hidden compartment."
+  },
+  "take-your-bike-sleep-outside-video": {
+    "title": "A Halloween bikepacking overnighter in Belgium",
+    "summary": "Antoine Willemart filmed a group of friends on a short overnight ride in Belgium."
+  },
+  "state-4130-trail-rigid-forks": {
+    "title": "State 4130 Trail gets rigid fork options",
+    "summary": "The steel hardtail is now offered with a suspension fork, a rigid carbon fork or a rigid steel fork."
+  },
+  "bike-camp-co-op-nov-2026": {
+    "title": "Bike Camp Co-op Finds",
+    "summary": "BIKEPACKING.com picked November community listings including a Tumbleweed Stargazer Ti, Surly Bridge Club, Rogue Panda frame bag, Pass and Stow rack and OMATA bike computer."
+  },
+  "coros-dura-2-available": {
+    "title": "COROS DURA 2 Solar goes on sale",
+    "summary": "COROS began selling the second-generation solar DURA bike computer a month after announcing it."
+  },
+  "rawland-fara-return": {
+    "title": "Rawland shows the Fara",
+    "summary": "After four years without announcements, Rawland Cycles showed the Fara as part of a potential relaunch."
+  },
+  "rediscovering-taiwan-through-bikes-video": {
+    "title": "Kyoot Bikes rides across Taiwan",
+    "summary": "The Kyoot team filmed its ride to visit manufacturing partners and explore Taiwan’s cycling culture."
+  },
+  "fizik-nanuq-2-gtx-new": {
+    "title": "Fizik updates its Nanuq winter cycling shoes",
+    "summary": "The Nanuq 2 GTX has insulation, a waterproof membrane and a cuff. Versions are available for flat and clipless pedals."
+  },
+  "hudski-dualist-sram-builds": {
+    "title": "Hudski adds a SRAM Dualist build",
+    "summary": "The Dualist gets a lower-priced build with SRAM components, and Hudski has expanded the colour choices."
+  },
+  "2026-endless-mountains-recap": {
+    "title": "Nicole Maniez is first woman to finish the Endless Mountains 430",
+    "summary": "Maniez covered 430 miles in Pennsylvania in 4 days and 9 hours and published a race diary."
+  },
+  "san-util-whirlpool-mkii-hip-pack": {
+    "title": "San Util updates the Whirlpool hip pack",
+    "summary": "The Whirlpool MKII gains capacity and zipped pockets on the hip wings. Production moved to Vietnam."
+  },
+  "abe-kaufman-2026-mountaineer-monster-win": {
+    "title": "Abe Kaufman wins Mountaineer Monster",
+    "summary": "Kaufman won the 110-mile West Virginia race and set a new best time for that distance."
+  },
+  "curve-big-kev-32-intro": {
+    "title": "Curve builds a Big Kev 32 for the show",
+    "summary": "Australia’s Curve showed a Big Kev gravel bike with 32-inch wheels, built specifically for the show."
+  },
+  "collective-rewards-fall-2026": {
+    "title": "Bikepacking Collective announces its autumn giveaway winners",
+    "summary": "Collective members received around 20 prize packages worth more than $12,000 in total. Prizes included a Sklar PBJ, Paul Klamper brakes and a trip for two on the San Juan Huts system."
+  },
+  "2026-wilde-rambler-restock": {
+    "title": "Wilde Rambler returns in two colours",
+    "summary": "Wilde restocked the Rambler and Rambler SL after a long pause. The new colours are Galaxy Black and Elven Silverblue."
+  },
+  "bikepacking-mongolia-mini-velo-video": {
+    "title": "Across Mongolia’s Khangai mountains on a mini velo",
+    "summary": "In two videos, Julley documents a mini-velo ride through the remote Khangai mountains of Mongolia."
+  },
+  "ratking-chull-pre-orders": {
+    "title": "RatKing opens pre-orders for the Chull cargo bike",
+    "summary": "The steel Chull has a frame-mounted platform and a 20-inch front wheel. It accepts a 26-inch or 29-inch rear wheel."
+  },
+  "outer-shell-qr-tote-new": {
+    "title": "Outer Shell introduces the quick-release QR Tote",
+    "summary": "The top-loading bag has a quick-release rack mount and is based on the Everyday Tote."
+  },
+  "geoffrey-wong-singlespeed-triple-crown-challenge": {
+    "title": "Geoffrey Wong completes the Triple Crown on a singlespeed",
+    "summary": "Wong was one of two singlespeed finishers at the 800-mile Arizona Trail Race, completing the Triple Crown series."
+  },
+  "viral-wanderer-32-pre-order": {
+    "title": "Viral opens orders for the Wanderer 32",
+    "summary": "The Wanderer retains key features from the 29-inch model, with geometry adapted for 32-inch wheels."
+  },
+  "new-jones-titanium-framesets": {
+    "title": "Jones updates its titanium framesets",
+    "summary": "The titanium Jones LWB and SWB gain UDH dropouts and a revised brake mounting specification."
+  },
+  "omm-axle-pack-v2-intro": {
+    "title": "Old Man Mountain updates the Axle Pack",
+    "summary": "The manufacturer says the second version of its axle-area fork cargo mounts is 20% lighter."
+  },
+  "sombra-cervus-intro": {
+    "title": "Sombra shows the steel Cervus",
+    "summary": "Spain’s Sombra Cycles introduced the Cervus, made with European steel alloys and intended primarily for bikepacking."
+  },
+  "tailfin-singular-peregrine-slow-bikepacking-kit": {
+    "title": "Tailfin shows a waxed canvas bag set",
+    "summary": "Tailfin fitted a Singular Peregrine show bike with waxed canvas luggage for leisurely riding."
+  },
+  "liz-ryen-wins-2026-arizona-trail-race-800": {
+    "title": "Liz Ryen wins the women’s Arizona Trail 800",
+    "summary": "Ryen was the first woman to complete the 800-mile route after several days of difficult weather in northern Arizona."
+  },
+  "knipex-twingrip-xs-intro": {
+    "title": "KNIPEX introduces compact TwinGrip XS pliers",
+    "summary": "The pliers weigh 58 g and can grip damaged fasteners during roadside repairs."
+  },
+  "sonder-rubicon-intro": {
+    "title": "Sonder releases the titanium Rubicon",
+    "summary": "The Rubicon gravel bike builds on the versatile Camino concept for mixed-surface routes."
+  },
+  "state-6061-trail-fat-bike-v2-intro": {
+    "title": "State updates the aluminium 6061 Trail fat bike",
+    "summary": "The first update in nearly a decade gives the model a slacker head angle and room for 26 × 4.8″ tyres."
+  },
+  "2026-revel-ranger-ti-intro": {
+    "title": "Revel shows the titanium full-suspension Ranger Ti",
+    "summary": "Revel used lessons from its RaTical prototype and employed 3D printing in the Ranger Ti’s development."
+  },
+  "meaghan-hackinens-taurus-mountain-race-bike-check-video": {
+    "title": "The first Taurus Mountain Race starts in Türkiye",
+    "summary": "More than 250 riders started the 1,440 km course. Meaghan Hackinen showed the bike she took to the start."
+  },
+  "paper-roads-traverse-panniers-intro": {
+    "title": "Paper Roads releases the Traverse Panniers",
+    "summary": "The pannier system uses removable bags and has a combined capacity of 20 L."
+  },
+  "love-letter-bikepacking-oregon-video": {
+    "title": "David Lamb films a ride through volcanic Oregon",
+    "summary": "Lamb rode 410 miles along the Oregon Cascades Volcanic Arc and released a 25-minute film about the route."
+  },
+  "michelle-roth-wins-2026-ahcr": {
+    "title": "Michelle Roth wins the women’s Arkansas High Country Race",
+    "summary": "Roth finished first among women and fourth overall, setting a new women’s course record."
+  },
+  "alex-schultz-wins-2026-arizona-trail-race": {
+    "title": "Alex Schultz wins the Arizona Trail Race",
+    "summary": "Schultz finished first for the third time, spending 8 days, 14 hours and 16 minutes on the course."
+  },
+  "tout-terrain-catalina-hardtail-intro": {
+    "title": "Tout Terrain introduces the Catalina hardtail",
+    "summary": "The Catalina is Tout Terrain’s first 29-inch hardtail with a conventional derailleur and its first model offered as a frameset."
+  },
+  "ted-king-wins-2026-arkansas-high-country-race": {
+    "title": "Ted King wins the Arkansas High Country Race",
+    "summary": "King was first to finish the 1,020-mile course, in 4 days, 8 hours and 58 minutes."
+  },
+  "revel-el-jefe-grande-intro": {
+    "title": "Revel releases the 32-inch El Jefe Grande",
+    "summary": "The new frame develops Revel’s El Jefe cross-country bike. It appeared in the experimental Concept Labs line before launch."
+  },
+  "leigh-foster-driftless-video": {
+    "title": "A ride through Wisconsin’s Driftless Area",
+    "summary": "Leigh Foster showed a summer route through the hilly Driftless Area."
+  },
+  "built-with-purpose-2026": {
+    "title": "Built With Purpose Sale 2026",
+    "summary": "Nearly 40 brands joined the three-day October sale, with offers from bicycle, component and outdoor equipment makers."
+  },
+  "2026-sklar-supersomething-intro": {
+    "title": "Sklar adds a carbon fork to the stock SuperSomething",
+    "summary": "The colour-matched carbon fork now comes with the gravel bike as standard. Previously it was an option."
+  },
+  "kyoot-flat-pack-pizza-rack-intro": {
+    "title": "Kyoot releases the Flat Pack Pizza Rack",
+    "summary": "The flat front rack attaches to the head tube of a compatible frame and is rated for loads up to 25 lb, about 11.3 kg."
+  },
+  "2026-ahcr-northwest-loop-winners": {
+    "title": "New records on Arkansas’s Northwest Loop",
+    "summary": "Riders set new times in every category of the 240-mile loop over gravel, forest roads and pavement."
+  },
+  "alex-schultz-wins-2026-azt300": {
+    "title": "Alex Schultz finishes first at the Arizona Trail 300",
+    "summary": "Schultz finished the shorter race at the Picketpost Trail near Superior in 2 days, 15 hours and 53 minutes."
+  },
+  "cory-ostertag-wins-2026-golden-horseshoe-race": {
+    "title": "Cory Ostertag wins the Golden Horseshoe Race",
+    "summary": "Ostertag finished the Ontario loop in just over five days and set a new best time for the race."
+  },
+  "golden-horseshoe-2026": {
+    "title": "Golden Horseshoe Race 2026: Updates from the course",
+    "summary": "About 20 riders took on the second edition, a 1,650 km route along remote Ontario roads. The 30 September update had Cory Ostertag in front. Riley Alvarez was also on course."
+  },
+  "jennifer-biodio-2026-smoke-n-fire-win": {
+    "title": "Jennifer Biodio wins the women’s Smoke ’n’ Fire",
+    "summary": "Biodio was the first woman to finish the 420-mile Idaho route in a little over 6 days and 13 hours."
+  },
+  "three-days-at-pedaleo-2026": {
+    "title": "Pedaleo festival takes place in Switzerland",
+    "summary": "The three-day festival featured an exhibition, workshops, group rides and evening films outdoors."
+  },
+  "alex-schultz-wins-2026-oregon-timber-trail-race": {
+    "title": "Alex Schultz wins the Oregon Timber Trail Race",
+    "summary": "Schultz completed the 670-mile route first in 6 days, 12 hours and 44 minutes."
+  },
+  "leah-goldstein-torin-lackmann-finish-tour-divide": {
+    "title": "Leah Goldstein and Torin Lackmann reach the Tour Divide podium",
+    "summary": "Goldstein and Lackmann reached Antelope Wells in second and third place among women, respectively."
+  },
+  "genesis-2026": {
+    "title": "Genesis updates Vagabond, Croix de Fer and Tour de Fer",
+    "summary": "Genesis revised geometry on some models and added builds with Shimano CUES LinkGlide and hydraulic brakes."
+  },
+  "bike-camp-2026": {
+    "title": "Bike Camp 2026 in Chattanooga",
+    "summary": "Two Bikes announced a Chattanooga bike camp for 10–12 April with group rides and overnight stays. The programme included a ride with GenoSack."
+  },
+  "tideace-cr060-2026-update": {
+    "title": "Tideace details the updated CR060 frame",
+    "summary": "Tideace highlighted down-tube storage, a T47 bottom bracket and UDH on the 2026 model. The published clearances differ between the blog and the product listing, so confirm tyre size with the manufacturer."
+  },
+  "cinelli-tutto-mini-2026": {
+    "title": "Cinelli Tutto Mini in Mutant Silver",
+    "summary": "Cinelli showed the 2026 steel Tutto Mini in Mutant Silver. The compact bike has 19 attachment points for luggage and accessories and clearance for tyres up to 2.5″ wide."
+  },
+  "tumbleweed-prospector-2026": {
+    "title": "Two new colours for the Tumbleweed Prospector",
+    "summary": "The 2026 Prospector expedition bike comes in olive and turquoise. Previous versions appeared in Desert Sage and Midnight Blue."
+  },
+  "cinelli-hobootleg-geo-2026": {
+    "title": "Cinelli HoBootleg Geo for 2026",
+    "summary": "Cinelli introduced the steel touring bike with Shimano CUES 1×11, luggage mounts and clearance for 29 × 3.0″ tyres. Offset on the Columbus Futura Adventure carbon fork adjusts to 45 or 50 mm."
+  },
+  "canyon-grizl-2026": {
+    "title": "Review: The 2026 Canyon Grizl CF",
+    "summary": "James Huang reviewed the updated carbon gravel bike, highlighting clearance for tyres up to 54 mm, bag and rack mounts and the PF86 bottom bracket standard."
+  },
+  "wzrd-double-top-tube-handlebar": {
+    "title": "WZRD releases a handlebar with twin crossbars",
+    "summary": "Emma May of Canada’s WZRD Bikes introduced a 760 mm chromoly handlebar with 125 mm of rise. The first batch sold out."
+  },
+  "stinner-stoic-wheels-intro": {
+    "title": "Stinner introduces Stoic wheels",
+    "summary": "Stinner added three carbon wheelsets for road, gravel and mountain bikes."
+  },
+  "allygn-drust-titanium-taillight-and-mount": {
+    "title": "Allygn and Drust release a titanium rear light",
+    "summary": "The Berlin brands introduced a titanium EdelMü Ring Mount dynamo rear light and a mount for it."
+  },
+  "velo-orange-gravel-cranks-intro": {
+    "title": "Velo Orange releases gravel cranks",
+    "summary": "The cranks and chainrings were designed for the limited space between the bottom bracket, chainstays and wide tyres."
+  },
+  "paul-x-simworks-sunset-collection-intro": {
+    "title": "Paul and SimWorks release the Sunset collection",
+    "summary": "Paul Components and SimWorks collaborated on components in orange and muted red shades."
+  },
+  "reserve-32-xc-wheels": {
+    "title": "Reserve releases 32-inch rims and wheels",
+    "summary": "The carbon Reserve 30 XC in the new size is available as a rim or a complete wheel."
+  },
+  "rene-herse-indiana-pass-tires-intro": {
+    "title": "René Herse releases Indiana Pass tyres",
+    "summary": "These are René Herse’s first semi-slicks for 32-inch wheels. Meaghan Hackinen’s Tour Divide win influenced their development."
+  },
+  "rogue-panda-bamboo-shoots-short-king": {
+    "title": "Rogue Panda shortens its Bamboo Shoots inner bar ends",
+    "summary": "The Short King is 25 mm shorter than the original Bamboo Shoots."
+  },
+  "stablead-eurobike": {
+    "title": "Stablead shows prototype brakes at Eurobike",
+    "summary": "Stablead showed four-piston brakes with separate contact-point and lever-reach adjustments, alongside inverted carbon forks."
+  },
+  "bosch-hub-line": {
+    "title": "Bosch introduces Hub Line and updates Active Line Plus",
+    "summary": "In June, Bosch announced the first hub motor for its Smart System and an Active Line Plus update for urban e-bikes."
+  },
+  "hammerhead-flight-attendant": {
+    "title": "Hammerhead Karoo connects with RockShox Flight Attendant",
+    "summary": "The integration links a compatible Karoo computer to Flight Attendant automatic suspension. Early tests showed suspension control and data on the computer."
+  },
+  "specialized-demo-11": {
+    "title": "Specialized redesigns the Demo downhill race bike",
+    "summary": "A spring review showed a new Demo with revised drivetrain and suspension, developed over roughly three years."
+  },
+  "sram-xx-dh": {
+    "title": "SRAM introduces the wireless XX DH drivetrain",
+    "summary": "XX DH Transmission brings wireless shifting to downhill racing. SRAM showed it alongside updates to suspension and brake components."
+  },
+  "brembo-gr-pro": {
+    "title": "Brembo introduces GR‑PRO brakes",
+    "summary": "Brembo entered the MTB market with its GR‑PRO hydraulic system, using four-piston calipers and mineral oil."
+  },
+  "cane-creek-invert-enduro": {
+    "title": "Cane Creek shows an inverted enduro fork",
+    "summary": "The lower sections of the fork legs slide inside the uppers. The enduro design builds on Cane Creek’s Invert layout."
+  },
+  "fast-dc3": {
+    "title": "FAST expands the DC3 damper range",
+    "summary": "The compression-adjustable damper first came out for the RockShox ZEB and was later adapted for the Lyrik and Pike."
+  }
+}
