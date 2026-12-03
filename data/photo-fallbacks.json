@@ -190,6 +190,155 @@
         "ru": "Условная схема велосипедного снаряжения",
         "en": "Illustration of cycling equipment"
       }
+    },
+    {
+      "id": "bike-dry-ridge",
+      "path": "data/images/reserve/bike-dry-ridge.webp",
+      "kind": "photo",
+      "scope": "owner-supplied-reserve",
+      "scenarios": [
+        "hero",
+        "routes",
+        "news"
+      ],
+      "width": 1440,
+      "height": 1080,
+      "crop": "safe-contain",
+      "alt": {
+        "ru": "Велосипед на сухом гребне, вдали видна городская застройка",
+        "en": "Bicycle on a dry ridge with city buildings in the distance"
+      },
+      "source": {
+        "credit": "Фото предоставлено редакцией «Велобюро»; автор подлежит уточнению"
+      },
+      "notes": "Широкий кадр для поездок и редакционных материалов. Не подписывать конкретное место без подтверждения."
+    },
+    {
+      "id": "dusty-tyre-detail",
+      "path": "data/images/reserve/dusty-tyre-detail.webp",
+      "kind": "photo",
+      "scope": "owner-supplied-reserve",
+      "scenarios": [
+        "tech",
+        "tires"
+      ],
+      "width": 1080,
+      "height": 1440,
+      "crop": "safe-contain",
+      "alt": {
+        "ru": "Пыльная велосипедная покрышка крупным планом",
+        "en": "Close-up of a dusty bicycle tyre"
+      },
+      "source": {
+        "credit": "Фото предоставлено редакцией «Велобюро»; автор подлежит уточнению"
+      },
+      "notes": "Для текста о покрышках или покрытии. Не указывать модель по этому кадру."
+    },
+    {
+      "id": "rear-cassette-on-dirt",
+      "path": "data/images/reserve/rear-cassette-on-dirt.webp",
+      "kind": "photo",
+      "scope": "owner-supplied-reserve",
+      "scenarios": [
+        "tech",
+        "bikepacking"
+      ],
+      "width": 1080,
+      "height": 1440,
+      "crop": "safe-contain",
+      "alt": {
+        "ru": "Задняя кассета велосипеда на фоне сухого грунта",
+        "en": "Rear bicycle cassette against dry ground"
+      },
+      "source": {
+        "credit": "Фото предоставлено редакцией «Велобюро»; автор подлежит уточнению"
+      },
+      "notes": "Для техники и обслуживания. Число скоростей и модель отдельно сверить."
+    },
+    {
+      "id": "bike-on-dry-grass",
+      "path": "data/images/reserve/bike-on-dry-grass.webp",
+      "kind": "photo",
+      "scope": "owner-supplied-reserve",
+      "scenarios": [
+        "routes",
+        "bikepacking"
+      ],
+      "width": 1080,
+      "height": 1440,
+      "crop": "safe-contain",
+      "alt": {
+        "ru": "Велосипед на тропе среди сухой травы",
+        "en": "Bicycle on a trail through dry grass"
+      },
+      "source": {
+        "credit": "Фото предоставлено редакцией «Велобюро»; автор подлежит уточнению"
+      },
+      "notes": "Вертикальный кадр. Не указывать название тропы или модель без подтверждения."
+    },
+    {
+      "id": "loaded-cockpit-green-bags",
+      "path": "data/images/reserve/loaded-cockpit-green-bags.webp",
+      "kind": "photo",
+      "scope": "owner-supplied-reserve",
+      "scenarios": [
+        "hero",
+        "tech",
+        "bikepacking"
+      ],
+      "width": 1440,
+      "height": 1080,
+      "crop": "safe-contain",
+      "alt": {
+        "ru": "Велосипедный руль, навигатор и зелёные сумки среди растительности",
+        "en": "Handlebar, bike computer and green bags among vegetation"
+      },
+      "source": {
+        "credit": "Фото предоставлено редакцией «Велобюро»; автор подлежит уточнению"
+      },
+      "notes": "Общий кадр для снаряжения. Не подписывать конкретную сборку, производителя или место."
+    },
+    {
+      "id": "aero-cockpit-overhead",
+      "path": "data/images/reserve/aero-cockpit-overhead.webp",
+      "kind": "photo",
+      "scope": "owner-supplied-reserve",
+      "scenarios": [
+        "tech",
+        "bikepacking"
+      ],
+      "width": 696,
+      "height": 960,
+      "crop": "safe-contain",
+      "alt": {
+        "ru": "Руль с лежаками и велокомпьютером, вид сверху",
+        "en": "Overhead view of aero bars and a bike computer"
+      },
+      "source": {
+        "credit": "Фото предоставлено редакцией «Велобюро»; автор подлежит уточнению"
+      },
+      "notes": "Небольшое фото для карточки или текста. Не растягивать на весь экран."
+    },
+    {
+      "id": "aero-cockpit-side",
+      "path": "data/images/reserve/aero-cockpit-side.webp",
+      "kind": "photo",
+      "scope": "owner-supplied-reserve",
+      "scenarios": [
+        "tech",
+        "bikepacking"
+      ],
+      "width": 399,
+      "height": 501,
+      "crop": "safe-contain",
+      "alt": {
+        "ru": "Лежаки и велосумки, вид сбоку на фоне травы",
+        "en": "Side view of aero bars and bicycle bags against grass"
+      },
+      "source": {
+        "credit": "Фото предоставлено редакцией «Велобюро»; автор подлежит уточнению"
+      },
+      "notes": "Маленький исходник: только компактный иллюстративный кадр; модель не подтверждена."
     }
   ]
 }

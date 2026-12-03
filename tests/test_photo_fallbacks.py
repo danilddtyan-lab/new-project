@@ -47,6 +47,11 @@ class PhotoFallbacksTest(unittest.TestCase):
                         self.assertEqual(editorial[ref["editorialId"]]["path"], row["path"])
                     elif "page" in ref:
                         self.assertIn(row["path"], (ROOT / ref["page"]).read_text(encoding="utf-8"))
+                    elif row["scope"] == "owner-supplied-reserve":
+                        self.assertEqual(row["kind"], "photo")
+                        self.assertTrue(row["path"].startswith("data/images/reserve/"))
+                        self.assertTrue(ref["credit"])
+                        self.assertLessEqual(max(row["width"], row["height"]), 1440)
                     else:
                         self.assertEqual(row["scope"], "illustration-only")
                         self.assertEqual(row["kind"], "illustration")
