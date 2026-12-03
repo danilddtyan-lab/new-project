@@ -54,6 +54,25 @@
       document.head.append(el);
     });
   }
+  const hintedSources=new Set();
+  function preloadSources(config){
+    // Start TileJSON requests while the renderer loads. Tile downloads still
+    // belong to MapLibre so only the visible viewport is requested.
+    for(const url of [config.base,config.elevation]){
+      if(typeof url!=='string'||hintedSources.has(url))continue;
+      hintedSources.add(url);
+      const link=document.createElement('link');
+      link.rel='preload';link.as='fetch';link.crossOrigin='anonymous';link.href=url;
+      document.head.append(link);
+    }
+  }
+  async function sourceConfig(token){
+    const response=await fetch(root+'data/terrain/atlas-sources.json');
+    if(!response.ok)throw Error('Map config not found');
+    const config=await response.json();
+    if(token===run)preloadSources(config);
+    return config;
+  }
   const inRange=point=>kmBetween(bishkekCenter,point)<=terrainRadiusKm+.001;
   function trackData(){
     const lines=[];
@@ -193,7 +212,7 @@
     (async()=>{
       try{
         const [config]=await Promise.all([
-          fetch(root+'data/terrain/atlas-sources.json').then(res=>{if(!res.ok)throw Error('Map config not found');return res.json();}),
+          sourceConfig(token),
           assetsReady||(assetsReady=Promise.all([dependency('js'),dependency('css')]).catch(err=>{assetsReady=null;throw err;}))
         ]);
         if(token!==run)return;

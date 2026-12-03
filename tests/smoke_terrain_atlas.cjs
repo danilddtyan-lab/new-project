@@ -13,16 +13,30 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   const errors=[],tileReq=[];
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   if(!process.env.MAP_TEST_URL){
-   await p.route('https://cdn.jsdelivr.net/**',r=>r.fulfill({path:path.join(dep,'maplibre-gl.'+r.request().url().split('.').pop()),headers:{'access-control-allow-origin':'*'}}));
+   // Hold the renderer on the phone until both TileJSON requests start.
+   // An accidental waterfall would stall here and the app would fall back.
+   const catalogs=new Set();
+   let releaseRenderer;
+   const rendererGate=new Promise(resolve=>{releaseRenderer=resolve;});
+   const seenCatalog=url=>{
+    catalogs.add(new URL(url).hostname);
+    if(catalogs.size===2)releaseRenderer();
+   };
+   await p.route('https://cdn.jsdelivr.net/**',async r=>{
+    if(w<500)await rendererGate;
+    await r.fulfill({path:path.join(dep,'maplibre-gl.'+r.request().url().split('.').pop()),headers:{'access-control-allow-origin':'*'}});
+   });
    await p.route('https://vector.openstreetmap.org/**',r=>{
     tileReq.push(r.request().url());
     const headers={'access-control-allow-origin':'*'};
+    if(r.request().url().endsWith('.json'))seenCatalog(r.request().url());
     if(r.request().url().endsWith('.json'))return r.fulfill({headers,json:{tilejson:'3.0.0',tiles:['https://vector.openstreetmap.org/mock/{z}/{x}/{y}.mvt'],maxzoom:14}});
     return r.fulfill({headers,contentType:'application/vnd.mapbox-vector-tile',body:Buffer.alloc(0)});
    });
    await p.route('https://tiles.mapterhorn.com/**',r=>{
     tileReq.push(r.request().url());
     const headers={'access-control-allow-origin':'*'};
+    if(r.request().url().endsWith('.json'))seenCatalog(r.request().url());
     if(r.request().url().endsWith('.json'))return r.fulfill({headers,json:{tilejson:'3.0.0',tiles:['https://tiles.mapterhorn.com/mock/{z}/{x}/{y}.webp'],encoding:'terrarium',tileSize:512,maxzoom:12}});
     return r.fulfill({headers,path:path.join(__dirname,'fixtures','terrain-atlas-dem.webp')});
    });
@@ -35,9 +49,17 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   await p.goto(url+file);
   const old=p.locator('.terrain-panel > canvas').first(), toggle=p.locator('[data-atlas-toggle]'), atlas=p.locator('[data-atlas-map]');
   await old.waitFor();A.equal(tileReq.length,0);
+  const sourceHints=()=>p.locator('head link[rel="preload"][as="fetch"]').evaluateAll(
+    links=>links.map(link=>link.href).filter(href=>href.endsWith('/tilejson.json')).sort()
+  );
+  A.deepEqual(await sourceHints(),[]);
   await toggle.click();
   await p.waitForFunction(()=>document.querySelector('[data-terrain-map]').classList.contains('atlas-active'),null,{timeout:40000}).catch(async e=>{console.log(errors,await p.locator('[data-atlas-status]').textContent(),tileReq.slice(0,12));throw e;});
   A.equal(await old.isVisible(),false);
+  if(!live)A.deepEqual(await sourceHints(),[
+    'https://tiles.mapterhorn.com/tilejson.json',
+    'https://vector.openstreetmap.org/shortbread_v1/tilejson.json'
+  ]);
   A.equal(await atlas.locator('canvas').count(),1);
   A.equal(await p.locator('.terrain-key li').count(),9);
   A(await p.locator('.maplibregl-ctrl-scale').isVisible());
