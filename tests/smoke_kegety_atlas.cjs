@@ -41,7 +41,6 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
       },
     });
   });
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({headers:cors,json:Array.from({length:10},()=>({current:{cloud_cover:65,time:'2026-12-03T12:00'}}))}));
   await page.route('https://tiles.maps.eox.at/**', route => route.fulfill({headers:cors,path:path.join(__dirname,'fixtures','terrain-atlas-dem.webp'),contentType:'image/webp'}));
   await page.route('https://embed.windy.com/**', route => route.fulfill({body: 'Windy widget', contentType: 'text/html'}));
   await page.route('https://fonts.googleapis.com/**', route => route.fulfill({body: '', contentType: 'text/css'}));
@@ -79,15 +78,19 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     });
     await page.goto(site + 'map.html?area=kegety', {waitUntil: 'domcontentloaded'});
     assert(await page.locator('[data-atlas-preview]').isVisible());
-    assert.equal(await page.locator('[data-weather-frame]').getAttribute('src'), null);
+    assert.match(await page.locator('[data-weather-frame]').getAttribute('src'), /overlay=clouds/);
     await importTrack(page, true);
     assert.match(await page.locator('[data-profile-coverage]').innerText(), /Высоты из GPX/);
     releaseRenderer();
     await page.locator('[data-atlas][data-state=ready]').waitFor({timeout: 45000});
     await page.locator('[data-kegety-focus]').evaluate(button => button.click());
     assert.equal(await page.locator('[data-terrain-area]').inputValue(), 'kegetyPass');
-    await page.waitForFunction(() => window.mapUnderTest?.getLayer('kegety-clouds'));
-    assert.match(await page.locator('[data-cloud-status]').innerText(), /65%/);
+    assert.equal(await page.evaluate(()=>Boolean(window.mapUnderTest.getLayer('kegety-clouds'))),false);
+    await page.locator('[data-atlas-view]').selectOption('thermal');
+    assert(await page.locator('[data-height-legend]').isVisible());
+    assert.match(JSON.stringify(await page.evaluate(()=>window.mapUnderTest.getPaintProperty('elevation-colors','color-relief-color'))),/#ffde40/);
+    await page.locator('[data-atlas-view]').selectOption('relief');
+    assert(!(await page.locator('[data-height-legend]').isVisible()));
     assert.equal(satelliteRequests.length, 0);
     const imageRequest = page.waitForResponse(response => response.url().endsWith('kegety-satellite.webp'));
     await page.locator('[data-atlas-view]').selectOption('satellite');
@@ -99,7 +102,7 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     assert(await chunkurchakCredit.isHidden());
     assert.equal(satelliteRequests.length, 1);
     assert(await page.locator('[data-world-satellite-credit]').isVisible());
-    assert.equal(await page.evaluate(()=>window.mapUnderTest.getLayoutProperty('kegety-clouds','visibility')),'visible');
+    assert.equal(await page.evaluate(()=>Boolean(window.mapUnderTest.getLayer('kegety-clouds'))),false);
     assert.equal(await page.evaluate(() => window.mapUnderTest.getStyle().layers.find(layer=>layer.id==='kegety-satellite').type), 'raster');
     await page.locator('[data-atlas-view]').selectOption('heights');
     assert.equal(await page.evaluate(() => window.mapUnderTest.getLayoutProperty('kegety-satellite', 'visibility')), 'none');
@@ -129,9 +132,8 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     await page.locator('[data-terrain-area]').selectOption('kegety');
     await importTrack(page, false);
     await page.waitForFunction(() => document.querySelector('[data-profile-coverage]').textContent.includes('модели рельефа'));
-    const clouds = page.waitForRequest(request => request.url().startsWith('https://embed.windy.com/'));
     await page.locator('[data-weather-open]').press('Enter');
-    assert.equal(new URL((await clouds).url()).searchParams.get('overlay'), 'clouds');
+    assert.equal(new URL(await page.locator('[data-weather-frame]').getAttribute('src')).searchParams.get('overlay'), 'clouds');
     assert(await page.locator('[data-weather-frame]').isVisible());
     await page.frameLocator('[data-weather-frame]').getByText('Windy widget').waitFor();
     await page.locator('[data-weather-layer]').selectOption('satellite');

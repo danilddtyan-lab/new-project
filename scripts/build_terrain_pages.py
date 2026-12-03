@@ -90,7 +90,7 @@ for lang, u in TEXT.items():
 <link rel="alternate" hreflang="en" href="{BASE}en/map.html">
 <link rel="stylesheet" href="{root}assets/css/style.css?v=33">
 <link rel="stylesheet" href="{root}assets/css/route-guide.css">
-<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=16">
+<link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=17">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
 <script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
@@ -98,7 +98,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=17"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=18"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -140,6 +140,7 @@ for lang, u in TEXT.items():
         <select data-atlas-view hidden aria-label="{'Оформление рельефа' if lang=='ru' else 'Terrain styling'}">
           <option value="relief">{'Рельеф' if lang=='ru' else 'Relief'}</option>
           <option value="heights">{'Высоты' if lang=='ru' else 'Elevations'}</option>
+          <option value="thermal">{'Тепловая карта высот' if lang=='ru' else 'Elevation heatmap'}</option>
           <option value="satellite">{'Спутник' if lang=='ru' else 'Satellite'}</option>
         </select>
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>{'Наклон' if lang=='ru' else 'Tilt'}</button>
@@ -150,8 +151,12 @@ for lang, u in TEXT.items():
     <div class="terrain-below">
       {render_satellite_credits(lang)}
       <p class="terrain-meta" data-world-satellite-credit hidden><a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017).</p>
-      <div class="terrain-meta"><label><input type="checkbox" data-cloud-toggle checked> {'Облачность Кегеты' if lang=='ru' else 'Kegety cloud cover'}</label> · <a href="https://open-meteo.com/">Open-Meteo</a> · {'прогноз, не спутниковый снимок' if lang=='ru' else 'forecast, not satellite imagery'}.
-        <p data-cloud-status role="status"></p></div>
+      <section class="terrain-height-legend" data-height-legend hidden aria-label="{'Шкала абсолютных высот' if lang=='ru' else 'Absolute elevation scale'}">
+        <strong>{'Высота над уровнем моря · м' if lang=='ru' else 'Elevation above sea level · m'}</strong>
+        <div class="terrain-height-gradient" aria-hidden="true"></div>
+        <div class="terrain-height-labels"><span>0</span><span>1000</span><span>2000</span><span>3000</span><span>4000</span><span>5000</span><span>6000+</span></div>
+        <p class="terrain-meta">{'Цвет соответствует высоте по цифровой модели рельефа, а не температуре.' if lang=='ru' else 'Colors represent elevation from the digital terrain model, not temperature.'}</p>
+      </section>
       <p class="terrain-meta" role="status" data-satellite-status hidden></p>
       <section class="terrain-place" data-kegety-pilot hidden aria-labelledby="terrain-place-title">
         <div>
@@ -195,7 +200,7 @@ for lang, u in TEXT.items():
         <a href="https://www.openstreetmap.org/fixthemap">{'Исправить карту' if lang=='ru' else 'Report a map issue'}</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
       </p>
-      <details class="terrain-guide-list terrain-weather" id="terrain-weather" data-weather>
+      <details class="terrain-guide-list terrain-weather" id="terrain-weather" data-weather open>
         <summary>{'Облачность Windy' if lang=='ru' else 'Cloud cover on Windy'}</summary>
         <div class="terrain-weather-controls">
           <label><span>{'Слой' if lang=='ru' else 'Layer'}</span>
@@ -208,7 +213,7 @@ for lang, u in TEXT.items():
           <a data-weather-link href="https://www.windy.com/?clouds,42.8746,74.5698,8" target="_blank" rel="noopener">{'Открыть в Windy' if lang=='ru' else 'Open in Windy'}</a>
         </div>
         <iframe data-weather-frame title="{'Карта облачности Windy' if lang=='ru' else 'Windy cloud cover map'}"
-          width="1000" height="420" referrerpolicy="no-referrer" hidden></iframe>
+          width="1000" height="420" loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
       </details>
       <details class="terrain-guide-list terrain-camps">
         <summary>{'Места для палатки в Кегеты' if lang=='ru' else 'Tent sites in Kegety'}</summary>

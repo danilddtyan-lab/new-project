@@ -16,12 +16,14 @@
   const satelliteImages=[...view.querySelectorAll('[data-satellite-credit]')].map(credit=>({
     credit,id:credit.dataset.satelliteCredit,bounds:JSON.parse(credit.dataset.satelliteBounds),
   }));
-  const cloudToggle=view.querySelector('[data-cloud-toggle]');
-  const cloudStatus=view.querySelector('[data-cloud-status]');
-  // A small fixed forecast grid covers the pass and the entire gorge.
-  const cloudBounds=[74.84,42.30,75.32,42.70];
-  const cloudCorners=[[74.84,42.70],[75.32,42.70],[75.32,42.30],[74.84,42.30]];
-  let cloudData=null,cloudPending=false,cloudAttempt=0,paintedCloudTime=0;
+  const heatLegend=view.querySelector('[data-height-legend]');
+  const naturalColors=['interpolate',['linear'],['elevation'],
+    300,'#b4caa4',1200,'#becda7',1900,'#d0d1a9',2400,'#dfd1aa',3000,'#caba9b',3650,'#b9b1a3',4300,'#e1ded4',4900,'#f3f3ec'];
+  // Absolute elevation in metres, not air or surface temperature.
+  const thermalColors=['interpolate',['linear'],['elevation'],
+    0,'#22104e',500,'#422a9e',1000,'#2254d5',1500,'#1da9dc',2000,'#24c7aa',
+    2500,'#a4df52',3000,'#ffde40',3500,'#ff8b28',4000,'#e63b38',4500,'#b31c83',
+    5000,'#f294d6',6000,'#fff5ed'];
   const campButtons=[...view.querySelectorAll('[data-camp-focus]')];
   const weather=view.querySelector('[data-weather]');
   const weatherFrame=view.querySelector('[data-weather-frame]');
@@ -200,8 +202,7 @@
       layers:[
         {id:'land',type:'background',paint:{'background-color':'#eeede1'}},
         {id:'elevation-colors',type:'color-relief',source:'relief',paint:{
-          'color-relief-color':['interpolate',['linear'],['elevation'],
-            300,'#b4caa4',1200,'#becda7',1900,'#d0d1a9',2400,'#dfd1aa',3000,'#caba9b',3650,'#b9b1a3',4300,'#e1ded4',4900,'#f3f3ec'],
+          'color-relief-color':naturalColors,
           'color-relief-opacity':.96
         }},
         vector('woods','land','fill',{'fill-color':'#b8c5a4','fill-opacity':.6},{filter:kinds('forest','scrub')}),
@@ -328,72 +329,13 @@
     preview.src=asset('data/terrain/atlas/'+(local?'kegety':'overview')+'.webp');
     preview.alt=local?copy.previewKegety:copy.preview;
     preview.classList.toggle('is-kegety',local);
-    if(loaded){updateSurface();updateClouds();}
-  }
-  // Render forecast percentages as a translucent georeferenced raster, not a
-  // satellite photograph or a physical model of individual clouds.
-  function cloudImage(values){
-    const canvas=document.createElement('canvas');
-    canvas.width=canvas.height=160;
-    const ctx=canvas.getContext('2d'),image=ctx.createImageData(160,160);
-    for(let y=0;y<160;y++)for(let x=0;x<160;x++){
-      const gx=x/159*2,gy=y/159*2,i=Math.min(1,Math.floor(gx)),j=Math.min(1,Math.floor(gy));
-      const u=gx-i,v=gy-j;
-      const value=(values[j*3+i]*(1-u)+values[j*3+i+1]*u)*(1-v)+(values[(j+1)*3+i]*(1-u)+values[(j+1)*3+i+1]*u)*v;
-      const edge=Math.min(1,x/12,y/12,(159-x)/12,(159-y)/12);
-      const k=(y*160+x)*4;
-      image.data[k]=245;image.data[k+1]=249;image.data[k+2]=255;
-      image.data[k+3]=Math.round(value/100*155*edge);
-    }
-    ctx.putImageData(image,0,0);
-    return canvas.toDataURL('image/png');
-  }
-  function paintClouds(){
-    if(!loaded||!cloudData)return;
-    if(!map.getSource('kegety-clouds')){
-      map.addSource('kegety-clouds',{type:'image',url:cloudData.image,coordinates:cloudCorners});
-      map.addLayer({id:'kegety-clouds',type:'raster',source:'kegety-clouds',minzoom:8,
-        paint:{'raster-opacity':1,'raster-fade-duration':0}},'rivers');
-    }else if(paintedCloudTime!==cloudData.fetched)map.getSource('kegety-clouds').updateImage({url:cloudData.image});
-    paintedCloudTime=cloudData.fetched;
-    map.setLayoutProperty('kegety-clouds','visibility',cloudToggle.checked?'visible':'none');
-    cloudStatus.textContent=(en?'Kegety Pass cloud cover: ':'Облачность у перевала Кегеты: ')+cloudData.pass+'% · '+cloudData.time+' UTC · Open-Meteo';
-  }
-  async function updateClouds(){
-    if(!loaded)return;
-    if(map.getLayer('kegety-clouds'))map.setLayoutProperty('kegety-clouds','visibility',cloudToggle.checked?'visible':'none');
-    if(!cloudToggle.checked){cloudStatus.textContent=en?'Cloud overlay disabled.':'Слой облачности отключён.';return;}
-    const b=map.getBounds();
-    const nearby=pilotAreas.includes(area.value)||(map.getZoom()>=8&&b.getWest()<=cloudBounds[2]&&b.getEast()>=cloudBounds[0]&&b.getSouth()<=cloudBounds[3]&&b.getNorth()>=cloudBounds[1]);
-    if(!nearby)return;
-    if(cloudData&&Date.now()-cloudData.fetched<15*60*1000){paintClouds();return;}
-    if(cloudPending||Date.now()-cloudAttempt<60*1000)return;
-    cloudPending=true;cloudAttempt=Date.now();
-    cloudStatus.textContent=en?'Loading cloud forecast…':'Загрузка прогноза облачности…';
-    try{
-      const lats=[],lons=[];
-      for(const lat of [42.70,42.50,42.30])for(const lon of [74.84,75.08,75.32]){lats.push(lat);lons.push(lon);}
-      // Request the pass itself separately within the same API call.
-      lats.push(terrainPlaces.kegetyPass.center[1]);lons.push(terrainPlaces.kegetyPass.center[0]);
-      const params=new URLSearchParams({latitude:lats.join(','),longitude:lons.join(','),current:'cloud_cover',timezone:'GMT',cell_selection:'nearest'});
-      const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:AbortSignal.timeout(12000)});
-      if(!response.ok)throw Error('Forecast unavailable');
-      const data=await response.json();
-      if(!Array.isArray(data)||data.length!==10)throw Error('Unexpected forecast grid');
-      const values=data.map(d=>d.current?.cloud_cover);
-      if(values.some(v=>!Number.isFinite(v)||v<0||v>100))throw Error('Invalid cloud cover');
-      cloudData={image:cloudImage(values.slice(0,9)),pass:values[9],time:data[9].current.time,fetched:Date.now()};
-      if(loaded&&cloudToggle.checked)paintClouds();
-    }catch{
-      if(loaded&&map.getLayer('kegety-clouds'))map.setLayoutProperty('kegety-clouds','visibility','none');
-      cloudStatus.textContent=en?'Cloud forecast unavailable.':'Прогноз облачности недоступен.';
-    }finally{cloudPending=false;}
+    if(loaded)updateSurface();
   }
   function updateSatelliteImages(){
     if(!loaded)return;
     const photo=controls.value==='satellite';
     worldCredit.hidden=!photo;
-    const before=map.getLayer('kegety-clouds')?'kegety-clouds':'rivers';
+    const before='rivers';
     // The global mosaic remains below the local scenes and fills their edges.
     if(photo&&!map.getSource('satellite-world')){
       map.addSource('satellite-world',{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14});
@@ -423,8 +365,14 @@
   }
   function updateSurface(){
     if(!loaded)return;
+    const thermal=controls.value==='thermal'&&!failedSources.has('elevation');
+    heatLegend.hidden=!thermal;
+    map.setPaintProperty('elevation-colors','color-relief-color',thermal?thermalColors:naturalColors);
+    map.setPaintProperty('woods','fill-opacity',thermal?0:.6);
+    map.setPaintProperty('glaciers','fill-opacity',thermal?0:1);
+    map.setPaintProperty('slope','hillshade-exaggeration',thermal?.22:['interpolate',['linear'],['zoom'],5,.32,11,.53]);
     updateSatelliteImages();
-    updateContours(pilotAreas.includes(area.value)&&controls.value==='heights');
+    updateContours(pilotAreas.includes(area.value)&&['heights','thermal'].includes(controls.value));
   }
   function updateContours(show){
     if(!loaded)return;
@@ -458,16 +406,17 @@
       updateSatelliteImages();
       return;
     }
-    if(event.sourceId==='kegety-clouds'){
-      cloudStatus.textContent=en?'Cloud overlay could not load.':'Не удалось отобразить слой облачности.';
-      return;
-    }
     if(event.sourceId==='base')failedSources.add('roads');
     if(event.sourceId==='terrain'||event.sourceId==='relief')failedSources.add('elevation');
     if(loaded&&failedSources.size)degrade();
   }
   function degrade(){
     const flat=failedSources.has('elevation');
+    if(flat){
+      heatLegend.hidden=true;
+      controls.querySelector('option[value="thermal"]').disabled=true;
+      if(controls.value==='thermal'){controls.value='relief';updateSurface();}
+    }
     if(flat&&map.getTerrain()){
       map.setTerrain(null);
       for(const id of ['slope','elevation-colors'])map.setLayoutProperty(id,'visibility','none');
@@ -480,6 +429,8 @@
   function fail(){
     run++;loaded=false;opening=false;contours=false;failedSources=new Set();
     failedSatelliteImages.clear();worldSatelliteGap=false;
+    heatLegend.hidden=true;
+    controls.querySelector('option[value="thermal"]').disabled=false;
     tilt.disabled=false;
     popup?.remove();popup=null;
     markers.forEach(m=>m.remove());markers=[];
@@ -527,7 +478,6 @@
           if(!loaded)return;
           if(fitPending)fitTrack();
           map.on('click',inspectWay);
-          map.on('moveend',updateClouds);
           map.on('moveend',updateSatelliteImages);
           for(const [id,preset] of Object.entries(terrainPlaces)){
             if(!preset.label)continue;
@@ -556,10 +506,10 @@
       }catch{clearTimeout(timer);if(token===run)fail();}
     })();
   }
-  function showWeather(){
-    const point=loaded?map.getCenter().toArray():terrainPlaces[area.value]?.center||bishkekCenter;
+  function showWeather(usePreset=false){
+    const point=loaded&&!usePreset?map.getCenter().toArray():terrainPlaces[area.value]?.center||bishkekCenter;
     const [lon,lat]=point.map(value=>value.toFixed(4));
-    const zoom=loaded?Math.min(11,Math.max(7,Math.round(map.getZoom()))):8;
+    const zoom=loaded&&!usePreset?Math.min(11,Math.max(7,Math.round(map.getZoom()))):pilotAreas.includes(area.value)?10:8;
     const overlay=weatherLayer.value==='satellite'?'satellite':'clouds';
     const params=new URLSearchParams({type:'map',location:'coordinates',zoom,overlay,level:'surface',lat,lon});
     const next='https://embed.windy.com/embed.html?'+params.toString();
@@ -568,19 +518,17 @@
     weatherLink.href='https://www.windy.com/?'+[overlay,lat,lon,zoom].join(',');
   }
   weather.addEventListener('toggle',()=>{if(weather.open&&!weatherFrame.getAttribute('src'))showWeather();});
-  weatherLayer.addEventListener('change',showWeather);
-  view.querySelector('[data-weather-refresh]').addEventListener('click',showWeather);
+  weatherLayer.addEventListener('change',()=>showWeather());
+  view.querySelector('[data-weather-refresh]').addEventListener('click',()=>showWeather());
   view.querySelector('[data-weather-open]').addEventListener('click',()=>{weather.open=true;showWeather();});
 
   retry.addEventListener('click',()=>{
     if(loaded)fail();
     open();
   });
-  cloudToggle.addEventListener('change',updateClouds);
   controls.addEventListener('change',()=>{
     worldSatelliteGap=false;
     updateSurface();
-    updateClouds();
   });
   for(const button of campButtons){
     button.addEventListener('click',async()=>{
@@ -671,9 +619,10 @@
       destination.search=url.search;destination.hash=url.hash;language.href=destination.href;
     }
   }
-  area.addEventListener('change',()=>{syncAreaUrl();updatePilot();if(loaded)showArea(area.value);});
+  area.addEventListener('change',()=>{syncAreaUrl();updatePilot();if(loaded)showArea(area.value);if(weather.open)showWeather(true);});
   window.addEventListener('hashchange',syncAreaUrl);
   syncAreaUrl();
   updatePilot();
+  if(weather.open)showWeather(true);
   open();
 })();

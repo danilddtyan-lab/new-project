@@ -12,7 +12,7 @@
 <link rel="alternate" hreflang="en" href="https://danilddtyan-lab.github.io/new-project/en/map.html">
 <link rel="stylesheet" href="./assets/css/style.css?v=33">
 <link rel="stylesheet" href="./assets/css/route-guide.css">
-<link rel="stylesheet" href="./assets/css/terrain-map.css?v=16">
+<link rel="stylesheet" href="./assets/css/terrain-map.css?v=17">
 <link rel="stylesheet" href="./assets/css/tablet.css">
 <link rel="icon" href="./favicon.png?v=2">
 <script defer src="./assets/js/elevation-profile.js?v=4"></script>
@@ -20,7 +20,7 @@
 <script defer src="./assets/js/terrain-tiles.js"></script>
 <script defer src="./assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=17"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=18"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=4">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -73,6 +73,7 @@
         <select data-atlas-view hidden aria-label="Оформление рельефа">
           <option value="relief">Рельеф</option>
           <option value="heights">Высоты</option>
+          <option value="thermal">Тепловая карта высот</option>
           <option value="satellite">Спутник</option>
         </select>
         <button type="button" class="outline" aria-pressed="true" data-atlas-tilt>Наклон</button>
@@ -92,8 +93,12 @@
         <a href="https://dataspace.copernicus.eu/terms-and-conditions">Contains modified Copernicus Sentinel data (2026)</a>.
       </p>
       <p class="terrain-meta" data-world-satellite-credit hidden><a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017).</p>
-      <div class="terrain-meta"><label><input type="checkbox" data-cloud-toggle checked> Облачность Кегеты</label> · <a href="https://open-meteo.com/">Open-Meteo</a> · прогноз, не спутниковый снимок.
-        <p data-cloud-status role="status"></p></div>
+      <section class="terrain-height-legend" data-height-legend hidden aria-label="Шкала абсолютных высот">
+        <strong>Высота над уровнем моря · м</strong>
+        <div class="terrain-height-gradient" aria-hidden="true"></div>
+        <div class="terrain-height-labels"><span>0</span><span>1000</span><span>2000</span><span>3000</span><span>4000</span><span>5000</span><span>6000+</span></div>
+        <p class="terrain-meta">Цвет соответствует высоте по цифровой модели рельефа, а не температуре.</p>
+      </section>
       <p class="terrain-meta" role="status" data-satellite-status hidden></p>
       <section class="terrain-place" data-kegety-pilot hidden aria-labelledby="terrain-place-title">
         <div>
@@ -137,7 +142,7 @@
         <a href="https://www.openstreetmap.org/fixthemap">Исправить карту</a> ·
         <a href="https://mapterhorn.com/attribution/">Mapterhorn</a>
       </p>
-      <details class="terrain-guide-list terrain-weather" id="terrain-weather" data-weather>
+      <details class="terrain-guide-list terrain-weather" id="terrain-weather" data-weather open>
         <summary>Облачность Windy</summary>
         <div class="terrain-weather-controls">
           <label><span>Слой</span>
@@ -150,7 +155,7 @@
           <a data-weather-link href="https://www.windy.com/?clouds,42.8746,74.5698,8" target="_blank" rel="noopener">Открыть в Windy</a>
         </div>
         <iframe data-weather-frame title="Карта облачности Windy"
-          width="1000" height="420" referrerpolicy="no-referrer" hidden></iframe>
+          width="1000" height="420" loading="lazy" referrerpolicy="no-referrer" hidden></iframe>
       </details>
       <details class="terrain-guide-list terrain-camps">
         <summary>Места для палатки в Кегеты</summary>

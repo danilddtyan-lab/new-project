@@ -158,3 +158,11 @@
 @media(max-width:560px) {
   .terrain-atlas .maplibregl-ctrl-bottom-left { bottom:50px; }
 }
+
+/* Absolute-elevation palette: stops match the MapLibre expression exactly. */
+.terrain-height-legend { padding:.85rem 1rem; border:1px solid #d5d9d3; border-radius:8px; margin:.6rem 0; }
+.terrain-height-legend[hidden] { display:none; }
+.terrain-height-legend strong { font-size:.9rem; }
+.terrain-height-gradient { height:14px; border-radius:4px; margin:.65rem 0 .25rem; background:linear-gradient(to right,#22104e 0%,#422a9e 8.333%,#2254d5 16.667%,#1da9dc 25%,#24c7aa 33.333%,#a4df52 41.667%,#ffde40 50%,#ff8b28 58.333%,#e63b38 66.667%,#b31c83 75%,#f294d6 83.333%,#fff5ed 100%); }
+.terrain-height-labels { display:flex; justify-content:space-between; gap:0; font-size:clamp(.65rem,2.4vw,.8rem); font-variant-numeric:tabular-nums; }
+.terrain-height-legend .terrain-meta { margin:.5rem 0 0; }
