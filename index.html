@@ -49,6 +49,7 @@
 .vb-story.vb-ready { height:660svh; }
 .vb-scene { position:relative; isolation:isolate; display:grid; overflow:hidden; min-height: min(660px,100svh); background:var(--vb-paper); color:var(--vb-ink); }
 .vb-ready .vb-scene { position:sticky; top:0; height:100svh; min-height:0; }
+.vb-progress { position:absolute; z-index:4; inset:0 0 auto; height:3px; background:var(--vb-hot); transform:scaleX(0); transform-origin:left; will-change:transform; pointer-events:none; }
 .vb-stage { position:absolute; inset:0; z-index:1; pointer-events:none; }
 .vb-stage canvas { display:block; width:100%; height:100%; }
 .vb-wordmark { position:absolute; z-index:0; inset:33% 0 auto; margin:0; text-align:center; font-size:clamp(3rem,15.2vw,17rem); line-height:.83; font-weight:900; letter-spacing:-.088em; pointer-events:none; }
@@ -115,6 +116,7 @@
   <div class="vb-scene">
     <h1 class="vb-wordmark" id="vb-title">Велобюро</h1>
     <div class="vb-stage" aria-hidden="true"></div>
+    <div class="vb-progress" aria-hidden="true"></div>
     <!-- The same original photo pixels back the static view and the WebGL texture. -->
     <picture class="vb-fallback">
       <source srcset="./assets/bike-cutout-1x.webp?v=2 600w, ./assets/bike-cutout.webp?v=2 1200w" sizes="(max-width: 600px) 94vw, 610px" type="image/webp">
@@ -156,7 +158,7 @@
   async function init() {
     if (!root || media.matches || !window.THREE || !window.gsap || !window.ScrollTrigger) return;
     const q = s => root.querySelector(s);
-    const stage = q('.vb-stage'), sceneEl = q('.vb-scene'), copy = q('.vb-copy'), cta = q('.vb-cta');
+    const stage = q('.vb-stage'), scrollLine=q('.vb-progress'), sceneEl = q('.vb-scene'), copy = q('.vb-copy'), cta = q('.vb-cta');
     const choices = q('.vb-choices'), labels = q('.vb-labels'), follower = q('.vb-cursor');
     const inspect=q('.vb-inspect'), detailImg=inspect.querySelector('img');
     const artImage=q('.vb-fallback img'), loading=q('.vb-loading'), bar=q('.vb-loading progress');
@@ -305,7 +307,7 @@
     [[190,235],[459,517],[734,765],[833,157]].forEach(([x,y],i)=>ctx.fillText(words.areas[i],x,y));
     const atlasTexture=new T.CanvasTexture(art); atlasTexture.encoding=T.sRGBEncoding; atlasTexture.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
     const atlas=new T.Group(); scene.add(atlas);
-    const plane=mesh(atlas,new T.PlaneGeometry(22,22),new T.MeshBasicMaterial({map:atlasTexture}),0,-.025,0); plane.rotation.x=-Math.PI/2;
+    const plane=mesh(atlas,new T.PlaneGeometry(22,22),new T.MeshBasicMaterial({map:atlasTexture,transparent:true}),0,-.025,0); plane.rotation.x=-Math.PI/2;
 
     // X/Z points are in units of the 22 × 22 map. The readings are labelled demo only.
     const rides=[
@@ -318,8 +320,8 @@
       ride.curve=new T.CatmullRomCurve3(ride.xy.map(([x,z])=>V(x,.042,z)));
       ride.light=new T.Group(); atlas.add(ride.light);
       for(const [width,opacity] of [[.11,.075],[.061,.22],[.026,1]]) {
-        const mat=new T.MeshBasicMaterial({color:ride.color,transparent:opacity<1,opacity,depthWrite:opacity===1,blending:opacity<1?T.AdditiveBlending:T.NormalBlending});
-        mesh(ride.light,new T.TubeGeometry(ride.curve,segments,width,radial,false),mat);
+        const mat=new T.MeshBasicMaterial({color:ride.color,transparent:true,opacity,depthWrite:false,blending:opacity<1?T.AdditiveBlending:T.NormalBlending});
+        mesh(ride.light,new T.TubeGeometry(ride.curve,segments,width,radial,false),mat).userData.baseOpacity=opacity;
       }
     });
     const marks=[0,.30,.64,.98], pins=marks.map(()=> {
@@ -393,6 +395,7 @@
       const redrawing=performance.now()-changedAt<740;
       if (!visible || (!dirty && !redrawing && (mobile || p<.92))) return;
       dirty=false;
+      scrollLine.style.transform='scaleX('+p.toFixed(3)+')';
       const mapIn=smooth(ramp(p,.34,.50)), finale=smooth(ramp(p,.87,.96));
       const boom=smooth(ramp(p,.18,.24))*(1-smooth(ramp(p,.27,.34)));
       const reveal=smooth(ramp(p,0,.17));
@@ -426,11 +429,16 @@
       const automatic= p<.67 ? ramp(p,.48,.67) : ramp(p,.67,.88);
       const travel=Math.min(1,(manualRide?Math.max(.5,automatic):automatic)*redraw);
       const onMap=mapIn*(1-finale); atlas.visible=onMap>.015;
+      // The reference fades the map and its route glow as one layer.
+      plane.material.opacity=onMap;
       atlas.rotation.x=(1-mapIn)*-.32; atlas.position.y=-1.6*(1-mapIn)-finale*2;
       const routePos=route.curve.getPointAt(travel);
       for(const r of rides) {
         r.light.visible=r===route;
-        if(r===route) for(const line of r.light.children) line.geometry.setDrawRange(0,Math.floor(travel*segments)*radial*6);
+        if(r===route) for(const line of r.light.children) {
+          line.material.opacity=onMap*line.userData.baseOpacity;
+          line.geometry.setDrawRange(0,Math.floor(travel*segments)*radial*6);
+        }
       }
       pins.forEach((pin,i)=>{pin.visible=atlas.visible&&travel>=marks[i];});
       const [x,y]=profilePoint(travel); dot.setAttribute('cx',x); dot.setAttribute('cy',y);
@@ -462,7 +470,7 @@
       G.ticker.remove(paintFrame);
       tl.scrollTrigger.kill(); tl.kill();
       root.classList.remove('vb-ready'); choices.hidden=true; inspect.hidden=true;
-      labels.replaceChildren(); follower.style.opacity='0'; stage.replaceChildren();
+      labels.replaceChildren(); follower.style.opacity='0'; stage.replaceChildren(); scrollLine.style.transform='scaleX(0)';
       sceneEl.style.removeProperty('background-color'); sceneEl.style.removeProperty('color');
       q('.vb-wordmark').style.opacity='1'; copy.querySelector('h2').textContent=words.titles[0];
       cta.textContent=originalCTA; cta.setAttribute('href','#route-day');
