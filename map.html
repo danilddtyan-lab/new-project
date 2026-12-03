@@ -20,7 +20,7 @@
 <script defer src="./assets/js/terrain-tiles.js"></script>
 <script defer src="./assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="./assets/js/terrain-atlas.js?v=16"></script>
+<script defer src="./assets/js/terrain-atlas.js?v=17"></script>
 <link rel="stylesheet" href="./assets/css/shared-header.css?v=4">
 <script defer src="./assets/js/site.js?v=14"></script>
 </head><body>
@@ -70,7 +70,7 @@
         <noscript>Показан статичный рельеф. Для интерактивной карты нужен JavaScript.</noscript>
       </div>
       <div class="terrain-controls terrain-atlas-actions" data-atlas-actions hidden>
-        <select data-atlas-view data-satellite-corners="[[74.995,42.567],[75.155,42.567],[75.155,42.407],[74.995,42.407]]" hidden aria-label="Оформление рельефа">
+        <select data-atlas-view hidden aria-label="Оформление рельефа">
           <option value="relief">Рельеф</option>
           <option value="heights">Высоты</option>
           <option value="satellite">Спутник</option>
@@ -81,9 +81,14 @@
       </div>
     </div>
     <div class="terrain-below">
-      <p class="terrain-meta terrain-satellite-credit" data-satellite-credit hidden>
-        Снимок Sentinel‑2 · <time datetime="2026-08-27">2026-08-27</time> ·
-        10 м на пиксель в исходных данных.
+      <p class="terrain-meta terrain-satellite-credit" data-satellite-credit="kegety-satellite"
+        data-satellite-bounds="[74.995,42.407,75.155,42.567]" hidden>
+        Кегеты на снимке Sentinel‑2 от <time datetime="2026-08-27">2026-08-27</time>. Исходное разрешение 10 м на пиксель.
+        <a href="https://dataspace.copernicus.eu/terms-and-conditions">Contains modified Copernicus Sentinel data (2026)</a>.
+      </p>
+      <p class="terrain-meta terrain-satellite-credit" data-satellite-credit="chunkurchak-satellite"
+        data-satellite-bounds="[74.55,42.58,74.68,42.7]" hidden>
+        Чункурчак на снимке Sentinel‑2 от <time datetime="2026-09-14">2026-09-14</time>. Исходное разрешение 10 м на пиксель.
         <a href="https://dataspace.copernicus.eu/terms-and-conditions">Contains modified Copernicus Sentinel data (2026)</a>.
       </p>
       <p class="terrain-meta" data-world-satellite-credit hidden><a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017).</p>

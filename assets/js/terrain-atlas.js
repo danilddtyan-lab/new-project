@@ -11,16 +11,17 @@
   const pilot=view.querySelector('[data-kegety-pilot]');
   const controls=view.querySelector('[data-atlas-view]');
   const flight=view.querySelector('[data-kegety-flight]');
-  const satelliteCredit=view.querySelector('[data-satellite-credit]');
   const satelliteStatus=view.querySelector('[data-satellite-status]');
   const worldCredit=view.querySelector('[data-world-satellite-credit]');
+  const satelliteImages=[...view.querySelectorAll('[data-satellite-credit]')].map(credit=>({
+    credit,id:credit.dataset.satelliteCredit,bounds:JSON.parse(credit.dataset.satelliteBounds),
+  }));
   const cloudToggle=view.querySelector('[data-cloud-toggle]');
   const cloudStatus=view.querySelector('[data-cloud-status]');
   // A small fixed forecast grid covers the pass and the entire gorge.
   const cloudBounds=[74.84,42.30,75.32,42.70];
   const cloudCorners=[[74.84,42.70],[75.32,42.70],[75.32,42.30],[74.84,42.30]];
   let cloudData=null,cloudPending=false,cloudAttempt=0,paintedCloudTime=0;
-  const satelliteCorners=JSON.parse(controls.dataset.satelliteCorners);
   const campButtons=[...view.querySelectorAll('[data-camp-focus]')];
   const weather=view.querySelector('[data-weather]');
   const weatherFrame=view.querySelector('[data-weather-frame]');
@@ -35,7 +36,8 @@
     flat:'Elevation tiles are unavailable. Roads and your GPX remain available on the flat map.',
     roadsOnly:'Road tiles are unavailable. You can still see terrain and load a GPX.',
     preview:'Relief overview within 300 km of Bishkek',
-    satelliteError:'The satellite image could not load. The terrain map is available.',
+    localSatelliteError:'A local satellite image is unavailable. The global mosaic is shown in its place.',
+    worldSatelliteError:'Some satellite tiles are unavailable. The terrain is shown underneath.',
     previewKegety:'Relief of Kegety Gorge and the area around Kegety Pass',
     camp:{site:'Tent site in OSM',backcountry:'Backcountry campsite in OSM',unknown:'Access, water and permission to camp are unconfirmed.',source:'OSM edit',unit:'m in OSM'},
     wayInfo:{road:'Road',trails:'Path',tracks:'Track',cycleways:'Cycleway',network:'Cycling route in OSM',mtb:'MTB route in OSM',
@@ -49,7 +51,8 @@
     flat:'Плитки высот недоступны. Дороги и ваш GPX доступны на плоской карте.',
     roadsOnly:'Дороги не загрузились. Рельеф и импорт GPX доступны.',
     preview:'Рельеф в радиусе 300 км от Бишкека',
-    satelliteError:'Спутниковый снимок не загрузился. Доступен рельеф.',
+    localSatelliteError:'Локальный снимок недоступен. На его месте показана общая мозаика.',
+    worldSatelliteError:'Некоторые спутниковые тайлы недоступны. Под ними показан рельеф.',
     previewKegety:'Рельеф ущелья и окрестностей перевала Кегеты',
     camp:{site:'Место для палатки в OSM',backcountry:'Дикая стоянка в OSM',unknown:'Доступ, вода и разрешение на ночёвку не подтверждены.',source:'Правка OSM',unit:'м по OSM'},
     wayInfo:{road:'Дорога',trails:'Тропа',tracks:'Полевой или служебный проезд',cycleways:'Велодорожка',network:'Веломаршрут в OSM',mtb:'MTB-маршрут в OSM',
@@ -77,7 +80,9 @@
   const layersFor={trails:['trails','tracks'],cycle:['cycleways','bike-route-base','bike-route','mtb-route'],
     camps:['camps-icon'],labels:['city-names','village-names','lake-names','river-names','road-numbers','street-names']};
   const inspected=['bike-route','mtb-route','cycleways','trails','tracks','roads-local','roads-main'];
-  let markers=[], popup, contours=false, localSatelliteFailed=false, failedSources=new Set();
+  let markers=[], popup, contours=false, failedSources=new Set();
+  const failedSatelliteImages=new Set();
+  let worldSatelliteGap=false;
   let map, opening=false, loaded=false, run=0, track=empty(), current=null, climb=[], fitPending=false;
   const rendererFiles=new Map();
   function loadRendererFile(origin,ext,timeoutMs){
@@ -384,26 +389,42 @@
       cloudStatus.textContent=en?'Cloud forecast unavailable.':'Прогноз облачности недоступен.';
     }finally{cloudPending=false;}
   }
-  function updateSurface(){
+  function updateSatelliteImages(){
     if(!loaded)return;
-    const local=pilotAreas.includes(area.value);
     const photo=controls.value==='satellite';
-    satelliteCredit.hidden=!photo||localSatelliteFailed;
     worldCredit.hidden=!photo;
     const before=map.getLayer('kegety-clouds')?'kegety-clouds':'rivers';
-    // A global Sentinel-2 mosaic fills the map outside the detailed 2026 image.
+    // The global mosaic remains below the local scenes and fills their edges.
     if(photo&&!map.getSource('satellite-world')){
       map.addSource('satellite-world',{type:'raster',tiles:['https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless_3857/default/g/{z}/{y}/{x}.jpg'],tileSize:256,maxzoom:14});
       map.addLayer({id:'satellite-world',type:'raster',source:'satellite-world',paint:{'raster-fade-duration':0}},before);
     }
     if(map.getLayer('satellite-world'))map.setLayoutProperty('satellite-world','visibility',photo?'visible':'none');
-    if(photo&&!map.getSource('kegety-satellite')&&!localSatelliteFailed){
-      map.addSource('kegety-satellite',{type:'image',url:asset('data/terrain/atlas/kegety-satellite.webp'),coordinates:satelliteCorners});
-      map.addLayer({id:'kegety-satellite',type:'raster',source:'kegety-satellite',
-        paint:{'raster-fade-duration':0,'raster-brightness-min':.04,'raster-brightness-max':.98}},before);
+    const viewport=map.getBounds();
+    let localGap=false;
+    for(const {id,credit,bounds:[west,south,east,north]} of satelliteImages){
+      const inView=photo&&map.getZoom()>=9&&viewport.getWest()<=east&&viewport.getEast()>=west&&
+        viewport.getSouth()<=north&&viewport.getNorth()>=south;
+      const failed=failedSatelliteImages.has(id);
+      const visible=inView&&!failed;
+      credit.hidden=!visible;
+      localGap||=inView&&failed;
+      if(visible&&!map.getSource(id)){
+        map.addSource(id,{type:'image',url:asset('data/terrain/atlas/'+id+'.webp'),
+          coordinates:[[west,north],[east,north],[east,south],[west,south]]});
+        map.addLayer({id,type:'raster',source:id,
+          paint:{'raster-fade-duration':0,'raster-brightness-min':.04,'raster-brightness-max':.98}},before);
+      }
+      if(map.getLayer(id))map.setLayoutProperty(id,'visibility',visible?'visible':'none');
     }
-    if(map.getLayer('kegety-satellite'))map.setLayoutProperty('kegety-satellite','visibility',photo?'visible':'none');
-    updateContours(local&&controls.value==='heights');
+    const status=photo&&(worldSatelliteGap?copy.worldSatelliteError:localGap&&copy.localSatelliteError);
+    satelliteStatus.textContent=status||'';
+    satelliteStatus.hidden=!status;
+  }
+  function updateSurface(){
+    if(!loaded)return;
+    updateSatelliteImages();
+    updateContours(pilotAreas.includes(area.value)&&controls.value==='heights');
   }
   function updateContours(show){
     if(!loaded)return;
@@ -424,22 +445,17 @@
   }
   function sourceFailure(event){
     if(!event.sourceId)return;
-    if(event.sourceId==='kegety-satellite'&&loaded){
-      localSatelliteFailed=true;
-      if(map.getLayer('kegety-satellite'))map.removeLayer('kegety-satellite');
-      if(map.getSource('kegety-satellite'))map.removeSource('kegety-satellite');
-      satelliteCredit.hidden=true;
-      if(controls.value==='satellite'){
-        satelliteStatus.textContent=en?'Local 2026 image unavailable; showing global mosaic.':'Локальный снимок 2026 года недоступен; показана глобальная мозаика.';
-        satelliteStatus.hidden=false;
-      }
+    if(loaded&&satelliteImages.some(image=>image.id===event.sourceId)){
+      const id=event.sourceId;
+      failedSatelliteImages.add(id);
+      if(map.getLayer(id))map.removeLayer(id);
+      if(map.getSource(id))map.removeSource(id);
+      updateSatelliteImages();
       return;
     }
     if(event.sourceId==='satellite-world'){
-      if(controls.value==='satellite'){
-        satelliteStatus.textContent=en?'Some satellite tiles are unavailable; relief is shown underneath.':'Некоторые спутниковые тайлы недоступны; под ними показан рельеф.';
-        satelliteStatus.hidden=false;
-      }
+      worldSatelliteGap=true;
+      updateSatelliteImages();
       return;
     }
     if(event.sourceId==='kegety-clouds'){
@@ -462,7 +478,8 @@
     setState('degraded',flat?copy.flat:copy.roadsOnly);
   }
   function fail(){
-    run++;loaded=false;opening=false;contours=false;localSatelliteFailed=false;failedSources=new Set();
+    run++;loaded=false;opening=false;contours=false;failedSources=new Set();
+    failedSatelliteImages.clear();worldSatelliteGap=false;
     tilt.disabled=false;
     popup?.remove();popup=null;
     markers.forEach(m=>m.remove());markers=[];
@@ -511,6 +528,7 @@
           if(fitPending)fitTrack();
           map.on('click',inspectWay);
           map.on('moveend',updateClouds);
+          map.on('moveend',updateSatelliteImages);
           for(const [id,preset] of Object.entries(terrainPlaces)){
             if(!preset.label)continue;
             const label=document.createElement('span');
@@ -560,7 +578,7 @@
   });
   cloudToggle.addEventListener('change',updateClouds);
   controls.addEventListener('change',()=>{
-    satelliteStatus.hidden=true;
+    worldSatelliteGap=false;
     updateSurface();
     updateClouds();
   });

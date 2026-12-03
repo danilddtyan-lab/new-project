@@ -14,10 +14,28 @@ TEXT={
 CYCLE_DATA=json.loads((ROOT/'data/terrain/cycling-routes.geojson').read_text(encoding='utf-8'))
 CYCLE_COUNT=len(CYCLE_DATA['features'])
 CAMPS=json.loads((ROOT/'data/terrain/kegety-camps.geojson').read_text(encoding='utf-8'))
-SATELLITE=json.loads((ROOT/'data/terrain/atlas/kegety-satellite.json').read_text(encoding='utf-8'))
-WEST,SOUTH,EAST,NORTH=SATELLITE['bounds']
-SATELLITE_CORNERS=json.dumps([[WEST,NORTH],[EAST,NORTH],[EAST,SOUTH],[WEST,SOUTH]],separators=(',',':'))
+SATELLITES=[
+    (area, names, json.loads((ROOT/f'data/terrain/atlas/{area}-satellite.json').read_text(encoding='utf-8')))
+    for area, names in [('kegety', ('Кегеты', 'Kegety')), ('chunkurchak', ('Чункурчак', 'Chunkurchak'))]
+]
 
+
+
+def render_satellite_credits(lang):
+    rows=[]
+    for area, names, metadata in SATELLITES:
+        bounds=json.dumps(metadata['bounds'],separators=(',',':'))
+        date=escape(metadata['captured'])
+        name=names[lang=='en']
+        description=(f'{name} на снимке Sentinel‑2 от' if lang=='ru' else f'Sentinel‑2 image of {name} from')
+        metres=metadata['nativePixelMetres']
+        resolution=(f'Исходное разрешение {metres} м на пиксель' if lang=='ru' else f'Source resolution {metres} m per pixel')
+        rows.append(f'''<p class="terrain-meta terrain-satellite-credit" data-satellite-credit="{area}-satellite"
+        data-satellite-bounds="{bounds}" hidden>
+        {description} <time datetime="{date}">{date}</time>. {resolution}.
+        <a href="{escape(metadata['licence'],quote=True)}">{escape(metadata['credit'])}</a>.
+      </p>''')
+    return '\n      '.join(rows)
 
 
 def render_camps(lang):
@@ -80,7 +98,7 @@ for lang, u in TEXT.items():
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=2"></script>
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<script defer src="{root}assets/js/terrain-atlas.js?v=16"></script>
+<script defer src="{root}assets/js/terrain-atlas.js?v=17"></script>
 </head><body>
 <a class="skip" href="#main-content">{u["skip"]}</a>
 <header class="route-guide-nav"><a class="logo" href="./">{u["brand"]}</a>
@@ -119,7 +137,7 @@ for lang, u in TEXT.items():
         <noscript>{'Показан статичный рельеф. Для интерактивной карты нужен JavaScript.' if lang=='ru' else 'Static relief preview. Interactive controls need JavaScript.'}</noscript>
       </div>
       <div class="terrain-controls terrain-atlas-actions" data-atlas-actions hidden>
-        <select data-atlas-view data-satellite-corners="{SATELLITE_CORNERS}" hidden aria-label="{'Оформление рельефа' if lang=='ru' else 'Terrain styling'}">
+        <select data-atlas-view hidden aria-label="{'Оформление рельефа' if lang=='ru' else 'Terrain styling'}">
           <option value="relief">{'Рельеф' if lang=='ru' else 'Relief'}</option>
           <option value="heights">{'Высоты' if lang=='ru' else 'Elevations'}</option>
           <option value="satellite">{'Спутник' if lang=='ru' else 'Satellite'}</option>
@@ -130,11 +148,7 @@ for lang, u in TEXT.items():
       </div>
     </div>
     <div class="terrain-below">
-      <p class="terrain-meta terrain-satellite-credit" data-satellite-credit hidden>
-        {'Снимок Sentinel‑2' if lang=='ru' else 'Sentinel‑2 image'} · <time datetime="{SATELLITE['captured']}">{SATELLITE['captured']}</time> ·
-        {'10 м на пиксель в исходных данных' if lang=='ru' else '10 m source pixels'}.
-        <a href="{SATELLITE['licence']}">Contains modified Copernicus Sentinel data ({SATELLITE['captured'][:4]})</a>.
-      </p>
+      {render_satellite_credits(lang)}
       <p class="terrain-meta" data-world-satellite-credit hidden><a href="https://cloudless.eox.at/">EOxCloudless</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2016 &amp; 2017).</p>
       <div class="terrain-meta"><label><input type="checkbox" data-cloud-toggle checked> {'Облачность Кегеты' if lang=='ru' else 'Kegety cloud cover'}</label> · <a href="https://open-meteo.com/">Open-Meteo</a> · {'прогноз, не спутниковый снимок' if lang=='ru' else 'forecast, not satellite imagery'}.
         <p data-cloud-status role="status"></p></div>
