@@ -95,7 +95,7 @@ def main():
 
     contours = contourpy.contour_generator(x=lons, y=lats, z=heights)
     features = []
-    for level in range(1800, 4401, 200):
+    for level in range(1800, 4401, 100):
         for line in contours.lines(level):
             if len(line)<18:
                 continue
@@ -103,7 +103,7 @@ def main():
             if len(coordinates)<3:
                 continue
             features.append({
-                'type': 'Feature', 'properties': {'metres': level},
+                'type': 'Feature', 'properties': {'metres': level, 'major': level % 400 == 0},
                 'geometry': {'type': 'LineString', 'coordinates': coordinates},
             })
     (OUTPUT / 'kegety-contours.geojson').write_text(

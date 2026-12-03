@@ -12,6 +12,10 @@
   const controls=view.querySelector('[data-atlas-view]');
   const flight=view.querySelector('[data-kegety-flight]');
   const campButtons=[...view.querySelectorAll('[data-camp-focus]')];
+  const weather=view.querySelector('[data-weather]');
+  const weatherFrame=view.querySelector('[data-weather-frame]');
+  const weatherLayer=view.querySelector('[data-weather-layer]');
+  const weatherLink=view.querySelector('[data-weather-link]');
   const tiltLite=matchMedia('(max-width: 600px)');
   const pilotAreas=['kegety','kegetyPass'];
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -172,6 +176,10 @@
         gpx:{type:'geojson',data:empty()},'gpx-climb':{type:'geojson',data:empty()},'gpx-current':{type:'geojson',data:empty()}
       },
       terrain:{source:'terrain',exaggeration:1.32},
+      sky:{
+        'sky-color':'#92aeb7','horizon-color':'#e9e7d9','fog-color':'#dce2dc',
+        'sky-horizon-blend':.45,'horizon-fog-blend':.34,'fog-ground-blend':.72
+      },
       layers:[
         {id:'land',type:'background',paint:{'background-color':'#eeede1'}},
         {id:'elevation-colors',type:'color-relief',source:'relief',paint:{
@@ -309,10 +317,12 @@
     if(show&&!contours){
       map.addSource('kegety-contours',{type:'geojson',data:asset('data/terrain/atlas/kegety-contours.geojson')});
       map.addLayer({id:'kegety-contours',type:'line',source:'kegety-contours',minzoom:10,paint:{
-        'line-color':'#715334','line-opacity':.57,'line-width':1
+        'line-color':'#715334',
+        'line-opacity':['interpolate',['linear'],['zoom'],10,['case',['get','major'],.48,0],12.2,['case',['get','major'],.62,.4]],
+        'line-width':['case',['get','major'],1.35,.75]
       }},'rivers');
-      map.addLayer({id:'kegety-heights',type:'symbol',source:'kegety-contours',minzoom:11,layout:{
-        'symbol-placement':'line','symbol-spacing':440,'text-field':['to-string',['get','metres']],
+      map.addLayer({id:'kegety-heights',type:'symbol',source:'kegety-contours',minzoom:11,filter:['==',['get','major'],true],layout:{
+        'symbol-placement':'line','symbol-spacing':440,'text-field':['concat',['to-string',['get','metres']],en?' m':' м'],
         'text-font':['Arial','sans-serif'],'text-size':11,'text-padding':5
       },paint:{'text-color':'#513a27','text-halo-color':'#fff5dc','text-halo-width':1.3}},'city-names');
       contours=true;
@@ -412,6 +422,22 @@
       }catch{clearTimeout(timer);if(token===run)fail();}
     })();
   }
+  function showWeather(){
+    const point=loaded?map.getCenter().toArray():terrainPlaces[area.value]?.center||bishkekCenter;
+    const [lon,lat]=point.map(value=>value.toFixed(4));
+    const zoom=loaded?Math.min(11,Math.max(7,Math.round(map.getZoom()))):8;
+    const overlay=weatherLayer.value==='satellite'?'satellite':'clouds';
+    const params=new URLSearchParams({type:'map',location:'coordinates',zoom,overlay,level:'surface',lat,lon});
+    const next='https://embed.windy.com/embed.html?'+params.toString();
+    if(weatherFrame.src!==next)weatherFrame.src=next;
+    weatherFrame.hidden=false;
+    weatherLink.href='https://www.windy.com/?'+[overlay,lat,lon,zoom].join(',');
+  }
+  weather.addEventListener('toggle',()=>{if(weather.open&&!weatherFrame.getAttribute('src'))showWeather();});
+  weatherLayer.addEventListener('change',showWeather);
+  view.querySelector('[data-weather-refresh]').addEventListener('click',showWeather);
+  view.querySelector('[data-weather-open]').addEventListener('click',()=>{weather.open=true;showWeather();});
+
   retry.addEventListener('click',()=>{
     if(loaded)fail();
     open();
