@@ -8,17 +8,17 @@ const site = process.env.MAP_FIXTURE_URL || 'http://127.0.0.1:8756/new-project/'
 const renderer = process.env.MAPLIBRE_FIXTURES;
 if (!renderer) throw Error('Set MAPLIBRE_FIXTURES to the directory holding MapLibre GL JS 5.24.1.');
 
-function gpx(withElevation) {
+function gpx(withElevation, {start = [75.11234, 42.55227], step = [.005, .009]} = {}) {
   const points = Array.from({length: 10}, (_, i) => {
     const elevation = withElevation && i !== 3 ? '<ele>' + (2000 + i * 90) + '</ele>' : '';
-    return '<trkpt lat="' + (42.55227 - i * .009) + '" lon="' + (75.11234 - i * .005) + '">' + elevation + '</trkpt>';
+    return '<trkpt lat="' + (start[1] - i * step[1]) + '" lon="' + (start[0] - i * step[0]) + '">' + elevation + '</trkpt>';
   });
   return '<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>' + points.join('') + '</trkseg></trk></gpx>';
 }
 
-async function importTrack(page, withElevation) {
+async function importTrack(page, withElevation, geometry) {
   await page.locator('[data-general-gpx]').setInputFiles({
-    name: withElevation ? 'recorded.gpx' : 'estimate.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx(withElevation)),
+    name: withElevation ? 'recorded.gpx' : 'estimate.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx(withElevation, geometry)),
   });
   await page.locator('.elevation-results').waitFor();
 }
@@ -168,10 +168,32 @@ async function setup(context, {blockElevation = false, rendererGate} = {}) {
     console.log('RU: delayed renderer, GPX elevations, DEM estimates, camp source and eight map layouts');
     await page.close();
 
+    const hills = await setup(context);
+    await hills.goto(site + 'route-guides/ortosai-hills.html', {waitUntil: 'domcontentloaded'});
+    await hills.locator('.terrain-map-link').press('Enter');
+    await hills.waitForURL(site + 'map.html?area=ortosai');
+    await hills.locator('[data-atlas][data-state=ready]').waitFor({timeout: 45000});
+    assert.equal(await hills.locator('[data-terrain-area]').inputValue(), 'ortosai');
+    await importTrack(hills, true, {start: [74.644, 42.817], step: [.003, .002]});
+    const hillsCoverage = await hills.locator('[data-profile-coverage]').innerText();
+    await hills.locator('[data-atlas-view]').selectOption('satellite');
+    await hills.waitForFunction(() => {
+      const map = window.mapUnderTest;
+      return map.getSource('ortosai-satellite') && map.isSourceLoaded('ortosai-satellite');
+    }, null, {timeout: 60000, polling: 150});
+    assert.match(await hills.locator('[data-satellite-credit="ortosai-satellite"]').innerText(), /Ортосайские холмы.*2026-09-14/);
+    assert.equal(await hills.locator('[data-profile-coverage]').innerText(), hillsCoverage);
+    assert.match(await hills.locator('.language-link').getAttribute('href'), /en\/map\.html\?area=ortosai$/);
+    await hills.close();
+    console.log('RU: Orto-Sai guide opens the local scene, and its satellite layer keeps the GPX profile');
+
     const blocked = await setup(context, {blockElevation: true});
-    await blocked.goto(site + 'en/map.html?area=alaarcha', {waitUntil: 'domcontentloaded'});
+    await blocked.goto(site + 'en/route-guides/ortosai-hills.html', {waitUntil: 'domcontentloaded'});
+    await blocked.locator('.terrain-map-link').press('Enter');
+    await blocked.waitForURL(site + 'en/map.html?area=ortosai');
     await blocked.locator('[data-atlas][data-state=degraded]').waitFor({timeout: 45000});
-    await blocked.route('**/alaarcha-satellite.webp', route => route.abort('blockedbyclient'));
+    assert.equal(await blocked.locator('[data-terrain-area]').inputValue(), 'ortosai');
+    await blocked.route('**/ortosai-satellite.webp', route => route.abort('blockedbyclient'));
     await blocked.locator('[data-atlas-view]').selectOption('satellite');
     await blocked.locator('[data-satellite-status]').waitFor();
     assert.equal(await blocked.locator('[data-atlas-view]').inputValue(), 'satellite');

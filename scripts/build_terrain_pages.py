@@ -20,6 +20,7 @@ SATELLITES=[
         ('kegety', ('Кегеты', 'Kegety')),
         ('chunkurchak', ('Чункурчак', 'Chunkurchak')),
         ('alaarcha', ('Ала-Арча', 'Ala-Archa')),
+        ('ortosai', ('Ортосайские холмы', 'Orto-Sai hills')),
     ]
 ]
 

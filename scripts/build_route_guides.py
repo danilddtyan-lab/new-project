@@ -77,6 +77,11 @@ def render(raw, language, translations=None):
             f'<p class="meta route-track-help">{loc["track_fallback"]} '
             f'<a href="{r["url"]}">{loc["track_source"]}</a>.</p>'
         )
+    map_path = '../map.html'
+    map_label = 'Обзор рельефа Кыргызстана в 3D' if language == 'ru' else 'Explore Kyrgyzstan in 3D'
+    if slug == 'ortosai-hills':
+        map_path += '?area=ortosai'
+        map_label = 'Ортосайские холмы на 3D-карте' if language == 'ru' else 'Orto-Sai hills on the 3D map'
     return f'''<!doctype html>
 <html lang="{language}">
 <head>
@@ -115,7 +120,7 @@ def render(raw, language, translations=None):
       <div><dt>{loc["surface"]}</dt><dd>{r["surface"]}</dd></div>
     </dl>
     <a class="solid" href="{link}">{button}</a>{track_help}
-    <p><a class="terrain-map-link" href="../map.html">{'Обзор рельефа Кыргызстана в 3D' if language == 'ru' else 'Explore Kyrgyzstan in 3D'} →</a></p>
+    <p><a class="terrain-map-link" href="{map_path}">{map_label} →</a></p>
   </header>
   <section class="route-guide-notes" aria-labelledby="notes-title">
     <h2 id="notes-title">{loc["notes"]}</h2>
