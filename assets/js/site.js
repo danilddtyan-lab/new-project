@@ -31,11 +31,22 @@ if (menuToggle) {
   }
   compactNav.addEventListener('change', () => setMenu(false));
   menuToggle.addEventListener('click',() => setMenu(menuToggle.getAttribute('aria-expanded') === 'false'));
-  // Escape closes the menu and gives keyboard users their place back.
+  // Escape returns focus to the control that opened the current disclosure.
   header.addEventListener('keydown',event => {
-    if (event.key === 'Escape' && header.classList.contains('menu-open')) {
+    if (event.key !== 'Escape') return;
+    if (header.classList.contains('menu-open')) {
+      event.preventDefault();
       setMenu(false);
       menuToggle.focus();
+      return;
+    }
+    // On wider screens, “More” is a separate native details element.
+    for (const section of menu.querySelectorAll('.nav-more[open]')) {
+      if (!section.contains(event.target)) continue;
+      event.preventDefault();
+      section.open = false;
+      section.querySelector('summary')?.focus();
+      break;
     }
   });
 }
