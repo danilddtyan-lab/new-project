@@ -67,52 +67,34 @@ body footer { border-top:1px solid var(--hall-divider); }
   }
 }
 
-/* Endless schematic route texture. Real GPX and map layers are separate. */
-body {
-  background-image:url('../ui/route-diagonal-tile.svg');
-  background-size:clamp(240px,36vw,384px) clamp(240px,36vw,384px);
-  background-repeat:repeat;
-  background-position:top left;
-  background-attachment:scroll;
-}
-@media (forced-colors:active) {
-  body { background-image:none; }
-}
-@media(max-width:1309px){
-  body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after {
-    content:""; display:block; pointer-events:none; width:clamp(35px,10vw,76px); height:7px; margin:.8rem 0 0;
-    background:var(--red); opacity:.52;
-    clip-path:polygon(0 70%,20% 70%,32% 14%,51% 14%,66% 56%,84% 42%,100% 42%,100% 63%,85% 63%,65% 80%,49% 35%,33% 35%,21% 91%,0 91%);
-  }
-}
-
-/* Hallmark v2 / atlas ornament. Keep the independent homepage and actual map layers unchanged. */
-body:is([data-page="routes"],[data-page="training"],[data-page="catalog"],[data-page="gear"],[data-page="news"],[data-page="gallery"],:has(main .route-guide-intro)) {
+/* Hallmark v2 · common atlas ornament · decorative only, never a measured contour or route. */
+:root {
   --hall-contour-rule: color-mix(in srgb,var(--red) 56%,var(--paper));
-  --hall-contour-image: url('../ui/terracotta-contours.svg');
+  --hall-contour-image: url('../ui/terracotta-contours.svg?v=1');
+}
+body {
   background-image:var(--hall-contour-image);
   background-repeat:no-repeat;
   background-size:clamp(260px,33vw,520px) auto;
   background-position:right 80px;
+  background-attachment:scroll;
 }
-body:is([data-page="routes"],[data-page="training"],[data-page="catalog"],[data-page="gear"],[data-page="news"],[data-page="gallery"],:has(main .route-guide-intro)) main :is(.page-intro,.route-catalog,.route-guide-intro,.ig-intro)::after {
+body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after {
   content:"";
   display:block;
   width:clamp(40px,8vw,92px);
   height:2px;
   margin-top:1rem;
   background:var(--hall-contour-rule);
-  clip-path:none;
-  opacity:1;
   pointer-events:none;
 }
-body[data-page="routes"] main .route-catalog::after { margin-block:.8rem 0; }
 @media(max-width:760px) {
-  body:is([data-page="routes"],[data-page="training"],[data-page="catalog"],[data-page="gear"],[data-page="news"],[data-page="gallery"],:has(main .route-guide-intro)) {
+  body {
     background-size:210px auto;
     background-position:right -64px top 100px;
   }
 }
 @media(forced-colors:active) {
-  body:is([data-page="routes"],[data-page="training"],[data-page="catalog"],[data-page="gear"],[data-page="news"],[data-page="gallery"],:has(main .route-guide-intro)) { background-image:none; }
+  body { background-image:none; }
+  body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after { display:none; }
 }

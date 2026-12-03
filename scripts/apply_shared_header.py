@@ -18,7 +18,7 @@ OLD_STRIP = re.compile(r'<div\b[^>]*class=["\']project-strip["\'][^>]*>.*?</div\
 SKIP = re.compile(r'<a\b[^>]*class=["\']skip["\'][^>]*>.*?</a\s*>', re.I | re.S)
 SAVED = re.compile(r'<button\b[^>]*\bid=["\']saved-toggle["\'][^>]*>.*?</button\s*>', re.I | re.S)
 LEGACY = re.compile(r'<nav\b[^>]*aria-label="Разделы"[^>]*>(.*?)</nav\s*>', re.I | re.S)
-ASSETS = (('css/tablet.css', '2'), ('css/shared-header.css', '1'), ('js/site.js', '14'))
+ASSETS = (('css/tablet.css', '2'), ('css/shared-header.css', '2'), ('js/site.js', '14'))
 
 QUICK = (
     ('routes.html', 'Маршруты', 'Routes'),
@@ -119,7 +119,10 @@ def generate(page, pages, original):
     before = original[:match.start(2)]
     for asset, version in ASSETS:
         basename = asset.rsplit('/', 1)[1]
-        if re.search(r'/'+ re.escape(basename) + r'(?:\?[^"\']*)?["\']', before):
+        asset_pattern = r'(/' + re.escape(basename) + r')(?:\?[^"\']*)?(["\'])'
+        if re.search(asset_pattern, before):
+            if asset == 'css/shared-header.css':
+                before = re.sub(asset_pattern, lambda m: f'{m[1]}?v={version}{m[2]}', before)
             continue
         src = f'{href(page, Path("assets") / asset)}?v={version}'
         tag = (f'<script defer src="{src}"></script>' if asset.endswith('.js')
