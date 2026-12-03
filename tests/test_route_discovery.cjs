@@ -29,3 +29,34 @@ test('sort distances and put unknown climbing last without treating it as zero',
   assert.equal(rideOrder(raw,{climb:null},'climb'),0);
   assert.equal(rideOrder(raw,short,''),0);
 });
+
+for (const language of ['ru','en']) {
+  test('each route action identifies its route in the accessible name (' + language + ')', () => {
+    // Capture the catalogue markup before the later filter widgets mount.
+    let rendered;
+    const complete = new Error('catalogue rendered');
+    const grid = { set innerHTML(value) { rendered = value; throw complete; } };
+    const page = vm.createContext({
+      document: {
+        documentElement: { lang: language }, body: { dataset: {} },
+        querySelector: () => null, getElementById: id => id === 'routes-grid' ? grid : null
+      },
+      rideLibrary: [
+        {...raw, guide: 'suu', category: 'gravel', url: 'https://kyrgyzmap.com/suu', days: 1},
+        {...raw, title: 'Токтогул', category: 'road', url: 'https://kyrgyzmap.com/tok', days: 1}
+      ],
+      englishRoutes: {suu: translated, 'https://kyrgyzmap.com/tok': {title:'Toktogul'}},
+      URL, URLSearchParams, location: { search: '' }
+    });
+    assert.throws(() => vm.runInContext(
+      fs.readFileSync(path.join(__dirname,'../assets/js/routes.js'),'utf8'), page
+    ), error => error === complete);
+    for (const [index, actions] of [[0, ['guide','save','compare']], [1, ['details','save','compare']]]) {
+      assert.match(rendered, new RegExp('<h3 id="ride-' + index + '-title">'));
+      for (const action of actions) {
+        const id = 'ride-' + index + '-' + action;
+        assert.ok(rendered.includes('id="' + id + '" aria-labelledby="' + id + ' ride-' + index + '-title"'), id);
+      }
+    }
+  });
+}

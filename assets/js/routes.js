@@ -144,17 +144,21 @@ if (routesGrid) {
     const elevation = ride.climb === null ? (routeLang==='en'?'Not listed':'Не указан') : '+'+ride.climb.toLocaleString(routeLang)+' '+routeWords.m;
     const facts = `<dl class="route-metrics"><div><dt>${routeLang==='en'?'Distance':'Дистанция'}</dt><dd>${distance}</dd></div>
       <div><dt>${routeLang==='en'?'Climbing':'Набор'}</dt><dd>${elevation}</dd></div></dl>`;
+    // Combine each visible action with its route title for screen-reader lists.
+    // Keep the existing route anchors stable and the Save label in sync with its text.
+    const titleId = `ride-${index}-title`;
+    const actionName = action => `id="ride-${index}-${action}" aria-labelledby="ride-${index}-${action} ${titleId}"`;
     const details = ride.guide
-      ? `<a href="./route-guides/${ride.guide}.html">${routeWords.guide}</a>`
-      : `<details><summary>${routeLang==='en'?'Route details':'Детали маршрута'}</summary>
+      ? `<a ${actionName('guide')} href="./route-guides/${ride.guide}.html">${routeWords.guide}</a>`
+      : `<details><summary ${actionName('details')}>${routeLang==='en'?'Route details':'Детали маршрута'}</summary>
         <p><strong>${routeWords.start}:</strong> ${start}</p><p>${ride.points}</p><p>${ride.detail}</p>
         <div class="route-actions"><a href="${ride.url}">${routeWords.open} ${provider}</a>
         <a href="${routeFitPage}?surface=${ride.category}">${routeWords.bike}</a></div></details>`;
     return `<article id="ride-${index}" class="route-row">
       <p class="ride-kind"><span>${routeWords[ride.category]}</span><span>${days}</span></p>
-      <h3>${ride.title}</h3>${facts}${details}
-      <button type="button" class="outline" aria-pressed="false" data-save-ride="${encodeURIComponent(rideId(ride))}" hidden>${routeLang==='en'?'Save':'Сохранить'}</button>
-      <button type="button" class="outline route-compare-toggle" aria-pressed="false" data-compare-ride="${index}">${routeLang==='en'?'Compare':'Сравнить'}</button></article>`;
+      <h3 id="${titleId}">${ride.title}</h3>${facts}${details}
+      <button type="button" ${actionName('save')} class="outline" aria-pressed="false" data-save-ride="${encodeURIComponent(rideId(ride))}" hidden>${routeLang==='en'?'Save':'Сохранить'}</button>
+      <button type="button" ${actionName('compare')} class="outline route-compare-toggle" aria-pressed="false" data-compare-ride="${index}">${routeLang==='en'?'Compare':'Сравнить'}</button></article>`;
   }).join('');
   const filters = document.getElementById('ride-filters');
   const rows = Array.from(routesGrid.children);
