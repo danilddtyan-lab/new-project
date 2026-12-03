@@ -67,16 +67,18 @@ body footer { border-top:1px solid var(--hall-divider); }
   }
 }
 
-/* Hallmark v2 · common atlas ornament · decorative only, never a measured contour or route. */
+/* Hallmark v2 · continuous atlas linework · ornament only, not GPS or measured terrain. */
 :root {
-  --hall-contour-rule: color-mix(in srgb,var(--red) 56%,var(--paper));
-  --hall-contour-image: url('../ui/terracotta-contours.svg?v=1');
+  --hall-contour-rule: color-mix(in srgb,var(--red) 66%,var(--paper));
+  --hall-contour-tile: url('../ui/terracotta-contours-tile.svg?v=1');
+  --hall-contour-size: clamp(290px,31vw,420px);
 }
 body {
-  background-image:var(--hall-contour-image);
-  background-repeat:no-repeat;
-  background-size:clamp(260px,33vw,520px) auto;
-  background-position:right 80px;
+  background-color:var(--paper);
+  background-image:var(--hall-contour-tile);
+  background-repeat:repeat;
+  background-size:var(--hall-contour-size) var(--hall-contour-size);
+  background-position:top left;
   background-attachment:scroll;
 }
 body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.route-guide-intro,.ig-intro)::after {
@@ -89,10 +91,7 @@ body main :is(.weekend-section,.route-catalog,.journal-section,.page-intro,.rout
   pointer-events:none;
 }
 @media(max-width:760px) {
-  body {
-    background-size:210px auto;
-    background-position:right -64px top 100px;
-  }
+  body { --hall-contour-size: 290px; }
 }
 @media(forced-colors:active) {
   body { background-image:none; }

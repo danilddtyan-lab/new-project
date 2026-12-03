@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <!-- Seamless original schematic linework. Not a measured contour or a GPS track. -->
+  <g fill="none" stroke="#a3341f" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 -360)" stroke-width="2.2" opacity="0.46"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 0)" stroke-width="2.2" opacity="0.46"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 360)" stroke-width="2.2" opacity="0.46"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 -300)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 60)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 420)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 -240)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 120)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 480)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 -180)" stroke-width="2.2" opacity="0.46"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 180)" stroke-width="2.2" opacity="0.46"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 540)" stroke-width="2.2" opacity="0.46"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 -120)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 240)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 600)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 -60)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 300)" stroke-width="1.65" opacity="0.34"/>
+    <path d="M0 40 C36 4 70 20 110 -20 S178 -128 216 -145 S275 -197 306 -266 C326 -294 342 -302 360 -320" transform="translate(0 660)" stroke-width="1.65" opacity="0.34"/>
+  </g>
+</svg>
