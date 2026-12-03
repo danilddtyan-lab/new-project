@@ -1,0 +1,115 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {chromium} = require('playwright');
+
+const site = process.env.MAP_FIXTURE_URL || 'http://127.0.0.1:8756/new-project/';
+const renderer = process.env.MAPLIBRE_FIXTURES;
+if (!renderer) throw Error('Set MAPLIBRE_FIXTURES to the directory holding MapLibre GL JS 5.24.1.');
+
+function gpx(withElevation) {
+  const points = Array.from({length: 10}, (_, i) => {
+    const elevation = withElevation && i !== 3 ? '<ele>' + (2000 + i * 90) + '</ele>' : '';
+    return '<trkpt lat="' + (42.55227 - i * .009) + '" lon="' + (75.11234 - i * .005) + '">' + elevation + '</trkpt>';
+  });
+  return '<gpx xmlns="http://www.topografix.com/GPX/1/1"><trk><trkseg>' + points.join('') + '</trkseg></trk></gpx>';
+}
+
+async function importTrack(page, withElevation) {
+  await page.locator('[data-general-gpx]').setInputFiles({
+    name: withElevation ? 'recorded.gpx' : 'estimate.gpx', mimeType: 'application/gpx+xml', buffer: Buffer.from(gpx(withElevation)),
+  });
+  await page.locator('.elevation-results').waitFor();
+}
+
+async function setup(context, {blockElevation = false, rendererGate} = {}) {
+  const page = await context.newPage();
+  const cors = {'access-control-allow-origin': '*'};
+  await page.addInitScript(() => {
+    let renderer;
+    Object.defineProperty(window, 'maplibregl', {
+      configurable: true,
+      get: () => renderer,
+      set: value => {
+        const addControl = value.Map.prototype.addControl;
+        value.Map.prototype.addControl = function (...args) {
+          window.mapUnderTest = this;
+          return addControl.apply(this, args);
+        };
+        renderer = value;
+      },
+    });
+  });
+  await page.route('https://fonts.googleapis.com/**', route => route.fulfill({body: '', contentType: 'text/css'}));
+  await page.route('**/maplibre-gl@5.24.1/dist/maplibre-gl.*', async route => {
+    if (rendererGate) await rendererGate;
+    return route.fulfill({path: path.join(renderer, new URL(route.request().url()).pathname.split('/').at(-1)), headers: cors});
+  });
+  await page.route('https://vector.openstreetmap.org/**', route => route.request().url().endsWith('.json') ?
+    route.fulfill({headers: cors, json: {tilejson: '3.0.0', tiles: ['https://vector.openstreetmap.org/mock/{z}/{x}/{y}.mvt'], maxzoom: 14}}) :
+    route.fulfill({headers: cors, contentType: 'application/vnd.mapbox-vector-tile', body: Buffer.alloc(0)}));
+  await page.route('https://tiles.mapterhorn.com/**', route => {
+    if (blockElevation) return route.abort('blockedbyclient');
+    if (route.request().url().endsWith('.json')) {
+      return route.fulfill({headers: cors, json: {tilejson: '3.0.0', tiles: ['https://tiles.mapterhorn.com/mock/{z}/{x}/{y}.webp'], maxzoom: 12}});
+    }
+    return route.fulfill({headers: cors, path: path.join(__dirname, 'fixtures', 'terrain-atlas-dem.webp')});
+  });
+  return page;
+}
+
+(async () => {
+  const browser = await chromium.launch({executablePath: process.env.CHROMIUM_PATH,
+    args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage']});
+  try {
+    const context = await browser.newContext({viewport: {width: 375, height: 800}, reducedMotion: 'reduce', serviceWorkers: 'block'});
+    let releaseRenderer;
+    const rendererGate = new Promise(resolve => { releaseRenderer = resolve; });
+    const page = await setup(context, {rendererGate});
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+    await page.goto(site + 'map.html?area=kegety', {waitUntil: 'domcontentloaded'});
+    assert(await page.locator('[data-atlas-preview]').isVisible());
+    await importTrack(page, true);
+    assert.match(await page.locator('[data-profile-coverage]').innerText(), /Высоты из GPX/);
+    releaseRenderer();
+    await page.locator('[data-atlas][data-state=ready]').waitFor({timeout: 45000});
+    await page.locator('[data-kegety-focus]').evaluate(button => button.click());
+    assert.equal(await page.locator('[data-terrain-area]').inputValue(), 'kegetyPass');
+    await page.locator('[data-atlas-view]').selectOption('heights');
+    await page.waitForFunction(() => window.mapUnderTest?.getSource('kegety-contours')?.loaded());
+    assert.equal(await page.evaluate(() => window.mapUnderTest.getLayoutProperty('kegety-contours', 'visibility')), 'visible');
+    await page.locator('.terrain-camps summary').press('Enter');
+    assert.equal(await page.locator('[data-camp-focus]').count(), 5);
+    await page.locator('[data-camp-focus="5051347722"]').evaluate(button => button.click());
+    await page.locator('.terrain-way-info').getByRole('link', {name: /Правка OSM/}).waitFor();
+    assert.match(await page.locator('.terrain-way-info').innerText(), /не подтверждены/);
+    assert.equal(await page.locator('.terrain-way-info a').getAttribute('href'), 'https://www.openstreetmap.org/node/5051347722');
+    await page.locator('.elevation-chart').press('ArrowRight');
+    assert(await page.locator('[data-profile-point]').innerText());
+    await importTrack(page, false);
+    await page.waitForFunction(() => document.querySelector('[data-profile-coverage]').textContent.includes('модели рельефа'));
+    for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
+      await page.setViewportSize({width, height: 800});
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      const atlas = await page.locator('[data-atlas-map]').boundingBox();
+      assert(atlas.width >= width - 2 && atlas.height >= 325);
+    }
+    assert.deepEqual(errors, []);
+    console.log('RU: delayed renderer, GPX elevations, DEM estimates, camp source and eight map layouts');
+    await page.close();
+
+    const blocked = await setup(context, {blockElevation: true});
+    await blocked.goto(site + 'en/map.html?area=kegety', {waitUntil: 'domcontentloaded'});
+    await blocked.locator('[data-atlas][data-state=degraded]').waitFor({timeout: 45000});
+    assert.match(await blocked.locator('[data-atlas-status]').innerText(), /flat map/);
+    assert.equal(await blocked.evaluate(() => window.mapUnderTest.getTerrain()), null);
+    await importTrack(blocked, true);
+    assert.match(await blocked.locator('[data-profile-coverage]').innerText(), /from the GPX file/);
+    console.log('EN: failed elevation service leaves the flat map and GPX profile available');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => {console.error(error); process.exitCode = 1;});
