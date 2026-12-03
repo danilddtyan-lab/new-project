@@ -26,7 +26,9 @@
       yes:'Отмечен как разрешённый; проверьте на месте',no:'Отмечен как запрещённый',limited:'Есть ограничения; проверьте на месте',source:'Открыть маршрут в OSM'},
     corridor:'Это обзор района, а не проверенный веломаршрут.',noTrack:'Сначала откройте GPX, проходящий в радиусе 300 км.'
   };
-  const assets='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.1/dist/maplibre-gl';
+  const rendererPath='/maplibre-gl@5.24.1/dist/maplibre-gl';
+  const rendererPrimary='https://cdn.jsdelivr.net/npm';
+  const rendererBackup='https://unpkg.com';
   const hashes={
     css:'sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK',
     js:'sha384-nXMl9YiLoSG5KBPTFgvxVuIqQQcqIvo0bFrvoEaGJC6r7IibIzF1S36Zbf/sKBtL'
@@ -41,18 +43,34 @@
   const layersFor={trails:['trails','tracks'],cycle:['cycleways','bike-route-base','bike-route','mtb-route']};
   const inspected=['bike-route','mtb-route','cycleways','trails','tracks'];
   let markers=[], lightPlace, popup;
-  let map, active=false, loaded=false, run=0, assetsReady, track=[], current=null, climb=[];
-  function dependency(ext){
+  let map, active=false, loaded=false, run=0, track=[], current=null, climb=[];
+  const rendererFiles=new Map();
+  function loadRendererFile(origin,ext,timeoutMs){
     return new Promise((resolve,reject)=>{
       const el=document.createElement(ext==='css'?'link':'script');
-      if(ext==='css'){el.rel='stylesheet';el.href=assets+'.css';}
-      else el.src=assets+'.js';
+      const url=origin+rendererPath+'.'+ext;
+      if(ext==='css'){el.rel='stylesheet';el.href=url;}
+      else el.src=url;
       el.integrity=hashes[ext];el.crossOrigin='anonymous';
-      const timeout=setTimeout(()=>{el.remove();reject(Error('Renderer dependency timed out'));},12000);
+      const timeout=setTimeout(()=>{el.remove();reject(Error('Renderer dependency timed out'));},timeoutMs);
       el.onload=()=>{clearTimeout(timeout);resolve();};
       el.onerror=()=>{clearTimeout(timeout);el.remove();reject(Error('Renderer dependency unavailable'));};
       document.head.append(el);
     });
+  }
+  function dependency(ext){
+    // Try only the failed file elsewhere; both hosts must serve the same pinned
+    // bytes. Keep successful files if the reader retries after a partial failure.
+    if(!rendererFiles.has(ext)){
+      const file=loadRendererFile(rendererPrimary,ext,12000)
+        .catch(error=>{
+          if(!active)throw error;
+          return loadRendererFile(rendererBackup,ext,10000);
+        })
+        .catch(error=>{rendererFiles.delete(ext);throw error;});
+      rendererFiles.set(ext,file);
+    }
+    return rendererFiles.get(ext);
   }
   const hintedSources=new Set();
   function preloadSources(config){
@@ -213,7 +231,7 @@
       try{
         const [config]=await Promise.all([
           sourceConfig(token),
-          assetsReady||(assetsReady=Promise.all([dependency('js'),dependency('css')]).catch(err=>{assetsReady=null;throw err;}))
+          Promise.all([dependency('js'),dependency('css')])
         ]);
         if(token!==run)return;
         map=new maplibregl.Map({

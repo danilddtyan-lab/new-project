@@ -10,7 +10,9 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
  try{
  for(const [w,h,file,touch] of regions){
   const p=await b.newPage({ignoreHTTPSErrors:true,viewport:{width:w,height:h},hasTouch:touch,reducedMotion:'reduce'});
-  const errors=[],tileReq=[];
+  const errors=[],tileReq=[],backupReq=[];
+  const testMirror=!live&&w===820;
+  p.on('request',r=>{if(new URL(r.url()).hostname==='unpkg.com')backupReq.push(r.url());});
   p.on('pageerror',e=>errors.push(e.message));p.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
   if(!process.env.MAP_TEST_URL){
    // Hold the renderer on the phone until both TileJSON requests start.
@@ -22,9 +24,12 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
     catalogs.add(new URL(url).hostname);
     if(catalogs.size===2)releaseRenderer();
    };
+   const renderFile=r=>r.fulfill({path:path.join(dep,'maplibre-gl.'+r.request().url().split('.').pop()),headers:{'access-control-allow-origin':'*'}});
+   await p.route('https://unpkg.com/**',renderFile);
    await p.route('https://cdn.jsdelivr.net/**',async r=>{
     if(w<500)await rendererGate;
-    await r.fulfill({path:path.join(dep,'maplibre-gl.'+r.request().url().split('.').pop()),headers:{'access-control-allow-origin':'*'}});
+    if(testMirror&&r.request().url().endsWith('.css'))return r.abort('blockedbyclient');
+    await renderFile(r);
    });
    await p.route('https://vector.openstreetmap.org/**',r=>{
     tileReq.push(r.request().url());
@@ -48,7 +53,7 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   }}));
   await p.goto(url+file);
   const old=p.locator('.terrain-panel > canvas').first(), toggle=p.locator('[data-atlas-toggle]'), atlas=p.locator('[data-atlas-map]');
-  await old.waitFor();A.equal(tileReq.length,0);
+  await old.waitFor();A.equal(tileReq.length,0);A.deepEqual(backupReq,[]);
   const sourceHints=()=>p.locator('head link[rel="preload"][as="fetch"]').evaluateAll(
     links=>links.map(link=>link.href).filter(href=>href.endsWith('/tilejson.json')).sort()
   );
@@ -136,8 +141,17 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
   }
   A(tileReq.some(x=>x.endsWith('.mvt'))&&tileReq.some(x=>x.endsWith('.webp')));
   if(process.env.MAP_SHOTS)await atlas.screenshot({path:path.join(process.env.MAP_SHOTS,w+'.png')});
-  console.log(w,h,errors);
-  A.deepEqual(errors,[]);
+  if(!live){
+   A.deepEqual(backupReq,testMirror?['https://unpkg.com/maplibre-gl@5.24.1/dist/maplibre-gl.css']:[]);
+   if(testMirror){
+    const backupStylesheet=p.locator('link[href^="https://unpkg.com"]');
+    A.match(await backupStylesheet.getAttribute('integrity'),/^sha384-/);
+    A.equal(await backupStylesheet.getAttribute('crossorigin'),'anonymous');
+   }
+  }
+  const unexpected=testMirror?errors.filter(x=>!x.includes('net::ERR_BLOCKED_BY_CLIENT')):errors;
+  console.log(w,h,unexpected);
+  A.deepEqual(unexpected,[]);
   await toggle.click();
   A.equal(await old.isVisible(),true);A.equal(await atlas.isVisible(),false);
   await p.close();
@@ -145,11 +159,12 @@ const url=process.env.MAP_TEST_URL||'http://127.0.0.1:8756/new-project/';
  if(!process.env.MAP_TEST_URL){
   const p=await b.newPage();
   await p.route('https://cdn.jsdelivr.net/**',r=>r.abort());
+  await p.route('https://unpkg.com/**',r=>r.abort());
   await p.goto(url+'en/map.html');
   await p.locator('[data-atlas-toggle]').click();
   await p.waitForFunction(()=>document.querySelector('[data-atlas-status]').textContent.includes('light map is still'));
   A.equal(await p.locator('.terrain-panel > canvas').first().isVisible(),true);
-  console.log('Dependency error fallback OK');
+  console.log('Both renderer hosts blocked: light map fallback OK');
  }
  }finally{await b.close()}
 })().catch(err=>{console.error(err);process.exitCode=1;});
