@@ -60,3 +60,24 @@ for (const language of ['ru','en']) {
     }
   });
 }
+
+test('real catalogue accepts Cyrillic, Latin and mixed queries on both locale pages', () => {
+  for (const language of ['ru', 'en']) {
+    // Load the same data scripts as both route pages, not synthetic translations.
+    const page = vm.createContext({
+      document: {documentElement: {lang: language}, body: {dataset: {}},
+        querySelector: () => null, getElementById: () => null},
+      location: {search: ''}, URLSearchParams, Intl, Date
+    });
+    for (const name of ['locale-data', 'route-library', 'routes']) {
+      vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js/' + name + '.js'), 'utf8'), page);
+    }
+    const found = vm.runInContext(`(() => {
+      const ride = rideLibrary.find(row => row.guide === 'suusamyr-kyzyl-oi');
+      return ['Suusamyr', 'Суусамыр', 'Suusamyr Кызыл', 'Kozhomkul'].every(query =>
+        rideMatchesCatalogQuery(ride, query)
+      ) && !rideMatchesCatalogQuery(ride, 'Karaganda');
+    })()`, page);
+    assert.equal(found, true, language);
+  }
+});

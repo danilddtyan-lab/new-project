@@ -17,8 +17,9 @@ const routeWords = routeLang === 'en' ? {
   road:'Асфальт',gravel:'Гравий и асфальт',rough:'Полный гравий'
 };
 // Guides keep a stable key when their external source changes.
-const routeText = ride => routeLang === 'en' && typeof englishRoutes !== 'undefined' ?
-  {...ride,...englishRoutes[ride.guide || ride.url]} : ride;
+const rideTranslation = ride => typeof englishRoutes === 'undefined'
+  ? undefined : englishRoutes[ride.guide || ride.url];
+const routeText = ride => routeLang === 'en' ? {...ride,...rideTranslation(ride)} : ride;
 
 const kyrgyzRoutes = {
   road: {
@@ -120,6 +121,10 @@ const normalizeRideSearch = value => String(value ?? '').toLowerCase()
 function rideMatchesSearch(raw, translated, query) {
   const haystack = normalizeRideSearch([raw.title,raw.points,translated.title,translated.points].join(' '));
   return normalizeRideSearch(query).split(/\s+/).every(word => haystack.includes(word));
+}
+function rideMatchesCatalogQuery(ride, query) {
+  // The interface language controls the labels, not the searchable place names.
+  return rideMatchesSearch(ride, rideTranslation(ride) || {}, query);
 }
 function rideOrder(a,b,sort) {
   if(sort === 'distance') return a.km-b.km;
@@ -240,7 +245,7 @@ if (routesGrid) {
         && (!maxClimb?.value || (Number.isFinite(ride.climb)&&ride.climb<=Number(maxClimb.value)))
         && (!shape?.value || ride.shape===shape.value)
         && (!savedOnly?.checked || (typeof WeekendSaved!=='undefined'&&WeekendSaved.has(rideId(ride))))
-        && rideMatchesSearch(ride,routeText(ride),routeSearch.value);
+        && rideMatchesCatalogQuery(ride,routeSearch.value);
       rows[index].hidden = !match;
       if (match) count++;
     });
