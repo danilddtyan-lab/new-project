@@ -102,8 +102,14 @@ def find_missing(root):
             ref = unquote(parsed.path)
             if ref.startswith(PAGES_PREFIX):
                 target = root / ref[len(PAGES_PREFIX):]
+            elif ref == PAGES_PREFIX.rstrip("/"):
+                # Pages redirects the project path without a final slash.
+                target = root
             elif ref.startswith("/"):
-                target = root / ref.lstrip("/")
+                # Without the project prefix this targets the account site,
+                # not the checkout, even if a matching local file exists.
+                yield path.relative_to(root), line, raw
+                continue
             else:
                 target = path.parent / ref
             # Directory routes may resolve to index.html; reject paths outside the site.

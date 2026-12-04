@@ -37,3 +37,25 @@ class StaticPathsTest(unittest.TestCase):
                 list(find_missing(root)),
                 [(Path("index.html"), 1, "missing.png")],
             )
+
+    def test_project_site_paths_do_not_resolve_on_the_account_root(self):
+        # Both deployment-relative and document-relative URLs are valid.
+        # Lookalikes at the GitHub account root must fail even if the files exist.
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "assets").mkdir()
+            (root / "assets" / "cover.webp").touch()
+            (root / "index.html").write_text(
+                '<a href="/new-project/?q=1#main">Site home</a>\n'
+                '<img src="/new-project/assets/cover.webp">\n'
+                '<img src="./assets/cover.webp">\n'
+                '<img src="//cdn.example.org/cover.webp">\n'
+                '<a href="/new-project">Project redirect</a>\n'
+                '<a href="/">Not the project home</a>\n'
+                '<img src="/assets/cover.webp">\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(list(find_missing(root)), [
+                (Path("index.html"), 6, "/"),
+                (Path("index.html"), 7, "/assets/cover.webp"),
+            ])
