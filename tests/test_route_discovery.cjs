@@ -81,3 +81,24 @@ test('real catalogue accepts Cyrillic, Latin and mixed queries on both locale pa
     assert.equal(found, true, language);
   }
 });
+
+test('filtering moves focus before hiding a focused ride, and leaves other focus alone', () => {
+  const button = {};
+  const outside = {};
+  const row = {contains: element => element === button, hidden: false};
+  let moves = 0;
+  const search = {focus() {
+    assert.equal(row.hidden, false);
+    moves++;
+  }};
+  const setVisible = vm.runInContext('updateRideVisibility', context);
+  context.document.activeElement = button;
+  setVisible(row, true, search);
+  assert.equal(moves, 0);
+  setVisible(row, false, search);
+  assert.equal(moves, 1);
+  assert.equal(row.hidden, true);
+  context.document.activeElement = outside;
+  setVisible(row, false, search);
+  assert.equal(moves, 1);
+});

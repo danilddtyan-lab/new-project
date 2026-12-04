@@ -133,6 +133,12 @@ function rideOrder(a,b,sort) {
     (Number.isFinite(b.climb)?b.climb:Infinity) || 0;
   return 0;
 }
+function updateRideVisibility(row, visible, fallback) {
+  // For example, removing a saved ride can hide the button that held focus.
+  // Move focus before hiding its row so keyboard readers don't restart at the top.
+  if (!visible && row.contains(document.activeElement)) fallback.focus();
+  row.hidden = !visible;
+}
 const routesGrid = document.getElementById('routes-grid');
 if (routesGrid) {
   const providers = {
@@ -246,7 +252,7 @@ if (routesGrid) {
         && (!shape?.value || ride.shape===shape.value)
         && (!savedOnly?.checked || (typeof WeekendSaved!=='undefined'&&WeekendSaved.has(rideId(ride))))
         && rideMatchesCatalogQuery(ride,routeSearch.value);
-      rows[index].hidden = !match;
+      updateRideVisibility(rows[index], match, routeSearch);
       if (match) count++;
     });
     const ordered = rows.map((row,index)=>({row,index})).sort((a,b)=>

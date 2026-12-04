@@ -17,7 +17,10 @@ const id='bishkek-yntymak-loop', selector='[data-save-ride='+id+']';
     await home.locator(selector).click();
     await catalogue.locator(selector).waitFor({state:'visible'});
     assert.equal(await catalogue.locator(selector).getAttribute('aria-pressed'),'true');
-    await catalogue.locator(selector).click();
+    await catalogue.locator(selector).focus();
+    await catalogue.keyboard.press('Enter');
+    await catalogue.locator(selector).waitFor({state:'hidden'});
+    assert(await catalogue.locator('[name=routeSearch]').evaluate(el=>el===document.activeElement));
     await home.waitForFunction(sel=>document.querySelector(sel)?.getAttribute('aria-pressed')==='false',selector);
     await context.close();
 
