@@ -106,11 +106,30 @@ const parts = new Intl.DateTimeFormat('en',{timeZone,year:'numeric',month:'numer
 const date = Object.fromEntries(parts.map(({type,value}) => [type,value]));
 const bishkekDay = Date.UTC(Number(date.year),Number(date.month)-1,Number(date.day)) / 86400000;
 const routeQuery = new URLSearchParams(location.search);
+const fitLanguage = surface && document.querySelector('a.language-link');
+const fitLanguageHref = fitLanguage?.getAttribute('href');
+
+// Carry only public route context. Height, rider weight and other inputs stay off the URL.
+function fitLanguageTarget(href, base, selection, useDaily = false) {
+  const target = new URL(href, base);
+  if (useDaily) target.searchParams.set('day','1');
+  else if (Object.hasOwn(kyrgyzRoutes,selection)) target.searchParams.set('surface',selection);
+  return target.href;
+}
+
+function syncFitLanguage(useDaily = false) {
+  if (fitLanguageHref) fitLanguage.href = fitLanguageTarget(fitLanguageHref,document.baseURI,surface.value,useDaily);
+}
+
 if (surface) {
-  surface.addEventListener('change',() => showSurfaceExample());
+  surface.addEventListener('change',() => {
+    showSurfaceExample();
+    syncFitLanguage();
+  });
   const requestedSurface = routeQuery.get('surface');
   if (Object.hasOwn(kyrgyzRoutes,requestedSurface)) surface.value = requestedSurface;
   if (surface.value) showSurfaceExample();
+  syncFitLanguage(!surface.value && routeQuery.has('day'));
 }
 
 const routeDayContent = document.getElementById('route-day-content');

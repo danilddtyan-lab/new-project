@@ -141,16 +141,24 @@ for (const language of ['ru','en']) {
     const meta = {textContent:''};
     const example = {innerHTML:'',querySelector: () => meta};
     const nodes = {'surface-example':example,'fit-result':{}};
+    const siteRoot = 'https://example.org/new-project/';
+    const baseURI = siteRoot + (language === 'en' ? 'en/' : '') + 'selection.html';
+    const languageHref = language === 'en' ? '../selection.html' : './en/selection.html';
+    const other = new URL(languageHref,baseURI).href;
+    const link = { getAttribute: () => languageHref };
     const page = vm.createContext({
-      document:{documentElement:{lang:language},body:{dataset:{}},querySelector:()=>surface,
+      document:{documentElement:{lang:language},body:{dataset:{}},baseURI,
+        querySelector: selector=>selector==='a.language-link'?link:surface,
         getElementById: id=>nodes[id]??null},
-      location:{search:''},URLSearchParams,Intl,Date,fetch:()=>receive
+      location:{search:''},URL,URLSearchParams,Intl,Date,fetch:()=>receive
     });
     vm.runInContext(script('fit-copy'),page);
     vm.runInContext(script('routes'),page);
     assert.match(example.innerHTML, /Mostly paved|Преимущественно твёрдое покрытие/);
+    assert.equal(link.href,other+'?surface=road');
     surface.value = 'gravel';
     change();
+    assert.equal(link.href,other+'?surface=gravel');
     respond({ok:true,json:()=>Promise.resolve(data)});
     await new Promise(setImmediate);
     assert.match(example.innerHTML, /Karagachevaya|Карагачёвая/);
@@ -161,3 +169,14 @@ for (const language of ['ru','en']) {
     assert.match(meta.textContent, language==='en' ? /^16\.9 km/ : /^16,9 км/);
   });
 }
+
+test('fit language switch preserves only valid public route context in either direction', () => {
+  context.URL = URL;
+  const target = vm.runInContext('fitLanguageTarget',context);
+  const ru='https://example.org/new-project/selection.html?height=180&weight=90';
+  const en='https://example.org/new-project/en/selection.html';
+  assert.equal(target('./en/selection.html',ru,'road'),en+'?surface=road');
+  assert.equal(target('../selection.html',en+'?surface=road','gravel'),ru.split('?')[0]+'?surface=gravel');
+  assert.equal(target('./en/selection.html',ru,'toString'),en);
+  assert.equal(target('./en/selection.html',ru,'road',true),en+'?day=1');
+});
