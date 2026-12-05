@@ -19,6 +19,7 @@ UI = {
                surface='Покрытие', notes='Перед выездом', start='Старт',
                character='Что учесть', water='Вода', back='Возвращение', source='Источник',
                review='Сверено с источником', date='2 декабря 2026',
+               gpx_no_elevation='В GPX есть линия маршрута, но нет данных высоты.',
                track_fallback='Трек не открывается?',
                track_source='Открыть описание у источника',
                caveat='Это не проверка состояния дороги на месте.'),
@@ -27,6 +28,7 @@ UI = {
                surface='Surface', notes='Before you ride', start='Start',
                character='What to expect', water='Water', back='Getting back', source='Source',
                review='Source checked on', date='2 December 2026',
+               gpx_no_elevation='The GPX contains the route line but no elevation data.',
                track_fallback='Track not opening?',
                track_source='Open the original route description',
                caveat='This is not a field check of current road conditions.'),
@@ -69,6 +71,13 @@ def render(raw, language, translations=None):
     # Prefer a confirmed direct GPX; otherwise send readers to the source.
     link = r.get('gpx') or r.get('track', r['url'])
     button = r['button'] if 'gpx' in r else r['button'] + ' ↗'
+    # The advertised climb and the file's elevation data are independent.
+    # Show a confirmed file limitation beside the download, not in trip notes.
+    gpx_note = ''
+    gpx_description = ''
+    if raw.get('gpxHasElevation') is False:
+        gpx_note = f'<p class="meta route-track-help" id="gpx-note">{loc["gpx_no_elevation"]}</p>'
+        gpx_description = ' aria-describedby="gpx-note"'
     # File hosts can require an account or decline a request. Keep the
     # publisher's route page at the point of action, not only in the notes.
     track_help = ''
@@ -119,7 +128,7 @@ def render(raw, language, translations=None):
       <div><dt>{loc["climb"]}</dt><dd>{r["climb"]}</dd></div>
       <div><dt>{loc["surface"]}</dt><dd>{r["surface"]}</dd></div>
     </dl>
-    <a class="solid" href="{link}">{button}</a>{track_help}
+    <a class="solid" href="{link}"{gpx_description}>{button}</a>{gpx_note}{track_help}
     <p><a class="terrain-map-link" href="{map_path}">{map_label} →</a></p>
   </header>
   <section class="route-guide-notes" aria-labelledby="notes-title">
@@ -154,6 +163,8 @@ def plan_pages(routes, english):
                 not isinstance(value, str) or not value.strip() for value in english[slug].values()
         ):
             raise ValueError(f'Incomplete English text: {slug}')
+        if 'gpxHasElevation' in raw and ('gpx' not in raw or type(raw['gpxHasElevation']) is not bool):
+            raise ValueError(f'Expected a GPX and boolean elevation flag: {slug}')
         for key in ('url', 'track', 'gpx'):
             if key in raw and (urlparse(raw[key]).scheme != 'https' or not urlparse(raw[key]).netloc):
                 raise ValueError(f'Expected HTTPS source: {slug}')

@@ -51,10 +51,11 @@
     "intro": "Из открытой Суусамырской долины в ущелье Кёкёмерена. Это маршрут в одну сторону.",
     "distanceKm": 40.1, "climbM": null, "surface": "Асфальт и грунт",
     "start": "Старт в селе Суусамыр, финиш в селе Кызыл-Ой. По пути — Кожомкул.",
-    "character": "KyrgyzMap публикует спланированный трек. В файле есть линия маршрута, высоты отсутствуют. Уточните состояние дороги и погоду перед выездом.",
+    "character": "KyrgyzMap публикует спланированный трек. Уточните состояние дороги и погоду перед выездом.",
     "water": "Надёжность точек пополнения воды редакцией не проверена; возьмите запас.",
     "return": "Заранее договоритесь о трансфере до Суусамыра и выезде из Кызыл-Оя или спланируйте отдельный обратный трек.",
     "source": "KyrgyzMap", "url": "https://kyrgyzmap.com/route/suusamyr-kozhomkul-kyzyl-oi-cycle/", "button": "Скачать GPX с KyrgyzMap",
+    "gpxHasElevation": false,
     "gpx": "https://kyrgyzmap.com/wp-content/uploads/routes/travel-suusamyr-kozhomkul-kyzyl-oi-cycle.gpx"
   }
 ]

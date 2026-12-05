@@ -49,7 +49,11 @@ class RouteCatalogTests(unittest.TestCase):
         for language in ('ru', 'en'):
             with self.subTest(language=language):
                 page = render(route, language)
-                self.assertIn(f'<a class="solid" href="{route["gpx"]}">', page)
+                self.assertIn(f'<a class="solid" href="{route["gpx"]}" aria-describedby="gpx-note">', page)
+                self.assertIn(f'id="gpx-note">{build_route_guides.UI[language]["gpx_no_elevation"]}', page)
+                # A guide can omit reported climbing without knowing what the file contains.
+                unknown = {key: val for key, val in route.items() if key != 'gpxHasElevation'}
+                self.assertNotIn('gpx-note', render(unknown, language))
                 self.assertIn(f'<a href="{route["url"]}">{route["source"]}</a>', page)
 
     def test_external_track_offers_a_nearby_source_without_duplicate_actions(self):
@@ -59,7 +63,7 @@ class RouteCatalogTests(unittest.TestCase):
                     page = render(route, language)
                     intro = page.split('<header class="route-guide-intro">', 1)[1].split('</header>', 1)[0]
                     target = route.get('gpx') or route.get('track', route['url'])
-                    self.assertIn(f'<a class="solid" href="{target.replace("&", "&amp;")}">', intro)
+                    self.assertIn(f'<a class="solid" href="{target.replace("&", "&amp;")}"', intro)
                     if target != route['url']:
                         self.assertIn('class="meta route-track-help"', intro)
                         self.assertIn(f'<a href="{route["url"]}">', intro)

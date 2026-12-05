@@ -44,7 +44,7 @@
     "intro": "A one-way ride from the open Suusamyr Valley into the Kokomeren Gorge.",
     "surface": "Paved and unpaved",
     "start": "Start in Suusamyr village and finish in Kyzyl-Oi, passing through Kozhomkul.",
-    "character": "KyrgyzMap provides a planned track. The file contains the route line and has no elevation data. Check road conditions and the weather before setting out.",
+    "character": "KyrgyzMap provides a planned track. Check road conditions and the weather before setting out.",
     "water": "We have not verified reliable water stops. Carry extra water.",
     "return": "Arrange a transfer to Suusamyr and pickup in Kyzyl-Oi in advance, or plan a separate return route.",
     "button": "Download GPX from KyrgyzMap"
