@@ -24,7 +24,7 @@ const routeText = ride => routeLang === 'en' ? {...ride,...rideTranslation(ride)
 const kyrgyzRoutes = {
   road: {
     title:'Городское кольцо по Бишкеку',
-    meta:'17 км · набор 160 м · преимущественно твёрдое покрытие',
+    meta:'Преимущественно твёрдое покрытие', dailyRide:'bishkek-city-loop',
     detail:'Кольцо из Октябрьского района с городскими улицами и велодорожкой. На отмеченных участках велосипед ведут пешком.',
     url:'https://www.komoot.com/smarttour/37049527', link:'Карта Komoot'
   },
@@ -58,6 +58,25 @@ const surface = document.querySelector('#fit-form select[name="surface"]');
 const surfaceExample = document.getElementById('surface-example');
 const surfacePlaceholder = surfaceExample?.innerHTML;
 let selectedRouteExample;
+let dailyRoutesRequest;
+
+function loadDailyRoutes() {
+  if (!dailyRoutesRequest) {
+    dailyRoutesRequest = fetch(routeRoot+'data/routes.json',{cache:'no-cache'})
+      .then(response => {
+        if (!response.ok) throw new Error('Routes unavailable');
+        return response.json();
+      })
+      .catch(error => {
+        dailyRoutesRequest = undefined;
+        throw error;
+      });
+  }
+  return dailyRoutesRequest;
+}
+
+const routeMetrics = r => r.km.toLocaleString(routeLang)+' '+routeWords.km+' · '+
+  (routeLang==='en'?r.climb+' m climbing':'набор '+r.climb+' м')+' · '+r.coverage[routeLang];
 
 function showSurfaceExample(route = kyrgyzRoutes[surface.value]) {
   if (routeLang === 'en' && route && !route.en && typeof fitRouteSamplesEn !== 'undefined') {
@@ -68,6 +87,17 @@ function showSurfaceExample(route = kyrgyzRoutes[surface.value]) {
     <h3>${route.title}</h3><p class="route-meta">${route.meta}</p>
     <p>${route.detail}</p><a href="${route.url}">${route.link}</a>` : surfacePlaceholder;
   document.getElementById('fit-result').hidden = true;
+  if (route?.dailyRide) {
+    // Keep the qualitative example usable offline, and never replace a newer selection.
+    loadDailyRoutes().then(routes => {
+      if (selectedRouteExample !== route) return;
+      const shared = routes.find(entry => entry.id === route.dailyRide);
+      if (!shared) return;
+      const meta = routeMetrics(shared);
+      surfaceExample.querySelector('.route-meta').textContent = meta;
+      selectedRouteExample = {...route,meta};
+    }).catch(() => {});
+  }
 }
 
 const now = new Date();
@@ -84,14 +114,8 @@ if (surface) {
 }
 
 const routeDayContent = document.getElementById('route-day-content');
-const routeMetrics = r => r.km.toLocaleString(routeLang)+' '+routeWords.km+' · '+
-  (routeLang==='en'?r.climb+' m climbing':'набор '+r.climb+' м')+' · '+r.coverage[routeLang];
 if (routeDayContent || (surface && routeQuery.has('day'))) {
-  fetch(routeRoot+'data/routes.json',{cache:'no-cache'})
-    .then(response => {
-      if (!response.ok) throw new Error('Routes unavailable');
-      return response.json();
-    })
+  loadDailyRoutes()
     .then(routes => {
       const rawRoute = routes[bishkekDay % routes.length];
       const featuredRoute = {...rawRoute,...(routeLang === 'en'?rawRoute.en:{}),meta:routeMetrics(rawRoute)};

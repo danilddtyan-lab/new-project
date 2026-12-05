@@ -114,7 +114,7 @@ const fitGuidanceEn = {
 
 const fitRouteSamplesEn = {
   'https://www.komoot.com/smarttour/37049527': {
-    title: 'Bishkek city loop', meta: '17 km · 160 m of climbing · mostly paved',
+    title: 'Bishkek city loop', meta: 'Mostly paved',
     detail: 'A loop from Oktyabrsky District on city streets and bike lanes. Walk your bike where indicated.',
     link: 'Map on Komoot'
   },

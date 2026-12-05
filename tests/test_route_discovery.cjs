@@ -129,3 +129,35 @@ test('comparison links identify their route and distinguish a guide from an exte
     assert.equal(external['aria-label'],externalLabel+': '+title);
   }
 });
+
+for (const language of ['ru','en']) {
+  test('fit example shares city loop metrics without overwriting a new selection (' + language + ')', async () => {
+    const script = name => fs.readFileSync(path.join(__dirname, '../assets/js/' + name + '.js'), 'utf8');
+    const data = JSON.parse(fs.readFileSync(path.join(__dirname, '../data/routes.json'), 'utf8'));
+    let respond;
+    const receive = new Promise(resolve => { respond = resolve; });
+    let change;
+    const surface = {value:'road', addEventListener: (_, listener) => { change = listener; }};
+    const meta = {textContent:''};
+    const example = {innerHTML:'',querySelector: () => meta};
+    const nodes = {'surface-example':example,'fit-result':{}};
+    const page = vm.createContext({
+      document:{documentElement:{lang:language},body:{dataset:{}},querySelector:()=>surface,
+        getElementById: id=>nodes[id]??null},
+      location:{search:''},URLSearchParams,Intl,Date,fetch:()=>receive
+    });
+    vm.runInContext(script('fit-copy'),page);
+    vm.runInContext(script('routes'),page);
+    assert.match(example.innerHTML, /Mostly paved|Преимущественно твёрдое покрытие/);
+    surface.value = 'gravel';
+    change();
+    respond({ok:true,json:()=>Promise.resolve(data)});
+    await new Promise(setImmediate);
+    assert.match(example.innerHTML, /Karagachevaya|Карагачёвая/);
+    assert.equal(meta.textContent,'');
+    surface.value = 'road';
+    change();
+    await new Promise(setImmediate);
+    assert.match(meta.textContent, language==='en' ? /^16\.9 km/ : /^16,9 км/);
+  });
+}
