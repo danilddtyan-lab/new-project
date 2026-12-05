@@ -37,7 +37,7 @@ TEXT = {
   'Как выбрать раму':'How to choose a frame','Как выбрать и уложить сумки':'How to choose and pack bags',
   'Техника':'Equipment','Сравнение рам Tideace':'Compare Tideace frames','Покрышки':'Tyres','Сумки':'Bags',
   'Фото Silk Road Mountain Race 2026':'Silk Road Mountain Race 2026 photos','Фото: 24.kg ↗':'Photos: 24.kg (RU) ↗',
-  'Велосипеды участников на BIKEPACKING.com ↗':'Riders’ bikes on BIKEPACKING.com ↗','Каталог рам':'Frame catalogue (RU)', 'Архив Instagram':'Instagram archive',
+  'Велосипеды участников на BIKEPACKING.com ↗':'Riders’ bikes on BIKEPACKING.com ↗','Каталог рам':'Frame catalogue', 'Архив Instagram':'Instagram archive',
   'Веломаршруты Кыргызстана':'Cycling routes in Kyrgyzstan',
   'Веломаршруты по Кыргызстану: от короткого кольца по Бишкеку до поездки с ночёвкой. Карты и треки открываются без входа.':
        'Cycling routes across Kyrgyzstan, from short Bishkek loops to overnight rides. Maps and tracks are available without signing in.',

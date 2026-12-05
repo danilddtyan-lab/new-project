@@ -50,3 +50,12 @@ class FieldNotePagesTest(unittest.TestCase):
                         [(link["hreflang"], urljoin(site + path, link["href"])) for link in links.switches],
                         [(other, site + paths[other])],
                     )
+
+    def test_english_frame_catalogue_links_do_not_claim_a_russian_destination(self):
+        # All three entry points lead to the same translated catalogue.
+        root = Path(__file__).resolve().parents[1]
+        for page in ("en/index.html", "en/routes.html", "en/field-notes/frames.html"):
+            with self.subTest(page=page):
+                html = (root / page).read_text(encoding="utf-8")
+                self.assertFalse("Frame catalogue (RU)" in html, f"{page} labels its English catalogue link RU")
+                self.assertRegex(html, r'<a [^>]*href="(?:\./|\.\./)catalog\.html">Frame catalogue</a>')
