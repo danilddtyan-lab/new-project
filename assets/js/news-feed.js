@@ -127,6 +127,19 @@ function createNewsCard(item,headline = false) {
   return card;
 }
 
+// Share fixed editorial filters through the existing deep-link parameters.
+function newsLanguageDestination(href, {category,region}, target) {
+  const destination = new URL(href);
+  for (const [name,value] of Object.entries({category,region})) {
+    if (value) destination.searchParams.set(name,value);
+    else destination.searchParams.delete(name);
+  }
+  // Free-form search text stays on this page, out of the language link.
+  destination.searchParams.delete('q');
+  destination.hash = target;
+  return destination.href;
+}
+
 function showArchive(items) {
   const form = document.getElementById('news-filters');
   const more = document.getElementById('news-more');
@@ -151,6 +164,21 @@ function showArchive(items) {
       : newsCopy.empty;
   }
 
+  function currentTarget() {
+    const hash = location.hash.slice(1);
+    return hash === 'vlad-podofedov' ? 'srmr-2026-kyrgyz-pair-win' : hash;
+  }
+
+  function syncLanguageTarget() {
+    if (!languageLink) return;
+    const id = currentTarget();
+    // A newly chosen filter can hide the anchored story. Don't let the
+    // language switch restore that story at the expense of the filter.
+    const target = items.some(item => item.id === id) && !filtered.some(item => item.id === id) ? '' : id;
+    languageLink.href = newsLanguageDestination(languageLink.href,
+      {category:category.value,region:region.value},target);
+  }
+
   function render(target) {
     const titleQuery = search.value.trim().toLocaleLowerCase();
     filtered = items.filter(item =>
@@ -161,20 +189,17 @@ function showArchive(items) {
     limit = Math.max(1,Math.ceil((targetIndex+1)/pageSize))*pageSize;
     archive.replaceChildren();
     appendPage();
+    syncLanguageTarget();
   }
 
   function showTarget() {
-    const hash = location.hash.slice(1);
-    const id = hash === 'vlad-podofedov' ? 'srmr-2026-kyrgyz-pair-win' : hash;
-    if (languageLink) {
-      const destination = new URL(languageLink.href);
-      destination.hash = id;
-      languageLink.href = destination.href;
+    const id = currentTarget();
+    if (id && items.some(item => item.id === id)) {
+      if (!filtered.some(item => item.id === id)) form.reset();
+      if (!document.getElementById(id)) render(id);
+      document.getElementById(id)?.scrollIntoView();
     }
-    if (!id || !items.some(item=>item.id===id)) return;
-    if (!filtered.some(item=>item.id===id)) form.reset();
-    if (!document.getElementById(id)) render(id);
-    document.getElementById(id)?.scrollIntoView();
+    syncLanguageTarget();
   }
 
   form.addEventListener('change',() => render());

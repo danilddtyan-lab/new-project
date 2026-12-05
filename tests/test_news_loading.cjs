@@ -43,3 +43,18 @@ test('a source feed failure still reports a real error; RU requests no translati
   assert.match(en.status,/Could not load news/);
   assert.deepEqual((await boot('ru')).requests,['news.json']);
 });
+
+test('news language URL transfers only fixed filters and its story anchor', async()=>{
+  const document = {documentElement:{lang:'ru'},body:{dataset:{}},getElementById(){return null}};
+  const context = vm.createContext({document,URL,fetch:async()=>({ok:true,json:async()=>[]})});
+  await vm.runInContext(script,context);
+  const get = vm.runInContext('newsLanguageDestination',context);
+  const english = new URL(get('https://example.com/en/news.html?q=private',
+    {category:'гонщики',region:'Кыргызстан'},'champions-sergey-cherepanov'));
+  assert.deepEqual([...english.searchParams], [['category','гонщики'],['region','Кыргызстан']]);
+  assert.equal(english.hash,'#champions-sergey-cherepanov');
+  english.pathname = '/news.html';
+  const russian = new URL(get(english.href,{category:'',region:'Кыргызстан'},''));
+  assert.deepEqual([...russian.searchParams],[['region','Кыргызстан']]);
+  assert.equal(russian.hash,'');
+});
