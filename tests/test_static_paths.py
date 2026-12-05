@@ -76,3 +76,19 @@ class StaticPathsTest(unittest.TestCase):
                 (Path("index.html"), 2, "https://danilddtyan-lab.github.io/new-project/en/missing.html"),
                 (Path("index.html"), 3, "//danilddtyan-lab.github.io/new-project/assets/missing.webp"),
             ])
+
+    def test_pwa_manifest_checks_entry_and_icons_relative_to_manifest(self):
+        # Direct installation bypasses HTML links to these files.
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "pwa").mkdir()
+            (root / "pwa" / "present.png").touch()
+            (root / "pwa" / "app.webmanifest").write_text(
+                '{"start_url":"../missing.html","icons":['
+                '{"src":"present.png"},{"src":"missing.png"}]}',
+                encoding="utf-8",
+            )
+            self.assertEqual(list(find_missing(root)), [
+                (Path("pwa/app.webmanifest"), 1, "../missing.html"),
+                (Path("pwa/app.webmanifest"), 1, "missing.png"),
+            ])

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Check file URLs in static HTML/CSS (no network or JavaScript evaluation)."""
+"""Check file URLs in static HTML, CSS and app manifests (no network or JavaScript evaluation)."""
 
 import argparse
 from html.parser import HTMLParser
+import json
 import os
 from pathlib import Path
 import re
@@ -77,17 +78,39 @@ class Markup(HTMLParser):
             )
 
 
+def manifest_paths(source):
+    """Check explicit launch URLs and installation icons, not the scope prefix."""
+    try:
+        manifest = json.loads(source)
+    except ValueError:
+        # Invalid JSON is reported separately by check_source.py.
+        return
+    if not isinstance(manifest, dict):
+        return
+    start_url = manifest.get("start_url")
+    if isinstance(start_url, str):
+        yield start_url, 1
+    icons = manifest.get("icons")
+    if isinstance(icons, list):
+        for icon in icons:
+            if isinstance(icon, dict) and isinstance(icon.get("src"), str):
+                # The JSON parser does not preserve field line numbers.
+                yield icon["src"], 1
+
+
 def find_missing(root):
     """Yield unresolved local file references as (source, line, raw URL)."""
-    for path in files(root, {".html", ".css"}):
+    for path in files(root, {".html", ".css", ".webmanifest"}):
         source = path.read_text(encoding="utf-8")
         if path.suffix == ".html":
             markup = Markup()
             markup.feed(source)
             markup.close()
             references = markup.references
-        else:
+        elif path.suffix == ".css":
             references = stylesheet_paths(source)
+        else:
+            references = manifest_paths(source)
         for raw, line in references:
             raw = raw.strip()
             if not raw:
@@ -139,7 +162,7 @@ def main():
     if missing:
         print(f"{len(missing)} broken static reference(s)")
         return 1
-    print("OK: HTML and CSS local file references")
+    print("OK: HTML, CSS and manifest local file references")
     return 0
 
 
