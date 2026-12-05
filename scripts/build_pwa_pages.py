@@ -11,6 +11,9 @@ NAME = {
                       'Нажми «Установить приложение». Если кнопки нет, открой меню Chrome ⋮ и выбери «Установить приложение» или «Добавить на главный экран».',
                       'Подтверди установку и открой «Велобюро» с домашнего экрана.'],
                note='Для страниц и подробной карты нужен интернет. Если связи нет, приложение покажет экран с кнопкой повтора.',
+               saved='«Сохранить» в каталоге добавляет маршрут в избранное, но не скачивает файл GPX.',
+               routeLink='Открой каталог маршрутов',
+               prep='и скачай GPX из путеводителя, если у маршрута есть файл. До выезда открой трек в приложении с офлайн-картами и проверь его без интернета.',
                home='На главную', offline='Страница недоступна без связи',
                offlineHelp='Подключись к интернету и попробуй снова. Карта, маршруты и новости не скачиваются автоматически.',
                retry='Попробовать снова', brand='Велобюро'),
@@ -21,6 +24,9 @@ NAME = {
                       'Tap “Install app”. If there is no button, open Chrome’s ⋮ menu and choose “Install app” or “Add to Home screen”.',
                       'Confirm and open Veloburo from your Home screen.'],
                note='Pages and the detailed map need an internet connection. If you lose your connection, the app shows a retry screen.',
+               saved='“Save” in the catalogue bookmarks a route. It does not download the GPX file.',
+               routeLink='Open the route catalogue',
+               prep='and download the GPX from the route guide if one is available. Before leaving, open the track in an app with offline maps and check that it works without internet access.',
                home='Home', offline='This page is unavailable offline',
                offlineHelp='Reconnect and try again. Maps, routes and news are not downloaded automatically.',
                retry='Try again', brand='Veloburo'),
@@ -54,7 +60,9 @@ def installation(lang, words):
     <p data-pwa-status role="status"></p>
     <h2>{word['help']}</h2>
     <ol>{steps}</ol>
-    <p>{word['note']}</p>
+    <!-- Saving a catalogue entry and downloading a track are separate actions. -->
+    <p>{word['note']} {word['saved']}</p>
+    <p><a href="./routes.html">{word['routeLink']}</a> {word['prep']}</p>
     <p><a class="outline" href="./index.html">{word['home']}</a></p>
   </div>
 </main>
