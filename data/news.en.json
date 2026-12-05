@@ -1,4 +1,16 @@
 {
+  "champions-sergey-cherepanov": {
+    "title": "What champions ride: Sergey Cherepanov",
+    "summary": "Two of Sergey’s bikes: a racing gravel bike and the MTB he rode at Silk Road Mountain Race.",
+    "image_alt": "Sergey Cherepanov with his bike and his Silk Road Mountain Race results",
+    "article": true
+  },
+  "balykchy-cycling-space": {
+    "title": "Bike workshops of Kyrgyzstan: Balykchy Cycling Space",
+    "summary": "A repair stop at the western end of Issyk-Kul and a workshop that builds bikes from scratch.",
+    "image_alt": "A mechanic works on a bike at Balykchy Cycling Space",
+    "article": true
+  },
   "srmr-2027-applications": {
     "title": "Silk Road Mountain Race 2027: applications set to open on 4 December",
     "summary": "The unsupported cycling race through the mountains of Kyrgyzstan takes place from 31 July to 14 August 2027. Riders can apply to race solo or in pairs. Organisers have set 4 December as the opening date; the race page does not specify a time."

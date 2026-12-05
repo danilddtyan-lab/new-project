@@ -1,5 +1,33 @@
 [
   {
+    "id": "champions-sergey-cherepanov",
+    "date": "2026-12-05",
+    "title": "На чём едут чемпионы: Сергей Черепанов",
+    "summary": "Два велосипеда Сергея: гоночный гревел и MTB для Silk Road Mountain Race.",
+    "category": "гонщики",
+    "region": "Кыргызстан",
+    "url": null,
+    "source_name": "проверено владельцем сайта",
+    "verified": true,
+    "article_path": "./champions-sergey-cherepanov.html",
+    "image_url": "./data/images/editorial/champions-sergey-cherepanov/01.webp",
+    "image_alt": "Сергей Черепанов с велосипедом; результаты Silk Road Mountain Race"
+  },
+  {
+    "id": "balykchy-cycling-space",
+    "date": "2026-12-05",
+    "title": "Мастерские Кыргызстана: Balykchy Cycling Space",
+    "summary": "Куда заехать за ремонтом на западном берегу Иссык-Куля и где собирают велосипеды с нуля.",
+    "category": "события",
+    "region": "Кыргызстан",
+    "url": null,
+    "source_name": "проверено владельцем сайта",
+    "verified": true,
+    "article_path": "./balykchy-cycling-space.html",
+    "image_url": "./data/images/editorial/balykchy-cycling-space/01.webp",
+    "image_alt": "Мастер работает над велосипедом в Balykchy Cycling Space"
+  },
+  {
     "id": "srmr-2027-applications",
     "date": "2026-12-04",
     "title": "Silk Road Mountain Race 2027: приём заявок назначен на 4 декабря",
