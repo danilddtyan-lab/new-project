@@ -48,6 +48,7 @@ productMedia.then(records => {
     let touchX;
     let triedPreview = false;
 
+    // Update photo, credits and the current dot together.
     function show(index) {
       current = (index + photos.length) % photos.length;
       triedPreview = false;
@@ -74,6 +75,7 @@ productMedia.then(records => {
         dot.setAttribute('aria-current',String(Number(dot.dataset.photoIndex) === current));
       }
     }
+    // Only multiple photos need controls and swipe handling.
     if (photos.length > 1) {
       function button(label,text,action) {
         const control = document.createElement('button');
@@ -85,11 +87,11 @@ productMedia.then(records => {
         controls.append(control);
         return control;
       }
-      button('Предыдущее фото','←',() => show(current-1));
+      button(mediaEn ? 'Previous photo' : 'Предыдущее фото','←',() => show(current-1));
       for (let index=0; index<photos.length; index++) {
-        button('Фото '+(index+1),'•',() => show(index)).dataset.photoIndex = index;
+        button((mediaEn ? 'Photo ' : 'Фото ')+(index+1),'•',() => show(index)).dataset.photoIndex = index;
       }
-      button('Следующее фото','→',() => show(current+1));
+      button(mediaEn ? 'Next photo' : 'Следующее фото','→',() => show(current+1));
       image.addEventListener('pointerdown',event => {
         if (event.pointerType === 'touch') touchX = event.clientX;
       });
@@ -99,11 +101,23 @@ productMedia.then(records => {
         touchX = undefined;
       });
     }
-    image.addEventListener('load',() => {
-      const valid = image.naturalWidth > 0 && image.naturalHeight > 0;
-      figure.classList.toggle('photo-unavailable',!valid);
-      figure.replaceChildren(...(valid ? [image,caption] : [fallback]),controls);
-    });
+    // Replacing the whole figure disconnects the focused carousel button.
+    // Leave controls in place during both image loads and fallback transitions.
+    function renderPhoto(valid) {
+      figure.classList.toggle('photo-unavailable', !valid);
+      if (controls.parentNode !== figure) figure.append(controls);
+      if (valid) {
+        fallback.remove();
+        if (image.parentNode !== figure) figure.insertBefore(image, controls);
+        if (caption.parentNode !== figure) figure.insertBefore(caption, controls);
+      } else {
+        image.remove();
+        caption.remove();
+        if (fallback.parentNode !== figure) figure.insertBefore(fallback, controls);
+      }
+    }
+
+    image.addEventListener('load',() => renderPhoto(image.naturalWidth > 0 && image.naturalHeight > 0));
     image.addEventListener('error',() => {
       const preview = photos[current].fallback_url;
       if (!triedPreview && preview && isDisplayablePhoto({image_url:preview,source:photos[current].source})) {
@@ -111,8 +125,7 @@ productMedia.then(records => {
         image.src = mediaUrl(preview);
         return;
       }
-      figure.classList.add('photo-unavailable');
-      figure.replaceChildren(fallback,controls);
+      renderPhoto(false);
     });
     show(0);
   }
