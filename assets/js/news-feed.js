@@ -317,9 +317,13 @@ function fetchNews(name) {
   });
 }
 
-Promise.all([fetchNews('news'),newsEn?fetchNews('news.en'):null])
+// The Russian feed owns the records; translations add copy, not availability.
+const newsTranslations = newsEn ? fetchNews('news.en').catch(() => null) : null;
+Promise.all([fetchNews('news'),newsTranslations])
   .then(([items,english]) => {
     if (english) items = items.map(item=>({...item,en:english[item.id]}));
+    const notice = document.getElementById('news-translation-notice');
+    if (notice) notice.hidden = Boolean(english);
     items.sort((a,b) => newsPriority(a)-newsPriority(b) || b.date.localeCompare(a.date));
     if (carousel) showCarousel(items);
     if (archive) showArchive(items);
