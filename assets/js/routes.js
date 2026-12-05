@@ -139,16 +139,32 @@ function updateRideVisibility(row, visible, fallback) {
   if (!visible && row.contains(document.activeElement)) fallback.focus();
   row.hidden = !visible;
 }
+// Name the destination for routes that open on an external service.
+const routeProviders = {
+  'komoot.com':'Komoot', 'kyrgyzmap.com':'KyrgyzMap', 'trailforks.com':'Trailforks',
+  'bikepackingkyrgyzstan.cc':'Bikepacking Kyrgyzstan',
+  'velomesto.kg':routeLang === 'en' ? 'VeloMesto' : 'Веломесто'
+};
+function routeProvider(url) {
+  const host = new URL(url).hostname.replace(/^www\./,'');
+  return routeProviders[host] || host;
+}
+
+// In the comparison panel, link lists need both the destination and the route name.
+function createComparisonRouteLink(ride) {
+  const link = document.createElement('a');
+  link.href = ride.guide ? './route-guides/'+ride.guide+'.html' : ride.url;
+  link.textContent = ride.guide ? routeWords.guide : routeWords.open+' '+routeProvider(ride.url);
+  link.setAttribute('aria-label',link.textContent+': '+ride.title);
+  return link;
+}
+
 const routesGrid = document.getElementById('routes-grid');
 if (routesGrid) {
-  const providers = {
-    'komoot.com':'Komoot', 'kyrgyzmap.com':'KyrgyzMap', 'trailforks.com':'Trailforks',
-    'bikepackingkyrgyzstan.cc':'Bikepacking Kyrgyzstan', 'velomesto.kg':'Веломесто'
-  };
   const rideId=ride=>ride.guide||ride.url;
   routesGrid.innerHTML = rideLibrary.map((raw,index) => {
     const ride = routeText(raw);
-    const provider = providers[new URL(ride.url).hostname.replace(/^www\./,'')];
+    const provider = routeProvider(ride.url);
     const start = ride.points.split(' → ')[0].replace(/^День 1: /,'');
     const days = ride.days === 1 ? routeWords.day : routeWords.two;
     const distance = ride.km.toLocaleString(routeLang)+' '+routeWords.km;
@@ -218,10 +234,7 @@ if (routesGrid) {
       addCompareFact(dl,en?'Surface':'Покрытие',routeWords[ride.category]);
       addCompareFact(dl,en?'Duration':'Длительность',ride.days===1?routeWords.day:routeWords.two);
       addCompareFact(dl,en?'Route type':'Тип',ride.shape==='loop'?(en?'Loop':'Кольцо'):ride.shape==='oneway'?(en?'One way':'В одну сторону'):(en?'Not listed':'Не указан'));
-      const link = document.createElement('a');
-      link.href = ride.guide?'./route-guides/'+ride.guide+'.html':ride.url;
-      link.textContent = routeWords.guide;
-      article.append(title,dl,link);
+      article.append(title,dl,createComparisonRouteLink(ride));
       compareGrid.append(article);
     }
     compareButtons.forEach((button,index) => {

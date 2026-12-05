@@ -102,3 +102,30 @@ test('filtering moves focus before hiding a focused ride, and leaves other focus
   setVisible(row, false, search);
   assert.equal(moves, 1);
 });
+
+test('comparison links identify their route and distinguish a guide from an external source', () => {
+  for (const [lang, internalLabel, externalLabel] of [
+    ['en', 'Open route', 'Open on Komoot'],
+    ['ru', 'Открыть маршрут', 'Открыть на Komoot'],
+  ]) {
+    const page = vm.createContext({
+      document: {
+        documentElement: {lang}, body: {dataset: {}},
+        querySelector: () => null, getElementById: () => null,
+        createElement: () => ({setAttribute(name, value) { this[name] = value; }}),
+      },
+      location: {search: ''}, URL, URLSearchParams, Intl, Date,
+    });
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'../assets/js/routes.js'),'utf8'),page);
+    const title = lang === 'en' ? 'City loop' : 'Городское кольцо';
+    const url = 'https://www.komoot.com/smarttour/37049527';
+    const internal = page.createComparisonRouteLink({title,url,guide:'city-loop'});
+    const external = page.createComparisonRouteLink({title,url});
+    assert.equal(internal.href,'./route-guides/city-loop.html');
+    assert.equal(internal.textContent,internalLabel);
+    assert.equal(internal['aria-label'],internalLabel+': '+title);
+    assert.equal(external.href,url);
+    assert.equal(external.textContent,externalLabel);
+    assert.equal(external['aria-label'],externalLabel+': '+title);
+  }
+});
