@@ -66,8 +66,11 @@ const framePhotos = new Map([...dropbarPicks, {
   id:'State Bicycle Co./4130 All-Road', image:'https://www.statebicycle.com/cdn/shop/files/4130All-Road-Frameset_UDH_ExternalRouting_-SchoolyardYellow-1_large.jpg?width=720', credit:'State Bicycle Co.'
 }, ...catalogPhotos].map(item => [item.id,item]));
 
+// Keep the visible placeholder generic but pass the model to the actual photo.
 function renderFramePhoto(id) {
-  return photoPlaceholder(id,'Рамы').outerHTML;
+  const figure = photoPlaceholder(id,'Рамы');
+  figure.dataset.photoSubject = id.replace('/',' ');
+  return figure.outerHTML;
 }
 
 document.getElementById('dropbar-grid').innerHTML = dropbarPicks.map(({id,use,note,spec}) => {

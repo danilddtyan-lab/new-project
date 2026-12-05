@@ -66,7 +66,11 @@ productMedia.then(records => {
       }
       const credit = mediaText(photo,'credit_note');
       if (credit) caption.append(' · ',credit);
-      const subject = mediaText(photo,'alt') || fallback.textContent.replace(/^Схема · /,'');
+      // Once the photo loads, describe the model, not the outgoing illustration.
+      const model = figure.dataset.photoSubject;
+      const modelAlt = model ? (mediaEn ? 'Photo of ' : 'Фото ')+model : '';
+      const subject = (mediaEn ? photo.alt_en : photo.alt) || modelAlt ||
+        mediaText(photo,'alt') || fallback.textContent.replace(/^Схема · /,'');
       const site = sourceUrl ? new URL(sourceUrl,document.baseURI).hostname : '';
       const photoSource = [source,site].filter(Boolean).join(', ');
       image.alt = photoSource ? subject+(mediaEn?' — source: ':' — источник: ')+photoSource : subject;

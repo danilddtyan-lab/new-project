@@ -7,7 +7,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 const source = fs.readFileSync(path.join(__dirname, '../assets/js/product-media.js'), 'utf8');
 
-async function fixture(lang) {
+async function fixture(lang, {frameLabel, photoAlt} = {}) {
   let focused = null;
   const images = [];
   class Element {
@@ -45,6 +45,7 @@ async function fixture(lang) {
 
   const figure = new Element();
   figure.dataset.photo = 'frame';
+  if (frameLabel) figure.dataset.photoSubject = frameLabel;
   const fallback = new Element();
   fallback.textContent = 'Illustration';
   figure.append(fallback);
@@ -56,7 +57,7 @@ async function fixture(lang) {
     },
     fetch: async () => ({
       ok: true,
-      json: async () => ({frame: [1, 2].map(n => ({source: 'Maker', image_url: 'https://example.test/'+n+'.webp'}))}),
+      json: async () => ({frame: [1, 2].map(n => ({source: 'Maker', ...photoAlt, image_url: 'https://example.test/'+n+'.webp'}))}),
     }),
     Image: class extends Element { constructor() { super(); images.push(this); } },
     MutationObserver: class { observe() {} }, URL, Element,
@@ -68,7 +69,7 @@ async function fixture(lang) {
   load();
   const controls = figure.children.at(-1);
   const next = controls.children.at(-1);
-  return {figure, fallback, controls, next, load, error: image.events.error,
+  return {figure, fallback, image, controls, next, load, error: image.events.error,
     focused: () => focused, advance: () => { focused = next; next.events.click(); }};
 }
 
@@ -95,4 +96,14 @@ test('photo controls retain keyboard focus after success and after fallback', as
   f.load();
   assert.equal(f.figure.children.length, 3);
   assert.equal(f.focused(), f.next);
+});
+
+test('a real frame photo has a localized model description when its own alt is missing', async () => {
+  const frameLabel = 'Fairlight Faran';
+  const en = await fixture('en', {frameLabel, photoAlt: {alt: 'Рама Fairlight Faran'}});
+  const ru = await fixture('ru', {frameLabel});
+  const described = await fixture('en', {frameLabel, photoAlt: {alt_en: 'Faran rear dropout'}});
+  assert.match(en.image.alt, /^Photo of Fairlight Faran/);
+  assert.match(ru.image.alt, /^Фото Fairlight Faran/);
+  assert.match(described.image.alt, /^Faran rear dropout/);
 });
