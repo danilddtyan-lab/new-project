@@ -180,3 +180,23 @@ test('fit language switch preserves only valid public route context in either di
   assert.equal(target('./en/selection.html',ru,'toString'),en);
   assert.equal(target('./en/selection.html',ru,'road',true),en+'?day=1');
 });
+
+test('real catalogue accepts hyphen variants and spaces in place names in both languages', () => {
+  for (const lang of ['ru', 'en']) {
+    const page = vm.createContext({
+      document: {documentElement: {lang}, body: {dataset: {}},
+        querySelector: () => null, getElementById: () => null},
+      location: {search: ''}, URLSearchParams, Intl, Date
+    });
+    for (const name of ['locale-data', 'route-library', 'routes']) {
+      vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js/' + name + '.js'), 'utf8'), page);
+    }
+    const result = vm.runInContext(`[
+      ['ortosai-hills', ['Орто-Сай', 'Орто‑Сай', 'Orto Sai', 'Orto—Sai']],
+      ['suusamyr-kyzyl-oi', ['Кызыл–Ой', 'Кызыл Ой', 'Kyzyl‑Oi', 'Суусамыр — Кызыл–Ой']]
+    ].flatMap(([guide, queries]) => queries.filter(query =>
+      !rideMatchesCatalogQuery(rideLibrary.find(ride => ride.guide === guide), query)
+    ))`, page);
+    assert.equal(JSON.stringify(result), '[]', lang);
+  }
+});

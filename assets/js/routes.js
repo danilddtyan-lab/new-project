@@ -159,8 +159,9 @@ if (routeDayContent || (surface && routeQuery.has('day'))) {
 }
 
 // Keep search and ordering independent of the DOM for regression tests.
+// Treat the different dashes used in local place names as word separators.
 const normalizeRideSearch = value => String(value ?? '').toLowerCase()
-  .normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[ё]/g,'е').trim();
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[ё]/g,'е').replace(/[-\u2010-\u2015\u2212]+/g,' ').trim();
 function rideMatchesSearch(raw, translated, query) {
   const haystack = normalizeRideSearch([raw.title,raw.points,translated.title,translated.points].join(' '));
   return normalizeRideSearch(query).split(/\s+/).every(word => haystack.includes(word));
