@@ -59,3 +59,20 @@ class StaticPathsTest(unittest.TestCase):
                 (Path("index.html"), 6, "/"),
                 (Path("index.html"), 7, "/assets/cover.webp"),
             ])
+
+    def test_absolute_pages_links_still_check_project_files(self):
+        # Own absolute and scheme-relative URLs stay inside the static check.
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "index.html").write_text(
+                '<link rel="canonical" href="https://danilddtyan-lab.github.io/new-project/">\n'
+                '<link rel="alternate" href="https://danilddtyan-lab.github.io/new-project/en/missing.html">\n'
+                '<img src="//danilddtyan-lab.github.io/new-project/assets/missing.webp">\n'
+                '<a href="https://example.org/new-project/en/missing.html">External</a>\n'
+                '<a href="https://danilddtyan-lab.github.io/other-project/">Other Pages site</a>\n',
+                encoding="utf-8",
+            )
+            self.assertEqual(list(find_missing(root)), [
+                (Path("index.html"), 2, "https://danilddtyan-lab.github.io/new-project/en/missing.html"),
+                (Path("index.html"), 3, "//danilddtyan-lab.github.io/new-project/assets/missing.webp"),
+            ])

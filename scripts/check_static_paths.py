@@ -12,6 +12,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 # GitHub Pages serves the same tree as local preview, under this extra prefix.
 PAGES_PREFIX = "/new-project/"
+PAGES_HOST = "danilddtyan-lab.github.io"
 CSS_URL = re.compile(
     r"""url\(\s*(?:"([^"]*)"|'([^']*)'|([^)'"]*?))\s*\)""", re.IGNORECASE)
 CSS_IMPORT = re.compile(r"""@import\s+(?:"([^"]*)"|'([^']*)')""", re.IGNORECASE)
@@ -96,10 +97,16 @@ def find_missing(root):
             except ValueError:
                 yield path.relative_to(root), line, raw
                 continue
-            # Leave network URLs and fragment-only navigation to browser checks.
-            if parsed.scheme or parsed.netloc or not parsed.path:
+            # Canonical and alternate-language links often use the full Pages
+            # URL. Only this project's own paths can be checked without network.
+            if not parsed.path:
                 continue
             ref = unquote(parsed.path)
+            if parsed.scheme or parsed.netloc:
+                if (parsed.scheme not in {"", "http", "https"}
+                        or parsed.netloc.lower() != PAGES_HOST
+                        or not (ref.startswith(PAGES_PREFIX) or ref == PAGES_PREFIX.rstrip("/"))):
+                    continue
             if ref.startswith(PAGES_PREFIX):
                 target = root / ref[len(PAGES_PREFIX):]
             elif ref == PAGES_PREFIX.rstrip("/"):
