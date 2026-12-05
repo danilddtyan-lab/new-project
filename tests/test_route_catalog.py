@@ -16,13 +16,27 @@ class RouteCatalogTests(unittest.TestCase):
     def test_all_guided_rows_take_facts_from_source(self):
         raw = json.loads((ROOT / 'data/route-catalog.json').read_text(encoding='utf-8'))
         guides = {row['slug']: row for row in ROUTES}
-        rides = resolve_rides(raw['rides'], guides)
+        daily = json.loads((ROOT / 'data/routes.json').read_text(encoding='utf-8'))
+        rides = resolve_rides(raw['rides'], guides, daily)
         referenced = [row for row in rides if 'guide' in row]
         self.assertEqual({row['guide'] for row in referenced}, guides.keys())
         for row in referenced:
             guide = guides[row['guide']]
             self.assertEqual((row['km'], row['climb'], row['url']),
                              (guide['distanceKm'], guide['climbM'], guide['url']))
+
+    def test_catalogue_and_daily_rotation_share_facts_by_id(self):
+        daily = [{'id': 'city', 'km': 16.9, 'climb': 160, 'url': 'https://example.com/city'}]
+        row = {'dailyRide': 'city', 'title': 'City loop'}
+        result, = resolve_rides([row], {}, daily)
+        self.assertEqual(result, dict(title='City loop', km=16.9, climb=160,
+                                     url='https://example.com/city'))
+        self.assertEqual(resolve_rides([row], {}, [{**daily[0], 'km': 17.1}])[0]['km'], 17.1)
+        for conflicting in ({**row, 'km': 17}, {**row, 'guide': 'city'}):
+            with self.assertRaisesRegex(ValueError, 'Duplicate route facts'):
+                resolve_rides([conflicting], {}, daily)
+        with self.assertRaisesRegex(ValueError, 'Unknown daily ride'):
+            resolve_rides([row], {}, [])
 
     def test_unknown_and_zero_are_distinct_in_both_languages(self):
         route = {'distanceKm': 40.1, 'climbM': None}

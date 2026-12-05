@@ -1,16 +1,26 @@
-"""Compile browser route data; guided routes inherit numbers and source by slug."""
+"""Compile browser route data; shared routes inherit measurements and source by ID."""
 import json
 from urllib.parse import urlparse
 
 from build_route_guides import ROOT, ROUTES, validate_measurements
 
 
-def resolve_rides(rows, guides):
-    """Copy catalogue rows; guided routes cannot override shared facts."""
+def resolve_rides(rows, guides, daily_rides=()):
+    """Resolve shared route facts and emit only the fields the browser needs."""
+    daily_by_id = {route['id']: route for route in daily_rides}
     results = []
     for raw in rows:
         ride = dict(raw)
         slug = ride.get('guide')
+        daily_id = ride.pop('dailyRide', None)
+        if daily_id is not None:
+            if slug is not None or {'km', 'climb', 'url'} & ride.keys():
+                raise ValueError(f'Duplicate route facts in catalogue: {daily_id}')
+            if daily_id not in daily_by_id:
+                raise ValueError(f'Unknown daily ride: {daily_id}')
+            # The same city loop appears in the catalogue and the daily rotation.
+            daily = daily_by_id[daily_id]
+            ride.update(km=daily['km'], climb=daily['climb'], url=daily['url'])
         if slug is not None:
             if slug not in guides:
                 raise ValueError(f'Unknown catalogue guide: {slug}')
@@ -31,7 +41,8 @@ def resolve_rides(rows, guides):
 def build():
     """Generate the offline browser library without changing the source JSON."""
     raw = json.loads((ROOT / 'data/route-catalog.json').read_text(encoding='utf-8'))
-    rides = resolve_rides(raw['rides'], {route['slug']: route for route in ROUTES})
+    daily = json.loads((ROOT / 'data/routes.json').read_text(encoding='utf-8'))
+    rides = resolve_rides(raw['rides'], {route['slug']: route for route in ROUTES}, daily)
 
     def dump(value):
         return json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False)
