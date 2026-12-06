@@ -8,7 +8,7 @@ const root=process.env.WEEKEND_URL||'http://127.0.0.1:8772/new-project/';
  try{
    for(const [width,height,lang,reduced] of [[320,680,'ru','reduce'],[390,844,'en','no-preference'],[820,1180,'ru','reduce'],[1180,820,'en','reduce'],[1440,1000,'ru','reduce']]){
      const p=await browser.newPage({viewport:{width,height},hasTouch:width<900,reducedMotion:reduced});
-     // Observe runtime failures and decide whether the sound was fetched before consent.
+     // Observe runtime failures and check that the silent introduction does not fetch the legacy soundtrack.
      const errors=[], audioRequests=[];p.on('pageerror',e=>errors.push(e.message));
      p.on('request',req=>{if(req.url().includes('veloburo-intro.ogg'))audioRequests.push(req.url());});
      await p.route('https://fonts.googleapis.com/**',r=>r.fulfill({contentType:'text/css',body:''}));
@@ -16,20 +16,16 @@ const root=process.env.WEEKEND_URL||'http://127.0.0.1:8772/new-project/';
      await p.goto(root+locale+'index.html');
      assert.equal(await p.locator('.weekend-card').count(),3);
      assert(await p.evaluate(()=>document.body.scrollWidth<=innerWidth+2));
-     const photo=p.locator('.cover-photo image');
-     const imagePath=await photo.getAttribute('href');
+     // The still image stays in the DOM when WebGL is active but is then hidden.
+     const photo=p.locator('.vb-fallback img');
+     const imagePath=await photo.getAttribute('src');
+     assert(imagePath, 'the hero must have a static fallback');
      assert((await p.request.get(new URL(imagePath,p.url()).href)).ok());
      assert.equal(await p.locator('header[data-shared-header]').count(),1);
      for(const link of await p.locator('.weekend-actions a').all()){
        assert((await p.request.get(new URL(await link.getAttribute('href'),p.url()).href)).ok());
      }
      assert.deepEqual(audioRequests,[]);
-     const audioButton=p.locator('[data-hero-audio]');
-     await audioButton.click();
-     await p.waitForFunction(()=>document.querySelector('[data-hero-audio]').getAttribute('aria-pressed')==='true');
-     assert(audioRequests.length>0);
-     await audioButton.click();
-     await p.waitForFunction(()=>document.querySelector('[data-hero-audio]').getAttribute('aria-pressed')==='false');
      await p.locator('[data-save-ride=bishkek-yntymak-loop]').click();
      assert.equal(await p.locator('[data-save-ride=bishkek-yntymak-loop]').getAttribute('aria-pressed'),'true');
      await p.locator('[data-weekend-profile] summary').click();
@@ -43,7 +39,8 @@ const root=process.env.WEEKEND_URL||'http://127.0.0.1:8772/new-project/';
        await play.click();
        await p.waitForFunction(()=>document.querySelector('[data-weekend-profile] circle')?.getAttribute('visibility')==='visible');
      }
-     await p.locator('.cover-action').focus();
+     // Skipping remains available even when the scene repurposes its CTA.
+     await p.locator('.vb-skip').focus();
      await p.keyboard.press('Enter');
      assert(p.url().endsWith('#route-day'));
      assert.equal(await p.evaluate(()=>document.activeElement.id),'route-day');
