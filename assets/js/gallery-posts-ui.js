@@ -67,10 +67,16 @@ function createGalleryCard(post) {
 
 for (const [id,posts] of [['gallery-posts',galleryPosts],['route-photos',routePhotos]]) {
   const grid = document.getElementById(id);
-  Promise.all(posts.map(createGalleryCard)).then(cards => {
-    const visible = cards.filter(Boolean);
-    if (!visible.length) return;
-    grid.append(...visible);
-    grid.closest('section').hidden = false;
+  // A slow or failed image shouldn't block its neighbours. Insert each ready
+  // card before the next one already rendered to preserve the editorial order.
+  const cards = Array(posts.length).fill(null);
+  posts.forEach((post, index) => {
+    createGalleryCard(post).then(card => {
+      if (!card) return;
+      const nextCard = cards.slice(index + 1).find(Boolean) || null;
+      grid.insertBefore(card, nextCard);
+      cards[index] = card;
+      grid.closest('section').hidden = false;
+    });
   });
 }
