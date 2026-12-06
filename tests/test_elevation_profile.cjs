@@ -1,5 +1,6 @@
 'use strict';
 const assert = require('node:assert/strict');
+const {test} = require("node:test");
 const {kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs,recordedElevationSegments}=require('../assets/js/elevation-profile.js');
 assert.equal(kmBetween([74.5698,42.8746],[74.5698,42.8746]),0);
 assert.ok(kmBetween([74.5698,42.8746],[74.5698,43.8746])>110);
@@ -38,3 +39,38 @@ assert.equal(recorded.gain,100);
 assert.equal(elevationSummary(recordedElevationSegments([[[74.56,42.87],[74.57,42.88]]])).covered,0);
 assert.equal(elevationSummary(recordedElevationSegments([[[74.56,48,500],[74.57,48,600]]])).covered,0);
 console.log('Recorded GPX elevations keep valid zeroes, short gaps and the coverage limit');
+
+test('moving the profile marker reuses the base; new track, climb, labels and resize redraw it', () => {
+  const {plotElevation}=require('../assets/js/elevation-profile.js');
+  const calls={base:0, marker:0, copy:0};
+  const context = () => Object.fromEntries(['fillRect','beginPath','moveTo','lineTo','stroke','fillText','closePath','fill','arc','drawImage'].map(name=>[name,()=>{}]));
+  const bg=context(), fg=context();
+  bg.fillRect=()=>{calls.base++;};
+  fg.arc=()=>{calls.marker++;};
+  fg.drawImage=()=>{calls.copy++;};
+  const canvas={clientWidth:300,clientHeight:195,getContext:()=>fg,
+    ownerDocument:{createElement:()=>({getContext:()=>bg})}};
+  const sections=[[{km:0,elevation:1000},{km:2,elevation:1100}]];
+  const dims={low:1000,high:1100};
+  const ru={locale:'ru',m:'м',km:'км'}, en={locale:'en',m:'m',km:'km'};
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'devicePixelRatio');
+  Object.defineProperty(globalThis,'devicePixelRatio',{configurable:true,value:1});
+  try {
+    plotElevation(canvas, sections, dims, 2, null, ru);
+    plotElevation(canvas, sections, dims, 2, sections[0][1], {...ru});
+    assert.deepEqual(calls,{base:1,marker:1,copy:2});
+    dims.activeClimb={start:sections[0][0],end:sections[0][1]};
+    plotElevation(canvas, sections, dims, 2, null, ru);
+    assert.equal(calls.base,3); // White base and climb band.
+    dims.activeClimb=null;
+    plotElevation(canvas, sections, dims, 2, null, ru);
+    plotElevation(canvas, sections, dims, 2, null, en);
+    canvas.clientWidth=340;
+    plotElevation(canvas, sections, dims, 2, null, en);
+    plotElevation(canvas, [...sections], dims, 2, null, en);
+    assert.deepEqual(calls,{base:7,marker:1,copy:7});
+  } finally {
+    if(descriptor)Object.defineProperty(globalThis,'devicePixelRatio',descriptor);
+    else delete globalThis.devicePixelRatio;
+  }
+});

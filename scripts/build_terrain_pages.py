@@ -118,7 +118,7 @@ for lang, u in TEXT.items():
 <link rel="stylesheet" href="{root}assets/css/terrain-map.css?v=19">
 <link rel="stylesheet" href="{root}assets/css/tablet.css">
 <link rel="icon" href="{root}favicon.png?v=2">
-<script defer src="{root}assets/js/elevation-profile.js?v=4"></script>
+<script defer src="{root}assets/js/elevation-profile.js?v=5"></script>
 <script defer src="{root}assets/js/terrain-places.js?v=2"></script>
 <script defer src="{root}assets/js/terrain-tiles.js"></script>
 <script defer src="{root}assets/js/terrain-profile.js?v=3"></script>

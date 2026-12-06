@@ -166,9 +166,14 @@ function makeLocalElevation(root) {
   return {profile};
 }
 
+// Keep the route and labels in a separate canvas. Moving the selected point
+// does not walk the elevation samples or resize the visible canvas again.
+const elevationChartBase = new WeakMap();
 function plotElevation(canvas, sections, dimensions, km, chosen, suffix) {
-  const w=canvas.width=Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,1.5));
-  const h=canvas.height=Math.round(canvas.clientHeight*Math.min(devicePixelRatio||1,1.5));
+  const scale=Math.min(devicePixelRatio||1,1.5);
+  const w=Math.round(canvas.clientWidth*scale), h=Math.round(canvas.clientHeight*scale);
+  if(canvas.width!==w)canvas.width=w;
+  if(canvas.height!==h)canvas.height=h;
   if(w<80||h<80)return;
   const ctx=canvas.getContext('2d');
   if(!ctx)return;
@@ -176,6 +181,33 @@ function plotElevation(canvas, sections, dimensions, km, chosen, suffix) {
   const high=Math.max(low+50,Math.ceil(dimensions.high/50)*50);
   const left=55,right=w-12,top=16,bottom=h-30;
   const x=d=>left+(right-left)*d/Math.max(km,.1), y=z=>bottom-(bottom-top)*(z-low)/(high-low);
+  const climb=dimensions.activeClimb;
+  const labels=[suffix.locale,suffix.m,suffix.km];
+  let base=elevationChartBase.get(canvas);
+  if(!base || base.w!==w || base.h!==h || base.sections!==sections ||
+     base.km!==km || base.low!==low || base.high!==high || base.climb!==climb ||
+     labels.some((label,i)=>label!==base.labels[i])){
+    const layer=base?.layer || canvas.ownerDocument.createElement('canvas');
+    layer.width=w;
+    layer.height=h;
+    const background=layer.getContext('2d');
+    if(background){
+      drawElevationBase(background,{w,h,left,right,top,bottom,x,y,low,high,km,climb,sections,suffix});
+      base={layer,w,h,sections,km,low,high,climb,labels};
+      elevationChartBase.set(canvas,base);
+    }else{
+      // Keep the chart usable where a second canvas context is unavailable.
+      base=null;
+      elevationChartBase.delete(canvas);
+    }
+  }
+  if(base)ctx.drawImage(base.layer,0,0);
+  else drawElevationBase(ctx,{w,h,left,right,top,bottom,x,y,low,high,km,climb,sections,suffix});
+  if(chosen){ctx.beginPath();ctx.arc(x(chosen.km),y(chosen.elevation),5,0,Math.PI*2);ctx.fillStyle='#aa4b30';ctx.fill();}
+}
+
+// Draw static axes, the optional climb band and each continuous GPX section.
+function drawElevationBase(ctx,{w,h,left,right,top,bottom,x,y,low,high,km,climb,sections,suffix}){
   ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
   ctx.font='12px system-ui';ctx.fillStyle='#405364';ctx.strokeStyle='#cdd8df';
   for(let i=0;i<=4;i++){
@@ -186,8 +218,8 @@ function plotElevation(canvas, sections, dimensions, km, chosen, suffix) {
     ctx.fillText(dist.toLocaleString(suffix.locale,{maximumFractionDigits:1})+(i===4?' '+suffix.km:''),x(dist),h-8);
     ctx.textAlign='left';
   }
-  if(dimensions.activeClimb){
-    const {start,end}=dimensions.activeClimb;
+  if(climb){
+    const {start,end}=climb;
     ctx.fillStyle='#ffedda';ctx.fillRect(x(start.km),top,x(end.km)-x(start.km),bottom-top);
   }
   for(const s of sections){
@@ -199,6 +231,5 @@ function plotElevation(canvas, sections, dimensions, km, chosen, suffix) {
     for(const p of s.slice(1))ctx.lineTo(x(p.km),y(p.elevation));
     ctx.strokeStyle='#156856';ctx.lineWidth=2.4;ctx.stroke();
   }
-  if(chosen){ctx.beginPath();ctx.arc(x(chosen.km),y(chosen.elevation),5,0,Math.PI*2);ctx.fillStyle='#aa4b30';ctx.fill();}
 }
-if(typeof module!=='undefined')module.exports={kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs,recordedElevationSegments};
+if(typeof module!=='undefined')module.exports={kmBetween,routeSamples,elevationGain,elevationSummary,cyclingClimbs,recordedElevationSegments,plotElevation};
