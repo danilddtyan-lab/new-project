@@ -1,4 +1,6 @@
 'use strict';
+// Each brand stores its site and a comma-delimited list of model|material|terrain rows.
+// The short material and terrain codes are defined below and validated in tests.
 const brands = [
 ['Surly','https://surlybikes.com/','Ogre|S|E,Bridge Club|S|E,Disc Trucker|S|E,Midnight Special|S|G,Straggler|S|G,Grappler|S|E,Karate Monkey|S|M,Krampus|S|M,Preamble|S|G,Wednesday|S|F,Ice Cream Truck|S|F'],
 ['Salsa','https://www.salsacycles.com/','Fargo|S|E,Fargo Ti|T|E,Cutthroat|C|E,Journeyer|A|G,Warbird|C|G,Warroad|C|G,Timberjack|A|M,Timberjack Ti|T|M,Mukluk|A|F,Beargrease|C|F,Fargo 32 Ti|T|E,Fargo 32 Steel|S|E,Spearfish C DLX|C|M,Blackthorn 145 C|C|M,Blackthorn 145|A|M,Flyway C DLX|C|G,Vaya|S|E,Stormchaser|A|G,Heyday! C|C|F'],
@@ -82,6 +84,7 @@ const brands = [
 ['Origine','https://www.origine-cycles.com/','Graxx|C|G,Trail|A|G'],
 ['Chiru','https://www.chirubikes.com/','Kegeti|T|E,Divider|T|E']
 ];
+// Only regions exposed as dedicated filters are listed; all other brands use OTHER.
 const regionBrands = {
   CN:'Mondince,SPCycle,Tideace,Twitter,LightCarbon,ICAN,Carbonda,Winspace,YOELEO,Seaboard,TanTan Seraph,VeloBuild',
   EU:'GRIND Cycles,Bombtrack,Brother Cycles,Fairlight,Genesis,Nordest,Kinesis UK,3T,Mason,Tout Terrain,Pelago,Vitus,Stooge,OPEN,Canyon,Rose,Sour,Cotic,Stanforth,Ribble,Basso,Wilier,Ridley,Rondo,8bar,Cinelli,Bergamont,Focus,Cube,Van Rysel,Kellys,Whyte,Orbea,Megamo,Lapierre,Origine,Chiru',
@@ -92,6 +95,7 @@ const brandRegions = new Map(Object.entries(regionBrands).flatMap(([region,names
 const regionNames = {CN:'Китай',EU:'Европа',RU:'Россия'};
 const material = {S:'Сталь',T:'Титан',A:'Алюминий',C:'Карбон'};
 const terrain = {G:'Гравий',E:'Туринг',M:'Трейлы / MTB',F:'Фэтбайк'};
+// A stable brand/model ID connects each card to photos, specs and comparisons.
 const frames = brands.flatMap(([brand,url,models]) => models.split(',').map(entry => {
   const [model,m,t] = entry.replace(/\u200b/g,'').split('|');
   return {brand,url,model,m,t,region:brandRegions.get(brand)||'OTHER',id:brand+'/'+model};
